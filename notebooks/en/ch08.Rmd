@@ -1,0 +1,893 @@
+---
+title: "Tree distances and species trees"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+In phylogenomics, thousands of trees from different loci, substitution models or Bayesian MCMC samples often show substantial heterogeneity in both topology and branch lengths \[Maddison, 1997; Degnan and Rosenberg, 2009; Minh et al., 2020a\]. When comparing two or two sets of phylogenetic trees quantitatively, it is essential to define the mathematical framework within which the comparison is conducted. At the first level of analysis, attention should be paid to the differences in topology — that is, how many internal edges do the two trees share or conflict over? This can be measured using metrics such as the Robinson–Foulds distance \[Robinson and Foulds, 1981\], or the four-category tree-induced distances \[Estabrook et al., 1985\]. The second aspect of attention involves considering the length of continuous branches and the geometric properties of the tree structure. In other words, it deals with measuring the shortest evolutionary deformation paths between trees in the Billera–Holmes–Vogtmann (BHV) metric space, which incorporates both discrete quadrants and positive branch lengths \[Billera et al., 2001; Owen and Provan, 2011\]. The third step involves returning to the original sequence data and the process of species evolution. We need to determine whether the differences in log-likelihood between candidate topologies exceed the random fluctuations resulting from site sampling (e.g., using a non-biased AU test \[Shimodaira, 2002\]). Additionally, we need to identify the true gene tree conflicts that are masked by the high bootstrap support levels $100\%$. This can be done by using gene-consistency factors gCF and site-consistency factors sCF \[Minh et al., 2020a; Mo et al., 2023\]. This chapter uses a unified set of five-leaf reference trees to derive the aforementioned geometric distances, spatial averages, and conflict-resolution mechanisms.
+
+# 8.1 Shared tips, splits and quartets
+
+When comparing the similarities and differences between phylogenetic trees generated using different algorithms, different loci, or different parameter settings, it is essential to base the comparison on a common set of taxonomic units and a tree distance function that satisfies the metric axioms \[Steel and Penny, 1993; Felsenstein, 2004\]. This section outlines the process of pruning induced subtrees based on intersections in Yeji before the standardization was established. It defines the classical Robinson–Foulds distance, which is based on the difference between two sets divided into two parts \[Robinson and Foulds, 1981\]. It also analyzes the geometric flaws associated with individual “rogue taxa” that cause the classical RF distance to reach its maximum global saturation value in an instant. Consequently, a generalized matching splitting distance based on the minimum weight matching in a bipartite graph is introduced In the theory of information theory, there is a generalized RF metric \[Smith, 2020\]. Additionally, the Quartet Distance, which is highly robust against local topological perturbations, is also introduced \[Brodal et al., 2013\].
+
+## Matching tips and constructing induced subtrees
+
+A standard tree can be represented as $T=(V,E,L,\ell)$: $V$ represents the set of nodes, $E$ represents the set of edges. $L$ specifies the labels for the tips, and $\ell$ maps the edges to non-negative lengths. If we want to consider the direction of ancestry, it’s necessary to specify the root node $r$. Changing the order of the two subtrees of an internal node on the paper diagram doesn’t affect these parameters. Before comparing two trees, it’s important to determine which parts need to remain unchanged and which parts can be compared.
+
+| Question                                | Check or hold fixed                   | Comparison                                   |
+|:----------------------------------------|:--------------------------------------|:---------------------------------------------|
+| Is the grouping repeated?               | Tips, rooting and resolution          | Splits or rooted clusters                    |
+| Have four taxa changed relationships?   | Shared quartets and polytomy handling | Induced quartets                             |
+| Do two genes show similar accumulation? | Comparable units and scales           | Split lengths or tip distances               |
+| Is a candidate topology excluded?       | Alignment, model and candidates       | Site likelihood differences and resampling   |
+| Which analysis is more uncertain?       | Tip set, metric and sampling          | Split frequencies and distance distributions |
+
+### Restrictions and label-preserving isomorphism
+
+Tree $T|_S$ restricts the original tree to tip set $S$. Keep the minimal subtree connecting $S$ and suppress degree-two intermediate vertices. In an unrooted tree, sum the lengths of merged edges. For a rooted tree, say whether the root is retained or moved to the MRCA of the retained tips. Restriction makes splits comparable but leaves every excluded tip untested. If two trees with 200 leaves only share 9 leaves together, then even if these nine trees are identical, they can still only describe those nine leaves.
+
+Tip labels serve as the primary keys in biological entities. If two samples share the same name, if there are unrecognized duplicate copies of the same gene family, or if one tree uses species names while another uses individual names, then the seemingly correct distances lose their intended meaning. A proper statistical report should also include information on the original number of leaves $n_1,n_2$, the intersection between them $n_\cap$, the reasons for filtering out certain leaves, and whether there are any duplicates after mapping the tip labels.
+
+### Splits of a five-taxon reference tree
+
+Fixed the-tip structure $X=\{A,B,C,D,E\}$. For convenience of description, it is represented as a rooted rectangle. However, what is being compared in this example is the unrooted split structure after the drawing root has been compressed. 
+
+$$
+T_1=\texttt{(((A,B),C),(D,E))},\qquad T_2=\texttt{(((A,C),B),(D,E))}.
+$$
+
+ When a certain edge is split, $A_e\mid (X\setminus A_e)$ is obtained. There is no difference in the order of writing on either side of the split. If one side has only one “leaf”, this is considered a trivial split. Such splits do not provide any distinction when comparing topologies with the same labels. As described in $\Sigma(T)$, by default, only non-root splits are considered.
+
+![Tree distances and species trees · 67](../images/en-067.webp)
+
+**Figure 8.1** The tanglegram of the five-tip tree. Grey lines connect nodes with the same label. In this arrangement, node $B,C$ is intersected, and there are indeed conflicts between the left and right trees. Readers must return to the situation at hand to determine the nature of these conflicts.
+
+## Robinson–Foulds distance as a symmetric difference
+
+For rooted trees on the same set of leaves, the unweighted Robinson–Foulds distance can be defined as the magnitude of the symmetric difference (Robinson and Foulds, 1981): 
+
+$$
+d_{\mathrm{RF}}(T_1,T_2)=|\Sigma_1\triangle\Sigma_2| =|\Sigma_1|+|\Sigma_2|-2|\Sigma_1\cap\Sigma_2|. \qquad (8.1)
+$$
+
+ For the five-tip tree above, 
+
+$$
+\begin{aligned} \Sigma_1 &=\{AB\mid CDE,\ DE\mid ABC\},\\ \Sigma_2 &=\{AC\mid BDE,\ DE\mid ABC\}. \end{aligned}
+$$
+
+ One of two splits is retained. Each tree has one unshared edge, giving $d_{\mathrm{RF}}=2$. Saying that one edge moved counts the loss from the perspective of $T_1$. RF counts both a loss and a gain. Some programs report half the symmetric difference, so check their convention.
+
+### Maximum split counts and normalization
+
+An unrooted, fully bifurcating tree with $n$ tips has $m$ internal nodes of degree three. The number of edges in a tree is $n+m-1$. Summing degrees gives $n+3m=2(n+m-1)$, so $m=n-2$. Subtracting the $n$ terminal edges from the total of $2n-3$ leaves $n-3$ internal edges. The maximum RF distance between two such trees is $2(n-3)$. The normalized RF distance in the five-tip example is $2/4=0.5$.
+
+In a rooted complete binary tree, there are $n-2$ non-trivial descendant clusters (excluding the root’s complete cluster and the single-leaf cluster). The corresponding upper bound is $2(n-2)$. When a rooted tree is re-rooted, the splitting distance remains zero; however, the distance of rooted clusters may change. When comparing results, it is necessary to consider four factors: root handling, trivial branch handling, original values, and normalized denominators. If one of the trees is not properly parsed, using the complete binary upper bound for normalization will still result in values that reflect differences in resolution.
+
+Figure 8.2 illustrates the Robinson–Foulds (RF) distance on two unrooted five-tip trees. Extract the split defined by each internal edge and count the elements in the symmetric difference of the two sets.
+
+![Tree distances and species trees · 72](../images/en-072.webp)
+
+**Figure 8.2** The Robinson–Foulds (RF) distance measures the symmetric difference between sets of splits defined by internal edges. Consider two fully resolved unrooted trees on the same five labels $\{A,B,C,D,E\}$. In $T_1$ and $T_2$, each internal edge defines a nontrivial split. Both trees contain the teal split $\mathrm{DE}\mid\mathrm{ABC}$. Only $T_1$ contains the copper split $\mathrm{AB}\mid\mathrm{CDE}$, and only $T_2$ contains the blue split $\mathrm{AC}\mid\mathrm{BDE}$. The number of symmetric difference elements in a non-trivial splitting set defines the original Robinson–Fould distance $d_{\mathrm{RF}}(T_1,T_2)=1+1=2$. This value, when divided by the total number of edges within the two trees $2(n-3)=4$, yields the normalized RF distance $0.50$.
+
+### Loss of resolution and genuine conflict
+
+Suppose $T_\star$ has no nontrivial splits and the other tree is $T_1$. Their RF distance is $0+2-0=2$, equal to that for $T_1,T_2$. Yet $T_\star$ leaves relationships unresolved, whereas $T_2$ supports a grouping incompatible with $AB$. To test the compatibility of splits $A\mid A^c$ and $B\mid B^c$, examine 
+
+$$
+A\cap B,\quad A\cap B^c,\quad A^c\cap B,\quad A^c\cap B^c .
+$$
+
+ As long as at least one of the intersections is empty, both entities can coexist within a rooted tree. In the example, four intersections, namely $A=\{A,B\}$ and $B=\{A,C\}$, are empty, indicating that these two splits are directly contradictory. If one split occurs only in $T_1$, yet is compatible with all splits in $T_2$, then $T_2$ can be accommodated through further analysis. Identifying situations where “shared, conflicting, compatible, but not yet resolved” conditions exist helps to avoid misinterpreting low-resolution topologies as definitive topological differences.
+
+### Definition 8.1. Canonical bitset splits anchored at one tip
+
+Fix the order of labels, using bit vectors of length $n$ to represent the sets of leaves. Select any fixed anchor leaf $o$. The total record should not include any split sides belonging to $o$, ensuring that the direction of edges avoids double representation. For each tree, perform post-order traversal from the root. Combine the sets of child nodes. If both sides of the resulting edge contain at least two leaves, store the normalized bit sets in a hash table. Finally, find the intersection and symmetric difference between the two sets of keys. For rooted trees, if the drawing root degree is 2, then the two adjacent edges correspond to the same split. When comparing topologies, the hash set will be deduplicated. When comparing lengths, it’s necessary to correctly merge the two lengths before proceeding. The complexity of this implementation also depends on the width of the bit set and the hash operations used. Therefore, the cost of performing bit operations of any length cannot be considered a constant factor.
+
+### Bit masks and linear-time algorithms
+
+Assume that the same rooted tree is represented using both leaf orders $(A,B,C,D,E)$ and $(E,D,C,B,A)$. Each internal node can be rotated without changing the number of splits. However, their average leaf order displacement remains the same. 
+
+$$
+\frac15\sum_{i\in X} |r_1(i)-r_2(i)|=(4+2+0+2+4)/5=2.4 .
+$$
+
+ If the leaf order is changed back to the original state, this value becomes zero. It measures the difference in the arrangement of the two diagrams, and has a well-defined meaning in layouting or comparing given sequences. To use it as a topological distance between trees, it’s necessary to define how to assign values across all possible rotations, and to verify the ability of this new definition to distinguish between trees. The number of crossings in the connected diagrams also depends on the drawing algorithm used. An image of a tree can have many crossings with itself; therefore, it’s not possible to determine exactly how many evolutionary events have occurred.
+
+## RF saturation from one wandering tip
+
+By combining two trees into one combined entity, positions where the two trees do not coincide, as well as their respective ranges and scales, are also eliminated. When considering “two splits that differ from each other,” it’s important to determine which splits should be eliminated, how much leaf area will be affected, and what the original branch length is in its original unit. Next, we start by encoding the samples using the given labels, and then break down the calculations for several indicators. The samples represent teaching labels, while the branch length serves as the desired substitution scale.
+
+### Canonical encoding and Buneman compatibility
+
+On a fixed tip set $L=\{A,B,C,D,E,F\}$, an unrooted edge defines an unordered bipartition $S\mid S^c$. Represent $S$ by a binary vector in alphabetical order. Keeping only the side excluding a fixed tip $F$ chooses one of two complementary representations. Alternatively keep the smaller side, breaking ties lexicographically. Standardize the convention before comparing strings across programs. After reducing the tip set, it is necessary to project the branches onto the new tip set. Additionally, any duplicate codes associated with empty sides, single-leaf sides, or branches projected onto the same edge should be removed. If the observation involves terminal branches, this should be explicitly stated. In such cases, the single-leaf side still plays a role.
+
+The three internal edges of $T_1$ have sides $AB,ABC,DE$ excluding $F$. For $T_2$ these sides are $AC,ABC,DE$. The common splits are $ABC,DE$, yielding raw symmetric difference $2$. Each fully resolved unrooted six-tip tree has three internal edges. Normalizing by the maximum possible symmetric difference $6$ gives $1/3$. Using the sum of observed split counts as the denominator also gives $6$ here. Instead, $DE$ of $T_2$ should be folded. The first case is normalized to $3/6$, while the second case is normalized to $3/5$. It is known that the six-tip structure itself cannot be used to determine which denominator the author used. For trees that have been folded into star shapes, the total number of splits should be zero. The software should record both zero values and missing values, along with their reasons.
+
+### Proposition 8.1. Buneman’s four-intersection criterion for unrooted splits
+
+For two non-roots that split into $S\mid S^c$ and $T\mid T^c$, if at least one of $S\cap T,S\cap T^c,S^c\cap T,S^c\cap T^c$ is empty, then both can occur on the same tree. The reason is that after the first edge is cut, the second edge lies entirely within one of the connected components. All the leaves in the other component must be located on the side where the second split occurs. Conversely, if one of the cells is empty, then the remaining three leaf blocks can be connected to a path with two cuts in order to form a common tree. When $S=AB,T=AC$ is chosen, each of the four cells contains $A,B,C,DEF$. Since both cells are non-empty, there is a conflict between the two splits. When $S=AB,T=ABC$ is chosen, $S\cap T^c$ is empty, meaning that the two splits are compatible. However, determining whether the two values are equal doesn’t reveal this difference. Even if the outputs of the two software programs are identical, it’s still necessary to verify whether the split method used in one tree actually conflicts with that of the other tree, or whether there’s still room for additional splits in the other tree.
+
+### Trade-offs in collapsing weakly supported edges
+
+For a tree with $n$ leaves that is completely parsed, if one internal branch is removed and its corresponding length is suppressed, the original RF becomes 1. After the removal, there are three possible local binary parse trees. If each of these options is considered once, the probability of including the original split is precisely $1/3$. This probability arises from the assumption of random selection; in a multi-branch tree, no single parse method is assigned the same posterior probability as the others. If multiple branches arise from folding edges whose support levels fall below a certain threshold, then this indicates that further analysis is not necessary at the current threshold. If the model allows for simultaneous differentiation, this corresponds to another time assumption. Sometimes the algorithm only counts those splits that are clearly opposed to each other; other times, it counts even those splits that are not explicitly indicated as being opposed. By counting both “unstated” and “clearly opposed” splits, we can compare the results of both approaches simultaneously.
+
+#### Compatible, conflicting and unresolved splits
+
+For each reference branch $b$, the state of the other complete tree can be denoted as “identical”, “can be added but not yet parsed”, or “has mutually exclusive splits”. If the other tree only covers a portion of the leaves, it must also be stated that “it cannot be distinguished from the current set of leaves”. For example, the original branch separates $AB$ from the remaining four leaves, while the other tree only contains $A,C,D,E$. In this case, restricting the situation means that there is only one leaf $A$ left, separated from the remaining leaves. Each tree must contain such terminal edges. Therefore, it cannot be assumed that the original $AB$ groups are still supported. Including such situations in the total number of consistent branches will systematically benefit those markers with low coverage rates.
+
+## Matching split distances and information-based RF generalizations
+
+### Minimum-weight matching and the cost of moving one tip
+
+Both non-identical splits are considered separate entities in RF. If an incorrect placement at one leaf results in changes along several splits along the path, RF does not indicate that these errors share the same cause. For rooted splits, the cost of a precise leaf movement can be expressed as 
+
+$$
+c(S,T)=\min\bigl\{|S\triangle T|,\ |S\triangle T^c|\bigr\}.
+$$
+
+ Taking the minimum value in a complementary manner ensures that the result remains unchanged when switching sides. If $S=ABC$ and $T=ABD$ do not complement each other, then the symmetric difference between them is $C,D$. The cost in the other direction is $6-2=4$. Therefore, 2 is chosen. If $T=AB$ is true, then only $C$ needs to be moved to the other side, with a cost of 1. This cost is zero only when the splits are identical. The unit of measurement is the number of leaves that need to be switched between sides. This type of cost is naturally occurring in split matching algorithms. For more details, see \[Bogdanowicz and Giaro, 2012\].
+
+With a single branch cost, it is necessary to establish a matching between the two trees. Assuming that both sides have the same number of internal branches $q$, and a cost matrix $C_{ij}=c(S_i,T_j)$, the overall minimum matching cost can be calculated as $\min_{\pi}\sum_{i=1}^q C_{i,\pi(i)}$. It cannot be simply calculated by adding the minimum values for each row separately, because it is not allowed to “borrow” the same edge from one tree while referring to multiple splits. In the case of a rooted six-tip tree, the columns should be arranged according to $AC,ABC,DE$, and the rows according to $AB,ABC,DE$. The resulting matrix is 
+
+$$
+\begin{pmatrix}2&1&2\\1&0&1\\2&1&0\end{pmatrix}.
+$$
+
+ Among them, $c(AB,DE)=\min(4,2)=2$ represents the optimal total cost of 2. This can be achieved by $(AB,AC),(ABC,ABC),(DE,DE)$, or by pairing the first two elements before making any exchanges. The total distance is unique, but the edges that result in this value may not be unique. When depicting a set of “most similar branches,” it’s necessary to specify how to handle cases where there are multiple matches. If non-binary or-tip sets are allowed, then the cost of discarding an edge in favor of a closer match determines the trade-off. This concept must be defined before being applied.
+
+### Split entropy and generalized mutual information
+
+We take a uniformly labeled, rooted complete binary tree as a reference. The total number of trees is $(2n-5)!!$. Each time a new leaf is added, an insertion point can be chosen on any edge of the existing trees. For a given split, there are $a$ or $n-a$ leaves on each side. We treat the other side as an additional leaf temporarily. The number of local trees that can be formed on both sides is $(2a-3)!!$ or $[2(n-a)-3]!!$. By removing these two temporary leaves and joining them together, we obtain a tree that includes the split. Thus 
+
+$$
+p_{\mathrm{split}}(a)=\frac{(2a-3)!!\,[2(n-a)-3]!!}{(2n-5)!!}.
+$$
+
+ The total number of six-leaf segments is $7!!=105$. The probability of splitting into two segments is $1!!5!!/105=1/7$ for a specified split, while the probability of splitting into three segments is $3!!3!!/105=3/35$. If we use $-\log_2p$ to measure rarity, then the corresponding bit counts are $2.807$ and $3.544$. The information content of a balanced split can be higher than that of a small cherry split. Adjacent splits are not independent, and simply adding up the information from individual splits cannot be used directly to calculate the negative log-likelihood of the entire tree. It should be noted that this conclusion depends on the chosen random tree distribution. If we use the Yule model with branches that branch at a constant rate, then the tree structure changes, and both probabilities need to be recalculated.\[Smith, 2020\] Various definitions of the degree of splitting, measured in terms of information content, were compared.
+
+### Example 8.1. RF saturation and matching distance after a tip moves
+
+Suppose there are two trees with six leaves, which share only the specified $ABC\mid DEF$. Another pair shares only the specified $AB\mid CDEF$. Both pairs have an original RF of $4$. The edge shared by the first pair appears less frequently in the above uniform tree representation. Therefore, it can be said that they share a less common splitting event. It cannot be concluded that the two trees originate from the same mechanism. If the question is whether the species group $AB$ is sister species, then the sharing of the two pairs of trees remains the most direct indicator. The weights of these measures must comply with the statements you wish to test.
+
+## Quartet distance and robustness
+
+The four labels $\{a,b,c,d\}$ admit three unrooted binary trees, $ab\mid cd,\ ac\mid bd,\ ad\mid bc$. Select four tips of a tree with $n$ tips and suppress degree-two nodes. There are $\binom n4$ induced trees. For two resolved trees, the unnormalized quartet distance counts subsets with different pairings. Dividing by $\binom n4$ gives the probability that a uniformly drawn quartet conflicts (Estabrook et al., 1985). We can enumerate the five-tip example.
+
+| Tip removed | Grouping in $T_1$ | Grouping in $T_2$ |
+|:------------|:------------------|:------------------|
+| $A$         | $BC\mid DE$       | $BC\mid DE$       |
+| $B$         | $AC\mid DE$       | $AC\mid DE$       |
+| $C$         | $AB\mid DE$       | $AB\mid DE$       |
+| $D$         | $AB\mid CE$       | $AC\mid BE$       |
+| $E$         | $AB\mid CD$       | $AC\mid BD$       |
+
+The normalized quartet distance is $2/5=0.4$. The normalized value of RF is $0.5$: One of the five leaves has been replaced, and two out of the five four-leaves judgments have been changed. Both conditions can occur simultaneously.
+
+### Local rearrangements and quartet distance
+
+On each side of the internal edge, there are two non-empty adjacent subtrees, with the number of leaves being $a,b,c,d$ respectively. A Single Nearest Neighbor Exchange (NNI) operation changes the connections between these four subtrees, while maintaining the internal relationships within each subtree. For a set of four leaves to be able to notice this change, it is necessary to select one leaf from each of the four subtrees. If there are two leaves in a particular subtree, then the nearest structure connecting these two leaves determines the corresponding quartet. Therefore, the total number of quartets that can be changed through a single NNI operation is 
+
+$$
+N_{\mathrm{changed}}=abcd .
+$$
+
+ In the case of a five-tip tree, the size of the subtrees is $(1,1,1,2)$. This results in the alteration of two quartets. If there are five leaves in each of the four subtrees of a twenty-tip tree, then NNI will alter $5^4=625$ quartets, which accounts for $12.9\%$ of $\binom{20}4=4845$. If the transformation occurs at a size of $(1,1,1,17)$, only 17 quartets will be altered, representing approximately $0.35\%$ of the total quartets. Both of the original RF values are 2. The distance between quartets is determined by the combination of four leaves, highlighting the importance of topological changes that affect a large number of label combinations.
+
+RF distance counts exact matches of splits across the entire tip set. Quartet distance compares local relationships by examining each induced four-tip subtree. Figure 8.3 works through all $\binom{5}{4}=5$ quartets of the five-tip trees and calculates the proportion in conflict.
+
+![Tree distances and species trees · 73](../images/en-073.webp)
+
+**Figure 8.3** The induced quartet decomposition of the five-leaf unrooted tree and the quartet distance. (a) For the same pair of five-tip trees $T_1,T_2$ in Figure 8.2, all possible induced quartet topologies on the two subsets $\binom{5}{4}=5$ are enumerated. The diagram shows the conflicting subset $ABCD$ and the consistent subset $ACDE$. (b) The trees disagree on the induced unrooted splits for $ABCD$ and $ABCE$ (warm colors) and agree on the other three tip sets (pale teal). The proportion of conflicting quartets is $d_Q=2/5=0.40$. In this example the quartet measure is less sensitive than RF distance to the movement of a single rogue taxon.
+
+### Resolved quartets and sampling approximations
+
+If a tree has four branches in a given quartet, it does not provide any of the three possible classifications. It is possible to calculate the totals for categories such as both trees being parse and consistent, both being parse but contradictory, only one of them being parse, or neither of them being parse. Then, a denominator can be defined. For example, if there are 100 groups, with 20 groups where both trees are parse and 2 groups where there is conflict, and yet 80 groups where neither tree is parse, then reporting “Conflict rate $2/20=10\%$, Parsable coverage ratio $20/100$” is more useful than simply reporting $2\%$.
+
+For $n=1000$, complete enumeration involves approximately $4.14\times10^{10}$ quartets. To approximate the distance between two fixed, fully bifurcating trees, draw $m$ quartets independently and uniformly with replacement. Let $I_j$ indicate disagreement. The estimated conditional Monte Carlo standard error of $\hat q=m^{-1}\sum I_j$ is $\sqrt{\hat q(1-\hat q)/m}$. For $\hat q=0.4,m=10\,000$ this comes to about $0.0049$. This error describes the precision of the approximation for the two given trees. Repeated quartet sampling cannot reduce uncertainty in the reference tree itself. If you wish to estimate the sampling errors of the sequence, it is necessary to perform additional analyses at the tree reconstruction stage.
+
+# 8.2 Branch length metrics and BHV geodesics
+
+Pure topological distances completely ignore the evolutionary rates or differences in divergence times that are determined by branch lengths. In order to describe topological transformations and branch length scaling within the same mathematical framework, this section systematically derives the Kuhner-Felsenstein branch score distance \[Kuhner and Felsenstein, 1994\] under fully split Euclidean embeddings, as well as the weighted RF distance We study geodesic distance in the nonpositively curved CAT(0) space formed by gluing orthants in the BHV construction \[Billera et al., 2001\], the stickiness of its barycenter at a star tree \[Owen and Provan, 2011\] and the Kendall–Colijn family of metrics combining rooted branching depth with actual branch length \[Kendall and Colijn, 2016\].
+
+## Branch length metrics and BHV tree space
+
+### Weighted RF and the branch score
+
+For each type of split, a coordinate should be established at $\Sigma_1\cup\Sigma_2$. $b_{ks}$ represents the branch length of the $k$ th tree, which branches into $s$. Missing splits are assigned a value of zero. It is optional to include the ends of the branches in the calculation. If this is done, the difference in end velocities between different species will also contribute to the total distance. The weighted RF and Kuhner–Felsenstein branch length scores are as follows: 
+
+$$
+d_1=\sum_s|b_{1s}-b_{2s}|,\qquad d_2=\sqrt{\sum_s(b_{1s}-b_{2s})^2}.
+$$
+
+ Only the inner edges of the five-tip example are considered. This means that branch $DE$ has a length of $0.6,0.4$ between the two trees, while branch $AB$ is only long by $0.3$ at point $T_1$, and branch $AC$ is only long by $0.4$ at point $T_2$. The difference in lengths can be expressed as $(0.2,0.3,-0.4)$, hence $d_1=0.9$ and $d_2=\sqrt{0.29}=0.539$. The former allows the differences in branch lengths to accumulate linearly over all positions, while the latter emphasizes individual differences that are significant (Kuhner & Felsenstein 1994). Both units used are the same as the branch length.
+
+If the total branch lengths in the same topology are exactly doubled, and the unweighted RF remains zero, then $d_2$ will equal the Euclidean norm of the original tree’s branch length vector. If the real problem lies in the pattern of relative branch lengths, it makes sense to divide by the total length of each tree before making comparisons. If the issue relates to changes in the overall substitution rate, then this standardization effectively eliminates the target signal. Moreover, the “number of substitutions per site” and “millions of years” cannot be simply placed in the same length difference vector without any conversion.
+
+When two phylogenetic trees have identical topologies, but the rate of branching evolution or the time scale changes, the concept of pure topological distance becomes invalid. Figure 8.4 illustrates how the Kuhner-Felsenstein branch score distance allows each tree to be embedded in a Euclidean vector space with full dimensionality, thereby capturing both topological and branch length differences simultaneously.
+
+![Tree distances and species trees · 74](../images/en-074.webp)
+
+**Figure 8.4** In topological graphs with unequal branch lengths, there exists a pairing of splitting edge lengths that corresponds to the Kuhner-Felsenstein branch separation distances. (a, b) Both five-leaf rooted trees have identical discrete topological structures (hence, they have no degree $d_{\mathrm{RF}}=0$). However, the substitution lengths of some external branches (such as $B,E$) differ significantly from those of internal branches (such as $\mathrm{AB}\mid\mathrm{CDE}$ and $\mathrm{DE}\mid\mathrm{ABC}$). (c) Pair all 5 ordinary external branches with 2 non-ordinary internal branches accordingly. Calculate the difference in branch lengths $\Delta b_e=b_e^{(2)}-b_e^{(1)}$ (set to zero if a particular split is missing in a tree). Take the square of the differences along each edge to obtain $0.0065$. Taking the square root gives the Kuhner-Felsenstein branch score distance $d_{\mathrm{BS}}=0.0806$, which is used for substitution/site purposes.
+
+### Deep edges in Euclidean distances between path vectors
+
+Let $p_{ij}(T)$ represent the path length from $i$ to $j$ on the tree. The path distance between leaves can be denoted as 
+
+$$
+d_{\mathrm{path}}=\left[\sum_{i<j}\{p_{ij}(T_1)-p_{ij}(T_2)\}^2\right]^{1/2}.
+$$
+
+ If the difference in the length of the single common branch between two trees is $\delta$, then this branch divides the leaf with number $n$ into two parts, $k$ and $n-k$. The number of leaves that cross this branch is $k(n-k)$. Therefore, $d_{\mathrm{path}}=|\delta|\sqrt{k(n-k)}$, and $d_2=|\delta|$. On a tree with 20 leaves, one of the $10\mid10$ branches increases by $0.1$, and the path distance becomes $1$. If the length of the end edge is increased by the same amount, then the path distance is approximately $0.436$. It is possible to identify which leaves are affected based on the path matrix. However, the value $\binom n2$ in the matrix indicates a high degree of correlation. Therefore, it is not possible to perform ordinary correlation tests on such a large number of independent samples.
+
+### Nonpositive curvature and BHV geodesics
+
+In every fully analytic topology, all the internal edges are placed on a non-negative coordinate axis. When the edge length becomes zero, the corresponding edges disappear. The same unanalytically defined topology serves as a boundary shared by different fully analytic regions. Billera, Holmes, and Vogtmann (2001) connect these regions along compatible boundaries, defining the shortest paths that are valid only within the legal tree structure. For a four-tip tree with only one unrooted internal edge, the entire internal edge space can be described as the intersection of three rays at the origin. Each ray represents a type of topology, and its length from the origin is equal to the length of the internal branches.
+
+![Tree distances and species trees · 68](../images/en-068.webp)
+
+**Figure 8.5** The internal edge space of the four-tip unrooted tree. All end edges are fixed. Trees along different rays can only be connected to each other through star trees with zero internal edges. The angles in the diagram are used solely for distinguishing between the three rays.
+
+In the figure, there are two points located on different rays. The BHV distance between these two points is $0.3+0.4=0.7$. However, the branch length score is $\sqrt{0.3^2+0.4^2}=0.5$. Performing linear interpolation between the two incompatible Euclidean coordinates results in two points where both positive branch lengths exist simultaneously. Therefore, the object passing through these points cannot be interpreted as a single tree. The geometric constraints of BHV explain this numerical discrepancy. If the two trees lie on the same ray, then the branch length would be $0.3,0.4$. In both cases, the distance between the two trees is $0.1$. Under certain labels, the tangent lines may pass through multiple boundaries. Therefore, the approach of “reducing the length of all branches to zero first” cannot be considered a universal algorithm for dealing with the four-leaf situation.
+
+## Four-tip tree space and sticky means
+
+### The star tree and piecewise linear geodesics
+
+Fix the four terminal lengths on each fully resolved unrooted four-tip tree and vary only the internal length. Each split defines a half-line starting at zero. All three origins represent the same star, so identify them as one point. For lengths $a,b$ on the same half-line, the BHV distance is $|a-b|$. Moving between different half-lines requires shrinking the old edge to zero before growing the new one, giving distance $a+b$. If the split lengths are directly assigned to the three-dimensional vectors, with the remaining axes set to zero, then the Euclidean chord length will be $\sqrt{a^2+b^2}$. This line contains segments with two mutually exclusive splits. In the actual tree space, there is no corresponding object for such segments. The BHV distance requires that the path remains valid along all points within the tree space.
+
+Two target trees are selected, and their internal branches are each extended by $0.04,0.03$. When only internal branches are considered, the BHV value is $0.07$. The Euclidean branch length of the splitting vector is $0.05$. The RF original distance is 2. Both internal branches are reduced by a factor of ten. The first two distances are also reduced by ten, but the RF remains 2. The three results have different units. If there exists a common, compatible branch with a length difference of $c$, and if the local space can be decomposed into the aforementioned tripod and a straight line in ordinary coordinates, then the geodesic length is $\sqrt{(a+b)^2+c^2}$. Taking $c=0.02$ as an example, the distance is approximately $0.0728$. Adding the two parts together gives $0.09$. This means that two changes must occur in turn, thereby discarding the shorter paths that can be achieved through simultaneous motion along independent coordinates. This example with the tripod applies only to cases of local topological conflicts. Many branches that undergo changes simultaneously along the BHV isometries may pass through multiple shared surfaces. Therefore, the “shortcut” of retracting the entire tree of stars before extending them out cannot be always used. Such paths tend to be too long. For details on the construction and computational algorithms for BHV, please refer to \[Billera et al., 2001\] and \[Owen and Provan, 2011\]. See also [Geodesic calculation](https://doi.org/10.1109/TCBB.2010.3).
+
+![Tree distances and species trees · 69](../images/en-069.webp)
+
+**Figure 8.6** The three interpretations of the four-leafed unrooted tree are represented by zero-length star points connected together. Between the two mutually exclusive axes, the length of the dark-colored path is $a+b=0.07$. The diagonal axis merely illustrates the topological relationships; the actual values should be taken as indicated.
+
+### Stickiness of the Fréchet mean at the origin
+
+On the stand, define the Fréchet mean as the position that minimizes the sum of weighted squared geodesic distances. Assume that the sample tree $i$ is located along axis $k_i$, with internal branch length $l_i$, weights $w_i\ge0$ and $\sum_iw_i=1$. If the candidate mean is placed along axis $k$, with length $x\ge0$, then the resulting loss is 
+
+$$
+F_k(x)=\sum_{i:k_i=k}w_i(l_i-x)^2+ \sum_{i:k_i\ne k}w_i(l_i+x)^2.
+$$
+
+ Recorded as $m_k=\sum_{i:k_i=k}w_il_i$, with a total amount of $M=\sum_km_k$. The results are organized into $F_k(x)=F(0)+x^2+2x(M-2m_k)$. Therefore, this axis is optimal for $x_k=\max(0,2m_k-M)$. There can be at most one such axis $m_k>M/2$. If no axis has a weighted length exceeding half of the total length, then the star point represents the mean value. Here, “half” refers to the product of weights and lengths, not necessarily half of the number of trees. Attempting to calculate the mean value based on the length of each tree and then selecting the topology with the highest frequency will usually not yield the desired result.
+
+In the first example the split probabilities are $0.45,0.35,0.20$ and all internal edges have length $0.1$. The maximum is $m_k=0.045$, with $M/2=0.05$. The mean tree is a star even though each sampled tree is fully resolved. In the second example the frequencies are $0.4,0.35,0.25$ and the lengths are $0.2,0.05,0.05$. The three $m_k$ values are $0.08,0.0175,0.0125$, with $M=0.11$. The mean length along axis one is $0.05$. The mean tree retains this first split even though fewer than half the trees contain it. Minimizing squared tree distance can therefore lead to a different conclusion from counting votes for each split. If the branch length units for the first group are misinterpreted as per 100 sites, and for the remaining groups as per each site, then the average tree structure will be affected by this single measurement error.
+
+#### Means and medians on three rays
+
+If we switch to using the minimized weighted absolute geodesic distance, then when moving away from the star point and entering the $k$ axis, all the positive sample distances belonging to that axis will decrease initially, while those belonging to other axes will increase. The direction derivative is determined by the difference between the sample weights of that axis and the total weight of the other axes. Assuming there are no zero-length samples, and if the weights of all three axes do not exceed half, then the star point lies at the midpoint. The squared loss places a higher penalty on longer branches, and the local condition of absolute loss depends solely on the sample weights. The first step in selecting the summary tree is to determine which types of errors you wish to reduce. Only after that can we talk about where the “average” of the entire tree lies.
+
+## The Kendall–Colijn metric for rooted trees
+
+### Combining topological depth and path length
+
+Consider an unrooted four-tip tree containing $AB\mid CD$ with terminal branches of length 1 and an internal edge of length 2. Placing the root at the midpoint of the internal edge gives a distance of 1 from the root to each sister pair’s ancestor. Move the root along that edge to a point 0.5 from the ancestor of $AB$. All tip-to-tip distances, unrooted splits and their total lengths remain unchanged. The depth of the MRCA of $AB$ becomes $0.5$, while that of $CD$ becomes $1.5$. If you are concerned with the temporal direction on the same rooted tree, it is necessary to use a comparison method that reflects the root structure.
+
+Kendall–Colijn indicates that for each leaf on a rooted tree, the distance from the root to its MRCA node is recorded. Let $m_{ij}$ represent the number of edges encountered along the way, and $M_{ij}$ represent the sum of the lengths of all branches encountered. There is also an entry for each leaf; the topology component is usually fixed at 1, while the length component represents the length of the final branch. Using the given mixing coefficient $\lambda$, the vector $v_\lambda=(1-\lambda)m+\lambda M$ can be constructed. Finally, the Euclidean distance between the two trees’ vectors is calculated. This $\lambda$ represents the weights associated with tree representations. These weights have nothing to do with Pagel’s $\lambda$ calculations regarding trait covariances. When using absolute branch lengths, it is crucial to fix the unit of measurement beforehand. Changing the unit from years to millennia will alter the weights associated with numerical lengths in relation to the number of edges. For more details, see \[Kendall and Colijn, 2016\].
+
+In the example where the root is moved, both the number of discrete edges and the length of the ends remain unchanged. Only nodes $M_{AB}$ and $M_{CD}$ differ by $0.5$. When node $\lambda=1$ is considered, the distance is $\sqrt{0.5^2+0.5^2}=0.7071$. Node $\lambda=0$ has a distance of zero. Node $\lambda=0.25$ corresponds to node $0.1768$. Since both trees share the same topology, the weights are proportional to each other. If the root is further moved to the terminal branch, the number of edges from certain roots leading to the MRCA node will also change. Therefore, it’s no longer possible to rely on this simple proportionality. By mixing different roots from the same real tree into the tree collection, clusters driven by the root positions can be generated. Therefore, it is necessary to consider the origin of these roots before performing dimensionality reduction on the distance matrix.
+
+### Proposition 8.2. Recovering shared path lengths on ultrametric and non-ultrametric rooted trees
+
+If each leaf has a deep root $h_i$ and two leaf paths $d_{ij}$, then the length from the root to the MRCA node is $(h_i+h_j-d_{ij})/2$. The proof involves breaking down the two leaf paths into individual root-to-tip paths, and subtracting the shared segments twice. If $h_i=h_j=5$ and $d_{ij}=4$ are satisfied, then the shared length becomes 3. If another fixed root operation increases $h_i,h_j$ by 1, while keeping the distance between leaves at 4, then the shared length becomes 4. This identity connects the representation of tree length with the covariance of Brownian traits. It serves as a check to ensure that the same root and units are used in both comparison methods and trait modeling software.
+
+## Choosing a tree metric
+
+**TreeDist** It compares topologies and splits within the same tip set, while also incorporating insights from information theory. The standard RF method still applies a complete penalty to splits that are nearly identical but not exactly the same. The generalized approach involves finding the optimal match for two tree splits, and then scoring based on the amount of shared information. When reading the output, it’s necessary to consider factors such as weights, normalization, and tip set strategies (Smith 2020).
+
+**phangorn** The R package can calculate metrics such as RF, branch length scores, and path distances. The input should have a unique label, along with settings for rooting, normalization, and checking leaf names, which need to be explicitly recorded. A simple calibration method involves measuring two trees with the same topology but different branch lengths, as well as the five-tip example mentioned in this chapter. This is done to ensure that the values obtained from the program are consistent with the desired definitions.
+
+**IQ-TREE** For the same alignment, topological tests can be performed on multiple candidate trees. Additionally, the gCF and sCF values for each edge in the reference tree can also be calculated. The $p$ value in the topological test table, along with the percentages next to each node, indicate different outputs. It is necessary to record the candidate set, alignment results, model used, software version, subcommands involved, as well as the number of genes or sites with discriminative properties.
+
+**ASTRAL** Quartet information from gene trees can support species tree inference even with partially unresolved inputs. For short genes, examine sensitivity to information content and resolution thresholds, allowing for estimation error in the input trees (Zhang et al., 2018).
+
+# 8.3 Candidate tests and tree distributions
+
+When two candidate phylogenetic trees show a limited difference in log-likelihood values when compared to a given sequence alignment $\Delta\ell$, it is necessary to use rigorous statistical tests to distinguish between true evolutionary patterns and random fluctuations due to limited sampling at specific sites \[Kishino and Hasegawa, 1989; Shimodaira and Hasegawa, 1999\]. Additionally, Bayesian MCMC or bootstrap analyses produce empirical probability distributions that consist of thousands of trees, rather than single-point estimates. This section explains why the maximum likelihood trees selected from the same dataset violate the assumptions of the two-tree KH test. We derive a method to eliminate selection bias using the Shimodaira-Hasegawa (SH) test and the multi-scale bootstrap approach, which ensures unbiased results \[Shimodaira, 2002\]. Additionally, we compare the edge splitting frequencies of the posterior bootstrap trees, the topological ESS, as well as the methods for extracting Frechet-centered trees and outlier trees \[Lanfear et al., 2016\].
+
+## Likelihood tests of topology
+
+### Site-wise differences, variance and influential sites
+
+Let the alignment be $Y=(Y_1,\ldots,Y_L)$ and the candidate topologies $T_1,\ldots,T_k$. Within one model family, optimize branch lengths and all free model parameters $\boldsymbol\eta_j$ separately for each fixed topology. Write the log likelihood of column $i$ as 
+
+$$
+\ell_{ij}=\log P(Y_i\mid T_j,\hat{\boldsymbol\eta}_j),\qquad \ell_j=\sum_{i=1}^L\ell_{ij}.
+$$
+
+ When comparing $T_1,T_2$, the difference $\delta_i=\ell_{i1}-\ell_{i2}$ between the two sites $i$ that share the same environment is a natural unit of comparison. If $T_1$ uses data from group A, and $T_2$ uses data from group B, each group will have its own total likelihood. The difference between the two totals can be influenced by factors such as the length of the matrix and the composition of the sites. Therefore, this difference cannot be used as evidence of topological superiority or inferiority. To determine whether the topologies preferred by the two groups are mutually exclusive, it is necessary to compare the two trees using data from both groups, thereby creating two comparisons with shared data.
+
+### Example 8.2. Different site patterns supporting the same total difference
+
+In Scenario A, the difference between the six sites $\delta_i$ and $(0.4,0.3,0.2,0.4,0.2,0.3)$ is $1.8$. The difference in Scenario B is $(2.5,-0.7,0.1,0.0,-0.1,0.0)$, and the overall difference is also $1.8$. Site A provides a stable contribution, while Site B relies primarily on one site. Under the assumption of independent and identically distributed sites, pairing and resampling the two vectors separately results in different fluctuations in the overall difference. Further examination of the reliability of the sites driving the behavior and the model’s adaptability is necessary for a precise interpretation of the overall outcome.
+
+### Topology selection bias and multiscale bootstrap
+
+If two candidate topologies are clearly defined before the study begins, then the difference between them can be assessed using the likelihood difference of paired sites. When analyzing data across various topologies, selecting the optimal tree and then verifying it can ensure that the high scores obtained from this process already reflect the advantages of the chosen topology. Multiscale bootstrap techniques are used to approximate the geometry of candidate topological regions for various resampling lengths. The approximately unbiased (AU) approach helps to reduce biases caused by preferential selection of certain regions (Shimodaira 2002). In the topology testing results of IQ-TREE, it is necessary to record the candidate sets, the methods used for iterative model optimization, the scale of site resampling used, and the resampling model employed. When sequences are highly correlated by gene or block, it is necessary to perform additional checks on the assumption of independent units for each site.
+
+Suppose three candidates have AU $p$ values $0.61,0.24,0.02$. At level $0.05$, the third tree is rejected in this candidate comparison and the first two remain. The three values need not sum to one. They are not posterior probabilities of the topologies. Failure to reject the first tree gives no guarantee of adequate information for every internal edge. Conversely, a large distance does not necessarily mean that the difference is distinguishable in terms of sequence, especially when the differences lie within the near-zero length range.
+
+## Comparing distributions of posterior and bootstrap trees
+
+### Expected RF distance from marginal split frequencies
+
+Under the same conditions for clustering, let $T\sim P$ and $U\sim Q$ be independently extracted. For each possible split $s$, let $I_s(T)$ represent whether $T$ contains $s$. Thus 
+
+$$
+d_{\mathrm{RF}}(T,U)=\sum_s|I_s(T)-I_s(U)|.
+$$
+
+ If $p_s=P(s\in T), q_s=Q(s\in U)$, the probability that exactly one tree contains $s$ is $p_s(1-q_s)+(1-p_s)q_s$. Summing over splits gives 
+
+$$
+\mathrm{E}_{P,Q}d_{\mathrm{RF}}=\sum_s(p_s+q_s-2p_sq_s). \qquad (8.9)
+$$
+
+ Divisions within the same tree are not independent, but the expected linearity does not require such independence. The extraction scheme between two trees must comply with certain conditions. If two trees undergo the same round of resampling or joint extraction, and are compared pairwise, then $p_sq_s$ should be replaced by the corresponding joint occurrence probability.
+
+Even when $P=Q$ is considered, the results of two independent tree draws are generally different. In such cases, the expected value within the group is $2\sum_s p_s(1-p_s)$. Thus, a correction factor that can be clearly explained by algebra can be defined. 
+
+$$
+\begin{aligned} &\mathrm{E}_{P,Q}d_{\mathrm{RF}} -\tfrac12\{\mathrm{E}_{P,P}d_{\mathrm{RF}}+\mathrm{E}_{Q,Q}d_{\mathrm{RF}}\} =\sum_s(p_s-q_s)^2. \end{aligned}
+$$
+
+ On the right side, what is measured is the marginal splitting frequency difference. The combined arrangements between splits are not taken into account. When there are two or more posterior distributions with the same marginal conditions but different combined structures, this correction factor can be zero. It also cannot be used to test whether two sets of posterior distributions are identical $p$.
+
+### Example 8.3. Comparing two analyses of four tips
+
+Following the sequence indicated by $AB\mid CD,AC\mid BD,AD\mid BC$, we assume two sets of posterior distributions, denoted as $P=(0.6,0.3,0.1)$ and $Q=(0.2,0.7,0.1)$. The point estimates for topology are different, with RF being 2. We draw one tree from each set independently. The probability of obtaining the same type of topology is $0.6(0.2)+0.3(0.7)+0.1(0.1)=0.34$, and the expected RF value is $2(1-0.34)=1.32$. The expected values for repeated sampling within each set are $1.08,0.92$. After deducting the average intra-set variance, the result is $1.32-1.00=0.32$, which is consistent with $(0.6-0.2)^2+(0.3-0.7)^2=0.32$. In this example, the variance of the posterior distributions themselves accounts for a significant portion of the cross-set expected distances.
+
+### Median trees, Fréchet means and distance heat maps
+
+In most cases, splits where the frequency of occurrence exceeds $1/2$ are not allowed. Under the same criteria, two incompatible splits cannot coexist in one tree; therefore, the total frequency of such splits should not exceed 1. Most rules ensure that the collected splits are compatible with each other. In the case of exactly 50% scenarios, adding all edges directly may lead to conflicts. The frequency of splits that remain on the consensus graph is distributed evenly across different levels of branching. The consensus tree is a summary, and it may not necessarily be a fully detailed tree obtained through any actual sampling process.
+
+If we need a representative tree that has actually been used in practice, then the tree with the smallest total distance from other samples in the set of sampled trees is chosen. This selection depends on certain metrics. The most common methods include selecting the tree with the highest confidence level based on the product of the support values of each cluster, as well as using RF medoids to solve various optimization problems. It’s important to report the frequency of major splits, as well as the distance distributions within and between the two groups of trees. If the distance matrix is projected into two dimensions using principal coordinates analysis, long distances may be compressed. Additionally, non-Euclidean distances can lead to negative eigenvalues. It is necessary to determine how much of the geometric relationships can be retained by the displayed axes.
+
+#### MCMC autocorrelation and standard errors of distances
+
+$M$ A tree generates $\binom M2$ pairs of distances between nodes. When trees from the same tree appear in multiple pairs, calculating the standard deviation for each distance will overestimate the amount of independent information available. The trees drawn by MCMC often exhibit autocorrelation during iteration. During analysis, it’s possible to estimate the frequency of major splits for each independent chain, along with their Monte Carlo uncertainties. Then, each tree can be considered as a single sampling unit. If the scientific results are due to independent genes or loci, then the entire set of distances should be recalculated using the correct units. The three types of distances obtained through the analysis of the same sequence represent complementary perspectives on the same set of subjects. Therefore, these three significant results should not be interpreted as three separate pieces of evidence.
+
+### Block structure and islands in tree space
+
+Assuming there are eight independent markers, each corresponding to a tree with the same tip set, this results in 28 different pair distances $d_{ij}$. Some of the marker data is particularly scarce, and it may be located far away from the other seven markers. If our interest lies in determining whether a pair is closer to the average level of either of these two markers, then a descriptive additive baseline can be used for analysis. 
+
+$$
+d_{ij}=\mu+\alpha_i+\alpha_j+e_{ij},\quad i<j,\qquad \sum_i\alpha_i=0 .
+$$
+
+ The grand mean is $\mu$. The effect $\alpha_i$ measures how far tree $i$ lies from the others on average. With eight nodes there are $1+7=8$ free coefficients and $28-8=20$ residual degrees of freedom. These algebraic counts do not make 20 an independent sample size for every test. Least squares forces residuals incident to each node to sum to zero. A strongly negative residual can push others involving that node upward.
+
+For standardized residuals, specify whether the denominator is a global residual standard deviation, a leverage-adjusted estimate for studentization or a pair-specific standard deviation simulated under a stated null. A residual $z=-3$ can flag an unusual pair. Probabilistic interpretation requires the unit of randomization, tree estimation error, exchangeability of tip labels and the effect of choosing the most extreme of 28 pairs. If the markers actually share the same species history, then the random shuffling of tip labels results in a strongly “label-independent” null model. This model doesn’t necessarily test the presence of any specific associations between two markers.
+
+## Marginal split frequencies and topological effective sample size
+
+### Covariance of split indicators and distance variance
+
+Encode the tree as $I_s(T)\in\{0,1\}$ based on a fixed splitting list. The unrooted original RF is equal to the sum of the absolute values of all non-trivial splitting indices. If $T\sim P,U\sim Q$ is independent of $p_s=P(I_s=1),q_s=Q(I_s=1)$, then the expected value of the individual differences is $p_s(1-q_s)+(1-p_s)q_s$. This formula provides a method for estimating values beyond the point estimate. By taking $T'$ and $U'$ as independently distributed samples, we can construct 
+
+$$
+2E\,d(T,U)-E\,d(T,T')-E\,d(U,U') =2\sum_s(p_s-q_s)^2 .
+$$
+
+ On the left side, the first term represents the randomness between groups and within groups. After subtracting the distances within groups, the remaining value is the frequency of division boundaries. This quantity can be zero, even when the two topologies differ, since it does not account for any correlations between divisions. In cases where finite samples are used to calculate unbiased estimates using non-replacement methods within the same group, negative values may arise when subtracting different terms. This does not contradict the fact that the overall expression is non-negative. However, if we use empirical marginal frequencies directly, the overall value will always be non-negative. The estimation strategy then becomes different.
+
+### Example 8.4. Equal split frequencies with different RF variances from joint dependence
+
+Suppose there are two non-interacting local regions on the tree $A,B$. Each region has two compatible local resolutions, denoted as 0 and 1. Therefore, combinations like 00, 01, 10, and 11 are valid configurations for the entire tree. Region $P$ randomly chooses 00 or 11 with a probability of 50%. Region $Q$ randomly chooses 01 or 10 with the same probability. The marginal frequencies of various local splits between the two regions are exactly $0.5$, and thus the above expression equals zero. However, in $P$, the probability of “taking 1 from two places simultaneously” is $0.5$. In $Q$, this probability is zero. If the scientific question involves whether two lineages change together, it’s necessary to provide either a joint indicator $I_A I_B$ or a complete tree structure. The two local splits have moderate posterior probabilities, but it’s not possible to determine their combined posterior probability of occurring within the same tree.
+
+### Chain mixing and autocorrelation of splits
+
+For a MCMC tree chain, let $J_t$ represent whether some splitting occurred in the $t$ nd sample retained. If the process is stationary and autocorrrelation can be summed up, then the variance of the sample mean can be approximated as 
+
+$$
+\frac{p(1-p)}{N}\left(1+2\sum_{k\ge1}\rho_k\right).
+$$
+
+ For example, if $\rho_k=0.8^k$, the quantity in parentheses is 9. Saving $900$ trees then gives about $100$ independent observations of the split indicator. For $\hat p=0.6$, the idealized Monte Carlo standard error is about $\sqrt{0.6(0.4)/100}=0.049$. Incorrectly assuming independent trees gives $0.0163$. The clock rate may mix well even when a deep split switches slowly between alternatives. Assess chain length using the quantities that support the conclusions. The parameter ESS cannot replace a thorough topological analysis for diagnosis.
+
+When running multiple chains from independently determined starting trees, it is necessary to plot the rolling frequencies of key splits, as well as the differences between chains and the distribution of tree distances. Sometimes, it becomes apparent that the posterior means of the two chains are close, but their combination methods differ. In the case of the dual-region example mentioned above, additional checks are required $J_A J_B$. When a rare split has never been encountered, the empirical variance is zero, and the computer may report a missing or zero error. However, it’s important to note that having a probability of exactly zero doesn’t necessarily mean that the event actually occurred. RWTY provides tools for checking the convergence of tree sample topologies \[Warren et al., 2017\].
+
+## Outlying trees and robust centers
+
+#### Designing an outlier diagnostic
+
+The certain plant genus has two sets of nuclear markers. There are 4 trees in set A, and 4 trees in set B, totaling 8 trees. Researchers suspect that the two sets of trees may be more similar or different from each other. First, it’s necessary to verify the species samples of the 8 trees and their branch length units. If the 4 trees in each set originate from the same segment of the same chromosome, then they might share the same local history. In such cases, it’s not possible to consider all 8 trees as independent genetic lineages. If there is only intra-set crossing without any independent chromosomal duplication, then the number of independent units that can be tested will be even smaller. The following example assumes that the 8 markers are independent of each other, and that their grouping is exchangeable under the null hypothesis. This does not take into account any possible interactions that might occur in the actual experimental design.
+
+Let $d_{ij}$ represent the distance on the set of leaves. Define the overall contrast measure accordingly. 
+
+$$
+\Delta=\frac{1}{16}\sum_{i\in A,j\in B}d_{ij} -\frac12\left\{\frac{1}{6}\sum_{i<j\in A}d_{ij} +\frac{1}{6}\sum_{i<j\in B}d_{ij}\right\}.
+$$
+
+ There are a total of 12 pairs within each group, and 16 pairs across groups. A positive value indicates that the average distance between groups is larger. If the grouping has nothing to do with the tree structure, then it’s possible to swap the group labels for the 8 markers, while keeping the sizes of both groups unchanged. This requires recalculating all 28 items each time. It’s not possible to independently rearrange the 28 distances, as $d_{12}$ and $d_{13}$ share the same tree structure. Additionally, the complete distance matrix must satisfy certain triangle inequalities. The simplest permutation involves $\binom84=70$ ways of grouping the elements with their respective names. If the statistical measure remains unchanged after swapping the two elements, then its values will repeat in the complementary groups.
+
+#### How one wandering tree increases the mean distance
+
+The four trees in Group A are completely equal to the reference topology $U$. The four trees in Group B are also equal to $V$. It is specified that $d(U,V)=2$. The average value within each group is zero, while the cross-group average is 2. Therefore, observation $\Delta=2$ is possible. Out of 70 possible permutations, only two still completely separate the four $U$ from the four $V$. The proportion of unilateral tails is $2/70=1/35$. Even if all of the 16 cross-group distances are equal to 2, the strength of the evidence still comes from 8 independent markers, rather than 16 independent pairs. If one group is divided into 3 instances of $U$ and 1 instance of $V$, and the other group is divided in the opposite manner, then the proportion of different categories across groups would be $10/16$. The proportion of different instances within each group would be $3/6$. Thus, the final result would be $\Delta=1.25-1=0.25$. If both groups contain two instances of $U$ and two instances of $V$, then half of the differences would lie across groups, and the proportion within each group would be $4/6$, $\Delta=1-4/3=-1/3$. The various permutation numbers are $2,32,36$. The weighted expectation is exactly zero. By using theoretical enumeration as a check method, it can be discovered that there are issues related to missing exclusion of $i=j$ elements, duplicate counts within groups, or errors in changing group labels, resulting in the omission of certain rows and columns.
+
+#### Distance quantiles and projection diagnostics
+
+For a larger matrix, start with row means $r_i=(n-1)^{-1}\sum_{j\ne i}d_{ij}$. An unusually long branch can inflate an entire row in a length-sensitive metric without standing out in topological RF. Then remove one tree at a time and recompute $\Delta_{-i}$ using the actual sizes of the remaining groups. If removing marker 3 alone eliminates the difference, record its coverage, alignment length and distribution of support. For prespecified marker categories, group labels can still be permuted over valid sampling units. If the most unique pair or row is chosen after reviewing the matrix, then the selection process must be repeated for the entire set of candidates. The former serves as a control for comparison, while the latter determines the probability of such extreme results occurring among many potential candidates.
+
+#### Consensus before and after removing outliers
+
+\(1\) One tree has a splitting support of $0.51$, while the other tree has a splitting support of $0.99$. Can the RF calculated based on point trees truly distinguish between different levels of support? No. If the supports come from posterior probabilities defined within the same model, then it’s possible to compare the posterior frequencies of the splits. However, if one of the supports comes from a bootstrap method, and the other from posterior probabilities, then these two cannot be simply treated as having the same probability weight without further explanation. (II) The two homologous markers share 20 leaves, and another 10 leaves are present only in one of the markers. Is it possible to simply set the denominator of the standard rooted RF to $2(30-3)$? The intersection comparison retains 20 leaves, and the upper bound of the complete binary tree is $2(20-3)$. To perform the union operation, it is necessary to define the missing distances clearly. (III) The mutual exclusion splitting frequency is $0.70,0.65$. Could this frequency come from the same posterior tree? If the calculations are performed under the same tip set, same denominator, and same tree set, then the sum of the probabilities of mutually exclusive events cannot exceed 1. It is necessary to check for errors in the conditional tip set, approximation estimates, filtering rules, or annotations.
+
+# 8.4 Concordance factors
+
+In whole-genome concatenation analysis, as the total number of sites increases to millions, the standard error of sampling becomes zero. As a result, even nodes that experience significant conflicts in the underlying gene tree can still obtain a bootstrap support of $100\%$ and a posterior probability of $1.00$ \[Kumar et al., 2012; Minh et al., 2020a\]. Therefore, it is essential to strictly separate the “statistical support” for measuring the sampling variance from the “concordance factors” that determine the consistent proportion of genome sites. This section reveals the visual pitfalls associated with the cross-number relationships in tree diagrams, which are determined by node rotation. We also provide a rigorous derivation of the gene concordance factor (gCF) under denominator correction, as well as the likelihood-updated site concordance factor (uSCF) that eliminates simplification biases \[Mo et al., 2023\]. Additionally, we discuss the use of multivariate chi-square/binomial tests to test the null hypothesis of incomplete lineage selection symmetry.
+
+## Gene tree conflict, support and concordance factors
+
+### Internal branches and gene tree probabilities under the coalescent
+
+Considering the species tree $((A,B),C)$, one sequence is extracted for each species. The value $x$ represents the branch length from the moment separated by $A,B$ to the point where common ancestors are added to $C$. This unit is defined as the average time required for two lineages to reach a common ancestor. In a constant diploid population, this unit corresponds to $2N_e$ generations. In the classic multi-species common ancestor model, the probability that $A,B$ fails to reach a common ancestor along this branch is $e^{-x}$. Once we reach the group of our more ancient common ancestors, and if all three lines remain intact, then the probability that each of the three pairs of individuals has a common ancestor is $1/3$. Therefore 
+
+$$
+\begin{aligned} p_{\mathrm{concordant}}&=(1-e^{-x})+\tfrac13e^{-x} =1-\tfrac23e^{-x},\\ p_{\mathrm{alternative,1}}&=p_{\mathrm{alternative,2}}=\tfrac13e^{-x}. \end{aligned}
+$$
+
+ At $x=0.3$, the probabilities of the three types of gene trees are approximately $0.506,0.247,0.247$. Even if there are no errors in sequencing and tree construction, half of the independent site lineages may still result in one of two possible topologies. This phenomenon is due to incomplete lineage sorting (ILS), where ancestral polymorphisms across successive speciation events leads to incomplete lineage division. The three types of topologies are applicable to this simple model. In more complex species trees, it is not appropriate to automatically equate the “most common gene tree” with the entire species tree (Degnan and Rosenberg, 2009).
+
+![Tree distances and species trees · 70](../images/en-070.webp)
+
+**Figure 8.7** The shorter the internal branches, the easier it is for different gene trees to cross population boundaries and retain their distinct histories. Both alternative topologies have equal probabilities, so the dashed lines are only drawn once.
+
+#### Inferring branch lengths from quartet proportions
+
+In an independent and error-free gene tree, the consistent proportion is $\hat p>1/3$. Using the model to reverse calculate, we obtain $\hat x=-\log\{3(1-\hat p)/2\}$. For example, when $\hat p=0.60$ is reached, there are $\hat x=-\log(0.60)=0.511$ common ancestors. It’s important to clarify that when transitioning from the concept of common ancestors to a temporal perspective, appropriate values for $N_e$ and generation lengths are also necessary. If $\hat p<1/3$ is satisfied, substituting the values will result in negative numbers. This indicates issues related to sample variation, the chosen reference topology, gene tree errors, or model mismatches. In such cases, it’s necessary to revert to a more comprehensive approach involving multiple calculations. $\hat p=1$ In terms of moment estimates that correspond to infinite values, finite data only indicates that no conflicts have been observed. Actual estimations also require consideration of uncertainties and dependencies between multiple quartets.
+
+When comparing the phylogenetic relationships between hosts and parasites, or dealing with topological conflicts at different loci, researchers often use tanglegrams to visualize these relationships. Figure 8.8 demonstrates that the number of intersections between lines connecting nodes with the same name depends heavily on the order in which the nodes are arranged. Only by using invariant metrics based on sets or tuples can we objectively quantify real-world topological conflicts.
+
+![Tree distances and species trees · 75](../images/en-075.webp)
+
+**Figure 8.8** The dependency of Tanglegram on the number of intersecting connections for node rotation, versus the invariance of actual topological distances. Comparing the appearance of Tanglegrams for the same pair of six-leaf rooted gene trees under two different drawing arrangements. (a) In the right image, when the initial node rotation order is not optimized, there are up to $13$ visual intersections between tip labels with the same name on either side. This can easily create an illusion of severe topological conflicts. (b) Only by performing legal rotations and rearrangements within the right-side nodes, while maintaining topological equivalence, can the number of crossing connections be reduced significantly to $1$. This effectively identifies the specific branch that undergoes a transition. In both drawing schemes, the symmetric difference distance between the rooted cluster sets of the two trees remains constant at $6$. It is important to note that using the number of crossings in the unrotated tree diagram directly may lead to incorrect conclusions regarding evolutionary tree conflicts.
+
+### Bootstrap support and concordance factors
+
+For each internal edge in the reference tree, four adjacent subgroups are considered to be $A,B,C,D$. A gene tree is considered to have sufficient coverage for making judgments regarding that edge, provided that each of the four subgroups contains at least one representative. The gCF of IQ-TREE is calculated based on these discriminative gene trees, to determine the percentage of support for the referenced division. There are generally two types of alternative associations. If the relevant subgroups used in the reference are further dispersed within the gene tree, it may be difficult to categorize them into these two simple categories. The site-specific concordant factor (sCF) is calculated using different units of information. The original method involves calculating the four-element pairs based on discriminant sites, and then summarizing the results. The update method uses likelihood approximations to account for isomorphism and sampling effects. The specific implementation methods should be specified in the report (Minh et al., 2020; Mo et al., 2023).
+
+Suppose that out of 120 gene trees, 80 have discriminatory power regarding the target edge. Among these, 44 support reference splitting, 16 and 12 support the two alternative approaches. Additionally, 8 trees exhibit other inconsistencies. The remaining 40 trees lack at least one adjacent species. In this case, $\mathrm{gCF}=44/80=55\%$. If the concatenation sequence uses the ordinary bootstrap method, and 990 times the reference edge is successfully reconstructed across 1000 replications, then the support level would be $99\%$. The first measure asks how often gene histories agree. The second asks how often the reference edge is recovered on resampling the data. Their numerators, denominators and sources of randomness differ. Errors in gene trees estimated from short sequences can depress observed gCF.
+
+### Estimation error and coalescent discordance
+
+If both genes have only a few informative sites, the estimated trees obtained from each gene may be quite distant from each other. First, it’s necessary to record the bootstrap distributions and the internal edge weights of both trees. Additionally, it’s important to examine the alignment results, paralogous relationships, and substitution models. If recombination occurs between the sites, the entire segment may contain multiple local histories. This situation requires careful consideration when assuming a single tree structure. If a large number of nearly independent sites support the substitution model, and the reference branches are very short, then ILS provides a reasonable explanation. Persistent asymmetry between the two alternative topologies has several possible explanations, including population structure, gene flow and gene tree estimation error. A tanglegram cannot distinguish their causes. Methods such as ASTRAL \[Zhang et al., 2018\] summarize gene tree quartets under the multispecies coalescent. Report the quality of the input trees and the degree of independence among loci.
+
+## Polytomy and symmetry tests across genes
+
+### Zero-length edges and asymmetric introgression
+
+At both ends of each internal branch in a candidate species tree, there are two subtrees that are adjacent to that branch. By selecting a specimen from each of these four subtrees, a quartet can be formed around that branch. It should be noted that each subtree contains exactly one tip, the genetic loci are independent, the homologous relationships are correct, and the resulting gene tree is valid and observable. Let the reference analysis be $q_1$, and the other two be $q_2,q_3$. In the case of a simple quartet model involving common ancestors of multiple species, if the internal branches are measured in units of the time of the common ancestor $t\ge0$, 
+
+$$
+p_1=1-\tfrac23e^{-t},\qquad p_2=p_3=\tfrac13e^{-t}.
+$$
+
+ In a common ancestor scenario with a duration of $t$, the two related ancestor lines have a probability of $1-e^{-t}$ to merge first, resulting in a consistent tree structure. If they do not merge first, then the remaining three possibilities are equally likely to occur within the corresponding ancestor groups. The above formula represents both scenarios: merging first, and failing to merge and then proceeding with random resolution. When considering absolute time, it’s also necessary to take into account factors such as the effective group size and scaling parameters that match the model. The value $t$ cannot be directly referred to as “million years”.
+
+For $m$ independent loci with counts $(n_1,n_2,n_3)$, the likelihood is trinomial. Omitting the multinomial coefficient gives log likelihood $n_1\log p_1+(n_2+n_3)\log[(1-p_1)/2]$. An interior optimum requires $\hat p_1=n_1/m$, subject to the model constraint $p_1\ge1/3$. At fixed topology we therefore obtain $\hat p_1=\max(1/3,n_1/m)$. If $\hat p_1<1$, 
+
+$$
+\hat t=-\log\{3(1-\hat p_1)/2\}.
+$$
+
+ When $n_1=m$, the likelihood in this idealized model attains its supremum only in the limit $t\to\infty$. One hundred concordant gene trees do not imply an infinitely long branch in nature. Report the observed coverage, a one-sided bound or an interval under a stated prior.
+
+#### Testing zero length, the dominant topology and symmetry
+
+One hundred loci give $(60,25,15)$. The prespecified reference split has frequency $\hat p_1=0.6$ and estimated internal length $-\log0.6=0.511$. A binomial approximation gives $\hat p_1$ standard error $0.049$. Using derivative $1/(1-p_1)$ in the delta method gives $\hat t$ an approximate standard error of $0.122$. This local approximation can be poor near the boundary $1/3$, for few genes or for dependent loci. By applying monotonic transformations to the endpoints of the interval $p_1$, it is often easier to detect asymmetry compared to simply using the standard deviation of the branch lengths, whether they are positive or negative by the same factor.
+
+The first question asks whether the frequencies of the three distributions are equal. This corresponds to the null hypothesis of a star-shaped distribution, denoted as $t=0$. In the case of ideal multinomial data, the Pearson statistic $\sum_i(n_i-m/3)^2/(m/3)=33.5$ can be compared with that of a two-degree-of-freedom reference distribution, in order to test whether the frequencies of the three distributions deviate from equality. The second question investigates whether the other two distributions are symmetric. This condition assumes a total number of inconsistencies of 40, under the null hypothesis $n_2\sim\mathrm{Binomial}(40,1/2)$. Using $25$ and $15$, we obtain approximate two-sided tail probabilities of approximately $0.154$. The third question concerns internal branch length and requires an estimate of $t$ with its uncertainty. The data can show a strong departure from equal frequencies while providing little evidence for asymmetry between the two minor resolutions. Each statistic uses different information in the counts. A significant star-tree test alone cannot establish asymmetry between the minor resolutions.
+
+#### Interpreting failure to reject a polytomy
+
+Changing the count to $(46,43,41)$, the Pearson statistic for the three frequencies is approximately $0.292$. With 130 independent, error-free gene trees as a premise, this frequency distribution remains consistent with the equal-frequency assumption. Both short positive branches and strictly zero branches can lead to such observations. Researchers can simulate the three-item count using the alternative $t=0.02,0.10,0.30$, and estimate how many internal branches can be detected under the current number of loci. This would help determine whether there are any biologically significant differences between these branches. \[Sayyari and Mirarab, 2018\] The issue of multinomial testing when extracting quartets from a large species tree was discussed. Special attention was given to cases where there are multiple dependent quartets within each gene.
+
+### Dependence within a locus and units of resampling
+
+If there are $a,b,c,d$ available leaves in each of the four adjacent subtrees, then one gene can generate $abcd$ quartets that encircle that edge. As long as these quartets come from the same gene tree, they share the same ancestral path and sequence information. For example, when there are 5 leaves on each of the four sides, each gene will generate 625 quartets. If all 62,500 pairs of four genes are considered independent of each other, then the binomial standard error will be incorrectly reduced to $1/25$ of its actual value, especially in cases of extreme correlation. The true degree of dependence depends on whether each gene pair consists of monogenic pairs, internal topology, missing patterns, and methods of analysis. A reasonable approach would be to record the frequency vectors of each gene pair in terms of their contributions to three different analyses, and then use genes as units for re-sampling or summarization. This approach ensures that the number of independent pairs between sites remains valid. If adjacent genes are also linked together, they should be processed using sufficiently long independent genetic segments.
+
+When the sample coverage is uneven, both populations have equal importance. One marker can generate 625 quartets, of which 375 support the reference. Another marker generates only 5 quartets, all of which support the reference. The weighted result using equal gene weighting is $(0.6+1)/2=0.8$, while the weighted result using equal available quartet weighting is $380/630\approx0.603$. The first method involves randomly selecting one marker and then one available quartet; the second method involves directly selecting one quartet from all available quartets. There are significant differences between these two objectives when it comes to conflicts related to marker coverage and division. If one of the results is compared with gCF as defined by the other sampling object, then the “contradictions” may arise from the denominator, rather than from the tree structure itself.
+
+## Decisive gene trees and updated site concordance factors
+
+### Counting decisive trees with missing taxa
+
+There are 120 alignment segments available. In the reference tree, each branch consists of four subgroups. Thirty gene trees lack representation from at least one subgroup, while the remaining 90 trees have sufficient representatives. For simplicity, it is assumed that all 90 trees are fully resolved. Among these, 48 trees support the reference split, 12 trees support two local alternative explanations surrounding the same branch, and 21 trees show more complex inconsistencies that cannot be explained by just two neighboring alternative explanations for that branch. Thus, gCF is equal to $48/90=53.3\%$. The value $48/120=40.0\%$, which represents the proportion of splits observed among all markers, differs from the definition of gCF. Listing 30 records that do not meet the criteria as opposing evidence will punish classes with fewer instances of such splits.
+
+In four subgroups with multiple tips, complex inconsistencies can occur, where a certain subgroup may not be monophyletic within that gene tree. This situation can occur even when all tips are present. It’s important to keep track of other types of inconsistencies and their corresponding criteria outlined in the software reports. If folding has been performed on branches with low support, then the unresolved tree structure can lead to additional uncertainties. By dividing the complex terms equally between the two types of local substitution topologies, and then performing a simple binomial test on $q_2=q_3$, it becomes possible to create new data that cannot be interpreted from the gene tree. \[Minh et al., 2020a\] defines gCF and sCF. The software documentation distinguishes between gene-level, site-level, and updated calculation options. (See [User guide and output](https://www.iqtree.org/doc/Concordance-Factor))
+
+#### Site pooling and quartet averaging
+
+To illustrate how the original quartet-counting sCF weights observations, suppose we sample just two quartets. In the first, 9 of 10 decisive informative sites support the reference. In the second, 40 of 100 do. Give both quartets equal weight by averaging their proportions to obtain $0.65$. Pooling all decisive sites gives $49/110=0.445$. Both quantities can be calculated from the same table, but they correspond to different sampling designs. If the quartets share sites, the 110 observations are dependent. Likelihood-based integration uses a further distinct estimator. Specify the version and algorithm when reporting sCF because identical column names may refer to different definitions.
+
+### Downward bias in branch lengths from noisy gene trees
+
+Let the frequency of the true gene tree surrounding a certain internal branch be $\boldsymbol p=(p_1,p_2,p_3)$. Each tree has a probability of $1-\epsilon$ of being correctly identified. In cases of misidentification, the remaining probabilities are distributed equally among the other two possibilities. Thus, the observed principal analytic proportion is 
+
+$$
+p_{1,\mathrm{obs}}=(1-\epsilon)p_1+\frac{\epsilon}{2}(1-p_1) =\frac13+\left(1-\frac32\epsilon\right)\left(p_1-\frac13\right).
+$$
+
+ As the classification error approaches the random-guessing value $\epsilon=2/3$, the observed major resolution frequency is compressed toward $1/3$. For $p_1=0.7,\epsilon=0.2$ we obtain $p_{1,\mathrm{obs}}=0.59$. The true coalescent length is $-\log(0.45)=0.799$. Ignoring error and using $0.59$ gives $-\log(0.615)=0.486$. Increased discordance can thus have causes beyond population history. Unequal misclassification rates for the two minor resolutions can create apparent asymmetry entirely through estimation. By simulating the length, rate, and missing values of each marker to match those in the actual data, we can then reconstruct the tree. This approach allows us to determine roughly how large the offsets are. Another method involves keeping track of the posterior probability of each marker, rather than using just one representative tree. By averaging the probabilities of certain splits in the posterior distribution, we can describe the probability of splitting in the manner described above: “first selecting a marker uniformly, and then choosing a tree based on its conditional posterior distribution.” If the goal is to determine the potential gene tree distribution, it is necessary to describe the hierarchical structure between the gene trees. This helps to avoid treating the estimated uncertainties as true historical heterogeneity. The Bayesian consistency analysis conducted by BUCKy provides an example of how gene tree uncertainties can be preserved \[Larget et al., 2010\].
+
+#### Two-level bootstrap over loci and sites
+
+For the 90 genes that can be identified above, if we treat them as independent Bernoulli trials, the standard error under condition $48/90$ is approximately $\sqrt{0.533(0.467)/90}=0.0526$. This accuracy only applies to the problem of sampling repeatedly from genes of the same type. If researchers wish to generalize the results by randomly selecting another set of markers, they should do so by re-selecting from all 120 markers. In each round, the set of possible candidates should be determined anew. These two types of errors are not necessarily “more accurate” in any particular way; they simply involve different sets of conditions. In a few cases, if there are no identifiable genes in the stratification analysis, it is appropriate to report the results as “missing” along with the reasons. The fact that some groups are empty does not necessarily mean that gCF is zero.
+
+# 8.5 Species trees and networks
+
+When the interval between successive species divergences is extremely short, and the size of the ancestral population is relatively large, the Multispecies Coalescent (MSC) theory indicates that in regions with five or more species, the single-gene tree topologies that have the highest probability of occurrence may not correspond to the actual species tree. This results in statistical inconsistencies during the process of constructing the maximum likelihood tree \[Degnan and Rosenberg, 2006; Kubatko and Degnan, 2007\]. We derive why unrooted quartets have no anomaly zone and discuss the `ASTRAL` and `wASTRAL` species tree methods, site-based genomic inference `CASTER` \[Mirarab et al., 2014; Zhang and Mirarab, 2022; Zhang et al., 2025b\] and full-likelihood Bayesian coalescent methods `StarBEAST3` and `BPP` \[Rannala and Yang, 2003; Flouri et al., 2018\]. We then consider level-1 networks `SNaQ` and `NANUQ` and coalescent networks with reassortment `CoalRe` \[Solı́s-Lemus and Ané, 2016; Allman et al., 2019; Müller et al., 2020\] when a single tree cannot describe the history.
+
+## The multispecies coalescent and species trees
+
+Four types of herbaceous plants $A,B,C,O$ were used; each type provided one specimen. The 240 nuclear genes were subjected to homologous alignment. There is also a relatively complete alignment of organelles. The laboratory aims to determine the order of differentiation in the species tree $A,B,C$, rather than determining which gene tree looks the most attractive. Given that both lineages are supported by dozens of genes, should we continue to analyze factors such as site-specific mutations, gene splitting, re-evaluation of copy identities, and fitting network histories? Or should we accept that it’s difficult to distinguish the timing of this differentiation? In this section, we use the same teaching chart to gradually change the conditions of the problem. All the numerical calculations are based on theoretical constructions. In the last two sections, we will discuss real-world research studies in more detail, and explain which quantities need to be measured from the original texts.
+
+### Four latent layers in multilocus inference
+
+For the $l$ st gene, let the alignment result be $Y_l$. The gene lineage can be represented as $G_l$. The mapping from the gene sequence to the specimen is denoted as $M_l$. The species history is indicated as $S$. The intermediate steps leading from the sequencing results to $S$ involve multiple estimations. Misinterpreting $Y_l$ as having insufficient coverage, thereby assuming that this lineage did not undergo differentiation, or mistakenly treating the estimated $G_l$ as a known true tree, can lead to errors being placed in the wrong places. A more complete generative expression would look like this: 
+
+$$
+p(Y_l\mid S,\Theta)=\sum_{M_l}\int p(Y_l\mid G_l,M_l,\Theta_{\mathrm{seq}}) \,p(G_l,M_l\mid S,\Theta_{\mathrm{gene}})\,dG_l.
+$$
+
+ The integrals involved here include topological sums and branch length integrals. The sequence component describes the mechanisms of substitution or absence within the given spectrum. The historical component describes how the spectrum changes over time due to species differentiation, coalescence, replication, and loss. If we keep only one tree for each gene, this effectively uses a point to represent the entire uncertainty in the previous integrals. This approach can significantly reduce computational overhead, but it is only applicable when the intermediate estimates are reliable enough, and the topological deviations caused by errors are acceptable. In other words, this method approximates the original inference goal.
+
+#### The effective number of decisive trees
+
+In this example, there are 36 sites where at least one species is missing. Additionally, 24 sites have all four species present. However, it’s not possible to determine these four-species relationships under the predefined folding rules. The three non-radical splits for the remaining $m=180$ sites are shown in the table. The external strains $O$ were predetermined based on independent classification knowledge derived from this example. When discussing radical three-species sequences, this condition should be kept in mind. There’s no need to establish a root structure when discussing non-radical four-species relationships.
+
+| Candidate split | Count | Resolved sites | All sites |
+|:----------------|:------|:---------------|:----------|
+| $AB\mid CO$     | 108   | $60.0\%$       | $45.0\%$  |
+| $AC\mid BO$     | 45    | $25.0\%$       | $18.75\%$ |
+| $BC\mid AO$     | 27    | $15.0\%$       | $11.25\%$ |
+| Missing taxa    | 36    | —              | $15.0\%$  |
+| Unresolved      | 24    | —              | $10.0\%$  |
+
+It is possible for 45% of the original loci and 60% of the eligible gene trees to support the first split. Dividing the 24 unresolved records equally among the three topologies gives $116/204=56.86\%$ for the first category. This assumes a uniform allocation. It neither reconstructs the missing characters nor supplies 24 independent, accurately estimated gene trees. Retain both missing-data categories and examine how the fraction unresolved varies with length, evolutionary rate and coverage. All conclusions based on a denominator of 180 rely on the existence of genes that can be retained and distinguished. If the analysis depends on the actual topology, there will still be selection biases in the frequencies of the three categories after filtering.
+
+#### Hidden paralogy
+
+Suppose an ancestral gene duplicated into $u,v$. Descendant $A,B$ lost $v$ and $C,O$ lost $u$. Each species now has one observed copy, yet the deepest split may reflect the duplication. Single-copy status describes the sample. Orthology concerns the historical event that separated the copies. Conversely, if duplication occurred on the terminal branch exclusive to $A$, both copies in $A$ are co-orthologs of the copy in $B$. In this case, deleting all duplicate gene families will result in the loss of many sites that contain important species-related information. It is necessary to preserve the correspondence between the copies and the corresponding species. Then, it’s important to choose the appropriate method for analyzing the target sequences.
+
+When there are instances of cross-species hybridization, horizontal gene transfer, or segmental RNA virus reassortment during the evolutionary process, a single bifurcated species tree becomes insufficient to describe the overall genomic relationships. It is necessary to use a directed acyclic phylogenetic network that includes reticulation nodes with degree 2 connections. Figure 8.9 shows how to parameterize a level-1 phylogenetic network and express its quartet probabilities as a convex combination over the displayed parental trees. It quantifies how gene flow can break the symmetry of the two minor quartet topologies expected under incomplete lineage sorting (ILS) alone.
+
+![Tree distances and species trees · 76](../images/en-076.webp)
+
+**Figure 8.9** Explicit first-order phylogenetic networks, parent-child display trees, decomposition, and quartets with broken symmetry factors. (a) The rooted level-1 network $N$ contains four ingroup taxa ($A,B,C,D$) and outgroup $O$. Reticulation $H$ represents hybridization or segment reassortment. Of the two incoming edges, the backbone edge from the ancestor of $(A,B)$ carries weight $1-\gamma=0.70$ and has an upstream internal length $\tau_1=1.0$ in coalescent units. The other edge from $C$ carries weight $\gamma=0.30$ with upstream length $\tau_2=0.8$. (b) At the mesh nodes, two parent trees derived from individual incoming edges are retained respectively: $T_1$ and $T_2$. The distribution of unrecombined single-genetic loci in the network can be decomposed into a convex combination of two trees representing the coalescence patterns of multiple species $(1-\gamma)P(G\mid T_1)+\gamma P(G\mid T_2)$. (c) Expected concordance factors (CFs) for the three unrooted quartet topologies on $\{A,B,C,D\}$. Under the multispecies coalescent on a tree ($\gamma=0$, blue), the two minor topologies have equal frequencies $0.123=0.123$. With reticulate gene flow ($\gamma=0.30$, copper), the frequency of $BC\mid AD$ increases $0.296 > 0.131$. This contrast motivates comparisons of `SNaQ` pseudolikelihood, `NANUQ` simplex geometry and reassortment network inference with `CoalRe`.
+
+### Coalescent units and gene tree distributions
+
+Tracing backward from the tips, the copies in $A$ and $B$ occupy separate populations until their species divergence and cannot coalesce. In the ancestral population $AB$ they have an interval in which to coalesce before the copy from $C$ joins them in a deeper ancestral population. Suppose the ancestral population $AB$ persists for $\Delta$ generations with constant effective size. For a diploid autosomal locus, the pairwise coalescence rate per generation is $1/(2N_e)$. Rescale the absolute number of generations as 
+
+$$
+t=\frac{\Delta}{2N_e}.
+$$
+
+ The probability that the two lineages fail to coalesce on this branch is $e^{-t}$. For effective size varying with generation $u$, $t=\int_0^\Delta [2N_e(u)]^{-1}du$. By convention $t$ is a dimensionless cumulative hazard. Converting $t$ to millions of years requires information on generation time and ancestral effective size.
+
+If no migration occurs, the three ancestral lineages can be exchanged within a deeper grand ancestral group. It is possible that the three pairs of choices that undergo coalescence may also be involved. Let the first topology be denoted as $+$, and the other two as $1,2$. The total probability formula is given as follows: 
+
+$$
+q_+=1-e^{-t}+\frac{e^{-t}}3=1-\frac23e^{-t},\qquad q_1=q_2=\frac13e^{-t}.
+$$
+
+ Decomposing the first term reveals two possible histories. Even if the gene tree agrees with the species split, coalescence need not have occurred on the short ancestral branch. For $t=\log(5/3)$ we have $q_+=0.60$. Of this probability, $0.40$ comes from coalescence on that branch and $0.20$ from the same pair coalescing by chance after missing the opportunity on the branch. Conditional on concordance, the probability of coalescence on the short branch is therefore $0.40/0.60=2/3$. This conditional probability explains why treating all concordant gene tree node ages as species divergence times systematically introduces older events.
+
+#### Generation time and population size in coalescent units
+
+Let $N_e=50\,000$ represent the branch length of the ancestor at generation $50\,000$. Then, $t=0.5$ remains the same. Let $N_e=10\,000$ represent the branch length of the ancestor at generation $10\,000$; still, $t=0.5$ remains unchanged. Based solely on three types of topologies, it is impossible to distinguish between these two histories. If the size of the second group at generation $5\,000$ is $5\,000$, and at generation $5\,000$, it becomes $50\,000$, then $t=0.50+0.05=0.55$ still holds true. Arithmetic averaging of sizes cannot preserve equivalent risk levels. Report separately the quantities identifiable from the topology distribution under the multispecies coalescent, the dates estimated under a clock model and the population genetic estimate of $N_e$. The coalescent depth of a single gene on a particular tree is one random realization of the process.
+
+#### Anomalous gene trees and quartet consistency
+
+When there are many adjacent, extremely short ancestral branches, the probability of forming a complete gene tree is determined by the order of these coalescence events. Within certain parameter ranges of rooted species trees, the gene tree with the highest probability may differ from the species tree itself. This phenomenon is known as the “abnormal gene tree” phenomenon. However, this does not mean that the conclusions regarding local four-way splits in the three categories mentioned above can be overturned. As long as the coalescent model used for single-species trees is applicable, positive local branch lengths will always correspond to the maximum marginal probability for four-way relationships. One method involves aggregating the entire gene topology; another method calculates the total number of splits for each quartet. The target quantities for both methods vary when dealing with large trees. Degnan and Rosenberg’s review explains this difference by considering the order in which coalescence events occur.
+
+### Testing quartet dominance and symmetry
+
+Assume that $m$ genes are independent of each other, and their actual topologies can be determined. Additionally, the candidate species were identified before considering these genes. Let $m_+,m_1,m_2$ represent the number of categories. Since the two other categories share half of the conflict probability, the multinomial distribution can be broken down into two binomial distributions. 
+
+$$
+m_+\sim {\mathrm{Bin}}(m,q_+),\qquad m_1\mid m_+\sim{\mathrm{Bin}}(m-m_+,1/2).
+$$
+
+ The first part indicates how much the divergence between directions exceeds $1/3$. The second part verifies whether the two possible relationships are symmetric. A gene dataset can strongly support the existence of short internal branches, yet this contradicts the mechanism of single-tree coalescence that is assumed to underlie these branches. Reporting only “which category is most common” would result in missing out on this second piece of information.
+
+#### Moment estimates of internal branch lengths
+
+Given the species split, $\partial\ell/\partial q_+=m_+/q_+-(m-m_+)/(1-q_+)$, so the interior optimum is $m_+/m$. The model requires $q_+\geq1/3$. If the estimate falls below the boundary, set the branch length for this candidate to zero. For $m_+=m$ the optimum tends to infinity and the data provide no finite upper bound. In this example 
+
+$$
+\hat t=-\log\!\left[\frac32(1-108/180)\right]=0.5108 .
+$$
+
+ Using the pre-defined first category as a binomial success event, Wilson’s approximation yields an interval of $[0.5271,0.6688]$. By applying the same monotonic transformation at both ends, we obtain approximately $[0.3433,0.6994]$ coalescence units. This is not the combined interval that applies when all gene alignment, filtering rules, and species relationships are uncertain. If even the directions reported as belonging to the first category are determined by data selection, then the interval coverage will change. When reporting the results, three types of original counts can be included, allowing readers to see the differences between the expected values provided by the model $(108,36,36)$ and the actual observations $(108,45,27)$.
+
+#### A chi-square test of minor quartet symmetry
+
+The likelihood ratio difference between the three-class null model $(60,60,60)$ and the free multiple model is relatively consistent. 
+
+$$
+D_{\mathrm{all}}=2\sum_{j}m_j\log[m_j/(m/3)]=57.951.
+$$
+
+ After the first category of models has been fitted, the remaining deviation of the model is $D_{\mathrm{asym}}=2[45\log(45/36)+27\log(27/36)]=4.548$. By subtracting these two values, we obtain the deviation along the direction of the branch length $53.403$. The exact probability of conflict in both directions is $2\Pr\{\mathrm{Bin}(72,1/2)\geq45\}=0.04437$. The probabilities for both directions are based on the symmetry described in $1/2$, and should not be applied to any binomial parameters. If asymmetry is sought in several hundred branches, it is necessary to specify both the test framework and the error control measures separately. If the 72 discordant observations come from a few long linked regions, an exact binomial test still requires independent observational units.
+
+#### Sensitivity to one gene near a significance threshold
+
+After comparing with the reference genome, it was found that 12 paralogous genes in the first category could potentially be errors due to incorrect merging processes. In total, there are 168 available genes. According to the new estimates $q_+=96/168=4/7$, $\hat t=-\log(9/14)=0.442$, the numerator and denominator for the Chi-square test remain the same as before $45/72$. These 12 genes all belong to the first category. Assuming that the 10 sites in the original second category actually belong to the same long block of overlapping windows, and only one vote is retained, the calculation becomes $(96,36,27)$. The proportion of items in the same direction has increased, and the two conflicting directions have become more aligned. Which statistical measure is affected by this elimination process depends on the category to which the records belong. Listing only those cases where the system remains essentially unchanged after removing certain low-quality genes doesn’t provide any useful information for readers to understand whether the preservation is due to factors like branching patterns, branch length, or model adaptation.
+
+### Estimation error, missing data and linkage
+
+The confusion matrix representing the transition from the true topology to the estimated topology is denoted as $E_{ij}=\Pr(\widehat G=j\mid G=i)$. If all three types of genes are correctly reconstructed with a probability of $1-e$, and the other two types are misclassified with probabilities of $e/2$, then the observed probability is 
+
+$$
+p'_j=(1-e)p_j+\tfrac e2(1-p_j)=\tfrac13+(1-\tfrac32 e)(p_j-\tfrac13).
+$$
+
+ Therefore, symmetric errors bring the topological probability closer to $1/3$. If the true probability is $(0.70,0.15,0.15)$ and $e=0.20$, then the estimated probability of the tree becomes $(0.59,0.205,0.205)$. Using 0.59 in the coalescence length calculation yields much shorter internal branches compared to using 0.70. The long branches that depend on specific lineages can result in asymmetric distributions like $E$, thereby creating unequal relationships between the two conflicting entities. In real data, a single observed proportion cannot identify $E$. Replicate alignments, parametric simulations or other error models must provide additional constraints. Report corrections based on a fixed $E$ as sensitivity analyses.
+
+#### Unequal weights from missing taxa
+
+Suppose there are six species $A,\ldots,F$. One site covers all six species, and can contribute $\binom64=15$ quartets. The second site covers only four species, and contributes only 1 quaduple. If each quaduple is considered as a statistical unit, the weight ratio between the two sites can reach $15:1$. If the goal is to achieve an average gene signal, then it is necessary to calculate the proportion of similar elements in each quaduple, and then assign weights to genes based on third-party evidence. If the goal is to consider all observed combinations of leaves, then weighting by quartets also makes sense. When explaining a branching consistency factor, it is necessary to consider the actual behavior of the method when dealing with the four subgroups across branches, gene coverage, and unparseable trees. It is not possible to simply guess the value based on the percentage displayed on the software interface.
+
+#### Resampling trees by chromosomal block
+
+The 180 genes were divided into six teaching chromosomes, with 30 genes in each chromosome. The counts for the first category are $26,23,20,15,14,10$, totaling 108. If the binomial variance of genes is used without prior knowledge, the proportion standard error is $\sqrt{0.6(0.4)/180}=0.0365$. If we consider the entire chromosome as an independent block, and take the mean of the proportions from the six blocks, then the sample standard deviation is $\sqrt{182/(5\times900)}=0.2011$. The standard error of the mean is approximately $0.0821$. The value 182 comes from $8^2+5^2+2^2+(-3)^2+(-4)^2+(-8)^2$. Blocking does not simply involve multiplying the uncertainty by a fixed factor. When the question is changed, the unit of measurement also needs to be adjusted. When there are only six blocks, the inference about the tail end becomes unstable. Additionally, the exchangeability between blocks still needs to be evaluated. Therefore, it’s necessary to report the proportion of each block, rather than just reporting the adjusted standard error.
+
+### Influential genes in concatenation and quartet summaries
+
+It is assumed that the comparison of the four genes yields a log-likelihood difference between the two constrained topologies $\Delta_l=\ell_l(T_1)-\ell_l(T_2)$. In this case, the branch length and substitution parameters of the corresponding genes have been optimized using $\ell_l$. If we use a joint topology model with complete partitioning and adaptive branch length for each gene, then the maximized log-likelihood difference between the topologies would be $\sum_l\Delta_l$. Taking the reference value $(-2,-1,-3,13)$, the three genes are more strongly supported by $T_2$. However, the resulting combination is still supported by $+7$ $T_1$. The lengths of the four genes are $300,400,600,2000$ respectively. The likelihood difference per site is $-0.00667,-0.0025,-0.005,+0.0065$. In this case, the fourth gene plays a significant role in determining the overall evidence, and the signal per site is not weak either. This example does not indicate that there is necessarily a problem with the last gene. Instead, it requires an analysis of why this gene contains more information.
+
+If all partitions share relative branch lengths or parameters such as state frequencies, the estimates for locus $l$ also depend on other genes. In general, $\max_\theta\sum_l\ell_l(\theta)$ differs from $\sum_l\max_{\theta_l}\ell_l(\theta_l)$. For any file of site log likelihoods, document the topological constraints, shared parameters and any values fixed at their full-data estimates. Removing a gene and refitting the entire model answers a different question about influence from simply subtracting that gene’s contribution after fitting the full data. Shen et al. compared various controversial relationships, noting that certain results were particularly sensitive to a few specific genes. These examples support the idea that gene-by-gene analysis is necessary; however, it cannot be concluded that all highly influential genes should be removed.
+
+#### Gene-wise log-likelihood differences ($\Delta\mathrm{GLS}$)
+
+In this example, if one of the four genes is removed, the total number of genes remaining becomes $9,8,10,-6$. Only when the fourth gene is removed does the direction change. In practice, it’s important to keep track of both positive and negative outcomes. These should be organized based on alignment length, deletion rate, number of copies, and the number of informative sites. If all other genes have a single-digit value, deleting those genes can effectively reduce the amount of valid evidence available. If there are local errors in the alignment of long genes, then the support for splicing may not be driven by historical factors. Local alignments can be reversed and calculations can be performed in blocks $\Delta$. However, if genes that are unfavorable to oneself are identified after the results are obtained, then the reported stability must be considered as part of exploratory analysis.
+
+#### Propagating uncertainty in gene trees
+
+Take ASTRAL \[Zhang et al., 2018\] as an example. For the candidate species tree $S$, recognizable four-way relationships are extracted from the gene trees in the input set $\mathcal G$. The calculated $S$ shows the total number of directed four-way relationships. High-quality trees are obtained within the corresponding algorithm’s search space. The signals required for this process come from the marginal four-way distributions across genes. Providing topological support for many leaf combinations of the same gene can accelerate the utilization of existing data, without creating an equal number of independent genes out of nothing. Using the branch length units from the input tree instead of the coalescence units from the summary tree is also baseless. If all inputs consist of short genes, this approach may reduce the variation caused by cross-site sampling. However, it may not correct the common systematic biases present in each tree. Zhang et al. described how to handle algorithm problems involving multi-fork inputs in ASTRAL-III. The software documentation can also help distinguish between annotation values and branch length units.
+
+### Duplication–loss reconciliation and the effect of rooting
+
+Given a rooted species tree $S$ and a rooted gene family tree $G$, where each gene leaf has a corresponding species. Define the mapping $m(u)$ as the least common ancestor of all species corresponding to the gene leaves under $u$. The algorithm proceeds from leaves to roots. The mapping for internal nodes $u$ represents the LCA of the two child nodes in the species tree. In common LCA reconciliation methods, if $m(u)$ maps to the same node as at least one other node, then the gene tree branching cannot be resolved as a clear indication of species differentiation. In such cases, a separate interpretation is required. Otherwise, the two branches can be separated at the corresponding species branching points. Once the root and topology are fixed, this mapping can be calculated repeatedly. However, to maintain the concept of historical truth, additional tree and event models are necessary.
+
+#### A minimum duplication–loss reconciliation
+
+Select the species tree $((A,B),C)$, denote it as $X=\mathrm{MRCA}(A,B)$, $R=\mathrm{MRCA}(A,B,C)$. Both children of the gene tree $\big((a_1,b_1),(a_2,b_2)\big)$ are mapped to $X$; the root is also mapped to $X$. Therefore, the root represents replication within the $A,B$ ancestors. The two children can be explained by species divergence. Conversely, if $\big((a_1,a_2),(b_1,b_2)\big)$ is chosen, the root is mapped to $X$, and the left and right branches are mapped to $A,B$. In this case, the root can be interpreted as a result of species divergence. Each of the two end groups requires replication. Both gene trees have the same four genes, and they correspond to exactly the same species samples. The minimum number of repetitions is one or two times each. If we also want to consider the number of losses, it is necessary to determine at which branch the gene family first appeared, whether there are still copies of the ancestors, and whether the samples are complete.
+
+#### True gene loss and incomplete assembly
+
+If there is one copy, it will be observed with a probability of $s$. The actual probability of retention is $r$. In the simplified observation layer without false positives, the probability is $\Pr(\mathrm{see})=rs$. If the observation frequency is 0.6, then $(r,s)=(0.75,0.8)$, $(1,0.6)$, and $(0.6,1)$ yield exactly the same observation frequencies. If multiple unrelated genes in the same region are missing, it is more worthwhile to check the assembly coverage rather than trying to infer the loss of individual genes. On the other hand, if the adjacent markers are conserved, and the position of the target gene is clearly vacant, then local evidence can influence the weight assigned to the “lost” interpretation. In strict harmonic models, the probabilities of replication and loss are often described, and these probabilities are then integrated with the uncertainty in the gene tree. The simple minimum-event approach is easy to understand, but it does not utilize event rates, durations, or sampling opportunities.
+
+#### How rooting changes duplication dates
+
+When only the root gene tree is provided, the distances between tips can be used for comparison. However, the concept of “copying followed by speciation” takes into account directionality. Moving the root between two copies of the same species can change the internal nodes that are considered as copies, as well as the minimum number of nodes that are lost. For families that accept multiple roots, it is advisable to list the number of copies required for each root and compare this with the model results. Additionally, it is necessary to indicate which root was chosen based on external data, molecular clock information, or other criteria. If we first select the root based on the desired species relationships, and then assign genes to support these species relationships, then we have created a type of evidence loop.
+
+### Quartet identifiability in level-1 networks
+
+The three quartet probabilities sum to one and occupy a two-dimensional simplex. The uniform point $(1/3,1/3,1/3)$ represents the reference case of zero internal branch length. As the internal branch length increases, each single-tree coalescent model traces a straight line from this point toward its topology’s vertex because its two discordant probabilities remain equal. True probabilities off all three lines are incompatible with this ideal model. With empirical frequencies we must first ask whether the distance from the lines exceeds sampling error. Even a genuine deviation may reflect directional error, selection bias, ancestral population structure or gene flow.
+
+Suppose the two parental histories in our example are sampled with respective probabilities $1-\gamma,\gamma$. Their conditional quartet probabilities are $(0.70,0.15,0.15)$ and $(0.15,0.70,0.15)$. The mixture gives 
+
+$$
+\mathbf p=(0.70-0.55\gamma,\ 0.15+0.55\gamma,\ 0.15).
+$$
+
+ When $\gamma=0.25$ is considered, the result is $(0.5625,0.2875,0.15)$. None of the three categories are equal, and the first category still constitutes the majority. Since the probability vectors for the two parent populations are known, the value $\gamma$ can be derived from the second component. However, if there are unknown values regarding the coalescence length, or if there are populations that have not been included in the analysis, then the fixed four-element table has only two degrees of freedom. As a result, it’s possible that there may not be a unique solution for estimating multiple unknowns. Simple mixing serves to illustrate the relationship between parameters and the dimension of observations. In complete network multi-species coalescence studies, it’s necessary to track the common experiences of various lineages along the network boundaries. It’s not appropriate to simply treat all networks as simple mixtures of two discrete trees.
+
+#### Equivalent parameters in a level-1 network
+
+Consider target $(0.55,0.30,0.15)$. Let two paths have probability vectors $(1-2a,a,a)$ and $(b,1-2b,b)$, with weight $w$ on the first. Subtracting the third component gives $p_1-p_3=w(1-3a)=0.40$ and $p_2-p_3=(1-w)(1-3b)=0.15$. Choosing $w=0.60$ permits $a=1/9,b=5/24$. Choosing $w=0.70$ gives $a=1/7,b=1/6$. Substitution yields the same $\mathbf p$ in both cases. More independent quartets and population samples may narrow the feasible region, although some networks remain equivalent even with unlimited data. Solís-Lemus and Ané used quartet concordance factors to fit networks. Allman and colleagues examined which features are identifiable under different network structures. Evidence of a cycle, a particular alternative relationship, a mixing proportion and a parental direction concerns four different parameters. Ask which of them the data actually support.
+
+![Tree distances and species trees · 71](../images/en-071.webp)
+
+**Figure 8.10** Geometry of quartet probabilities. The vertices represent the three topologies. Dashed lines show the feasible sets under the three single-tree coalescent models. The teal line joins the two specified parental distributions. The teal point corresponds to mixture weights $0.75,0.25$.
+
+### Gene coverage and decisive quartet screening
+
+Many genes do not guarantee a direct comparison for a particular quartet. Consider five plants and three groups of loci with available tip sets $ABCD$, $ABCE$ and $ABDE$. There are many sequences from $C,D,E$, but no single locus covers all three together. A complete tree estimated from the supermatrix may propose a quartet relationship involving $C,D,E$ simultaneously. Evidence for this relationship can be indirect, coming from the shared coverage of $A,B$ and global constraints. Its information structure differs from that of each site, which directly observes the competitive leaf combinations. A good missing graph should enable readers to understand which species on the four sides of the corresponding internal branches appear at the same time in different sites.
+
+For $g$ sites and $n$ types of organisms, use $M_{li}\in\{0,1\}$ to indicate whether there is at least one valid copy present. The coverage number of the four-tip set $Q$ can be expressed as 
+
+$$
+c(Q)=\sum_{l=1}^g\prod_{i\in Q}M_{li}.
+$$
+
+ If each of the three groups contains ten sites, $c(ABCD)=c(ABCE)=c(ABDE)=10$, and $c(ACDE)=c(BCDE)=0$. The average coverage rate is $4/5=80\%$. This impressive percentage masks the fact that the last two groups have no direct evidence to support their claims. When creating data manually after the course, in addition to creating heat maps showing missing values, it’s also possible to group the quartets that can be induced by each key branch according to $c(Q)=0,1,2,\ldots$. For large datasets, there’s no need to explicitly enumerate all possible combinations. Instead, one can uniformly select one leaf from each side, calculate the sampling distribution of $c(Q)$, and record the random seeds involved.
+
+If the additional budget is only sufficient for ten sequencing runs targeting a specific species, what kind of improvement is desired? For those sites that were originally covered by $ABCD$, we aim to provide $E$ in order to enable the observation of two combinations $ACDE$, $BCDE$ that were previously impossible to detect directly. Additionally, we want to increase the coverage for two more species. By providing coverage for those sites that still lack $C$, we can increase the total number of samples available for analysis, thereby improving the overall coverage. However, this will not lead to any significant improvement in terms of critical divergence points. The actual number of species that can be added is also influenced by factors such as the availability of specimens, the length of the alignment regions, and the definition of the sides of the species tree. The formula provides a calculated estimate of the potential benefits, allowing for the allocation of resources based on specific scientific questions.
+
+### Local posterior probabilities and alternative resolutions
+
+Short genes can provide little information for distinguishing the three quartet topologies. A well-defined posterior distribution of gene trees at each locus yields a vector $\mathbf b_l$ of split probabilities. Conditional on the data and prior for each locus, the posterior expectation of the true number of concordant trees $N_+$ is $\sum_l b_{l+}$. This identity requires no assumption of independence across genes. With posterior independence we also have $\mathrm{Var}(N_+\mid Y)=\sum_l b_{l+}(1-b_{l+})$. For dependent genes, include the pairwise posterior covariance terms. The bootstrap simulation frequency is not the default posterior probability. Using one method to replace another can change the meaning of the formula.
+
+Consider four illustrative genes with three-class probability vectors $(0.51,0.49,0)$, $(0.51,0,0.49)$, $(0.51,0.49,0)$ and $(0.01,0.98,0.01)$. Choosing only the highest probability for each gives three of four votes to the first class. Retaining all components gives expected counts $(1.54,1.96,0.50)$ and shares $38.5\%,49\%,12.5\%$. The ranking changes because three narrow victories are treated as decisive under voting. Genes that barely favor the same class need not carry equal confidence. Conversely, if all genes are close to $(1/3,1/3,1/3)$, the average probability can be very stably close to one-third. This indicates that the information contained in each gene is quite limited.
+
+These expected counts can serve as a measure of the sensitivity to the hard-thresholding method, but they should not be interpreted as representing the four observed events within a joint species tree likelihood function. In the upper-level model, the genetic topology prior should be determined by the candidate species trees and the internal branch lengths. If the lower-level gene tree posterior already contains independent topology priors, then applying these priors directly to the upper-level calculations might lead to redundant or incorrect weighting. A clear example of this two-level approach is preserving the marginal data likelihood for each gene under three different topologies $L_{lj}$, and then fitting the resulting model. 
+
+$$
+\ell(S,t)=\sum_l\log\!\left[\sum_{j=1}^3 L_{lj}q_j(S,t)\right].
+$$
+
+ The term $L_{lj}$ must integrate over the corresponding branch lengths and other parameters under a prior compatible with the generative model. Given only the old common topology prior $\pi_j>0$ and posterior $b_{lj}$, this simplified model permits $L_{lj}\propto b_{lj}/\pi_j$. The proportionality constant must be common to all $j$ within each gene to cancel in comparisons. This indicates that retaining information related to alternative models is more useful than simply keeping only the best Newick model. It also suggests that the assumption of coalescence at the upper level should not be summarized using the same percentage as the estimation errors at the lower level.
+
+### Reading empirical phylogenomic studies
+
+Zuntini et al. (2024) used 353 standardized nuclear genes to reconstruct the relationships between angiosperms, covering a total of 7,923 genera. They reported significant conflicts in the gene trees observed during certain stages of divergence. When reading such comprehensive diagrams, it’s advisable to mark the same internal nodes on the diagram, and then trace the relationships at each level using the provided methods. First, it is necessary to determine whether the species around are still within the same genetic cluster. Then, we need to find out how many genes have sufficient variation between these species. After that, we must verify the methods used in the summary and the supporting values. Finally, we need to distinguish between the age of the detected nodes and the evolutionary patterns inferred from the tree structure. It is particularly important to pay attention to the constraints imposed by the original text regarding the use of skeletons and global analysis: if a particular relationship is already defined as a constraint, then its occurrence in the resulting tree cannot be considered as independent evidence for recovery. The species, markers, and chronological data mentioned in this study all originate from the original author’s data. The $108,45,27$ section in this section constitutes a separate educational structure.
+
+Shen, Hittinger, and Rokas (2017) analyzed a set of systematic genomic controversies, comparing the results obtained from site-specific approaches with those derived from gene-level analyses. When interpreting the results, it is necessary to determine which candidate topologies were used as a reference, and to check whether both approaches optimized their parameters on the same set of data. If the topology changed after certain experiments were performed, it indicates that the conclusions drawn from those experiments are sensitive to the data used in those analyses. To determine why certain parts are sensitive, it is necessary to measure the differences in proper homology determination, alignment quality, substitution models, and coverage. In the teaching example, a long gene can be reversed and spliced with a certain difference. This is done to separate the conclusions of “few genes being affected” from “few genes making errors” using numerical values.
+
+##
+
+# R · Splits and RF distance
+
+```{r demo-ch08, echo=TRUE}
+n <- 12
+shared <- 6
+rf <- 2*(n-3-shared)
+c(RF=rf, nRF=rf/(2*(n-3)))
+```
+
+# Exercises on coalescence and network identifiability
+
+1.  A prespecified candidate split defines an internal edge with quartet counts $(90,60,30)$. Estimate its length in coalescent units from the concordant fraction and calculate the expected counts for the other two classes under that fit. Which evidence changes compared with $(90,45,45)$?
+
+2.  One ancestor branch has persisted for $15\,000$ generations. In the previous $5\,000$ generations, the effective size of diploid cells was $5\,000$; after that, it decreased to $20\,000$. We want to calculate the probability of no coalescence and the probability of four-way coalescence. What is the deviation if we use the arithmetic average of the effective size over the entire period?
+
+3.  All the core genes are covered together. However, the accuracy rates for predicting the three possible topologies of each short gene are all 0.8. This means that the timing of inversion operations is highly uncertain under this error mechanism. If we consider a probability of observation ratio of $(0.59,0.205,0.205)$, then inverting the true probability under such an error mechanism results in highly unstable inversion processes.
+
+4.  The fit scores of the two models for the six independent genes differ by $(+2,+2,+2,-1,-1,-5)$. Write down the results for cases where most of the genes are included, the total likelihood difference, and when the genes with the greatest absolute influence are removed. Is this sufficient to claim that these genes play a role in horizontal transfer?
+
+5.  A report estimates two unknown internal branch lengths and an unknown mixing proportion from a single quartet table. Describe one obstacle to identifiability that you can check without software. Propose an observational design that would add constraints.
+
+#### Solutions 1 and 2
+
+In the first problem, the concordance proportion is $0.5$, giving $\hat t=-\log(0.75)=0.28768$. Each discordant category has expected count 45. Both tables yield the same branch length and binomial information for the specified success event. The evidence for exchangeability of the alternative topologies changes. In the second problem, the cumulative pairwise hazard is $5000/10000+10000/40000=0.75$, the probability of no coalescence is $0.47237$ and the concordance probability is about $0.68509$. The duration-weighted arithmetic mean population size is $15\,000$, giving $t=0.5$ and a concordance probability of $0.59565$. This approach overestimates the probability of no coalescence. For changes involving $N_e$, it is necessary to accumulate a relative risk that is inversely proportional to the amount of change.
+
+#### Solutions 3 and 4
+
+For the third question, using $\lambda=1-1.5e=0.7$ and applying the inverse operation based on $p_j=(p'_j-1/3)/\lambda+1/3$, we obtain $(0.70,0.15,0.15)$. The closer the error rate is to $2/3$, the more the observed topology resembles a random guess that has nothing to do with the actual topology. Small differences in observations can be greatly amplified. If the input frequency contains errors, the unconstrained linear inversion may even escape the probability simplex. For the fourth question, there are three genes in each of the positive and negative directions. Voting results are tied. The overall difference is $-1$; it tends towards the second topology. After removing $-5$, the overall difference becomes $+4$. These numbers provide no independent evidence regarding the source of these genes, their history of duplication, or any horizontal events that may have occurred.
+
+#### Solution 5
+
+The sum of the probabilities for the three categories is equal to 1. A single four-element table has only two independent frequencies. The text also provides explicit examples of situations where two different weights and branch choices result in the same frequency. By adding a fifth and sixth species with appropriate sampling locations, it becomes possible to establish mutually constrained four-element relationships. Measuring multiple independent copies of nuclear genes within a population, or introducing branch lengths and chronological information, can also improve the accuracy of identification. Only when the probability distribution of the new data actually changes depending on the original indivisible parameters, can it be said that the additional observations break the equivalence condition.
+
+## Site-based inference (`CASTER`) and explicit networks (`SNaQ`, `NANUQ` and `CoalRe`)
+
+The two-step aggregation method, represented by `ASTRAL`, requires dividing the entire genome into individual, non-recombining genes, and then constructing each gene tree independently. However, in real eukaryotic genomes, if the window used for segmentation is too narrow, the information available for individual fragments becomes insufficient, leading to significant errors in gene tree estimation. On the other hand, if the window is too broad, it will inevitably include segments resulting from meiosis recombination, which violates the assumption of a single gene tree. To address this dilemma between recombination and estimation errors, \[Zhang and Mirarab, 2022\] proposed using a method that weights local support degrees and branch lengths `wASTRAL` (implemented in the `ASTER` platform) to mitigate low-information short-branch noise. Subsequently, \[Zhang et al., 2025b\] introduced an algorithm that allows for the direct inference of species trees from whole-genome alignments `CASTER`.
+
+The rationale for `CASTER` is that under its multispecies coalescent and reversible substitution assumptions, for a quartet $\{A,B,C,D\}$ the expected probability of an informative site pattern supporting the true split $AB\mid CD$ exceeds that of either discordant split. This extends the absence of an anomaly zone to the site patterns considered here. The method `CASTER` scores quartets at individual sites, correcting first-order bias from parallel substitutions on long branches. Compressed dynamic programming searches for a species tree with high total quartet score. This avoids specifying nonrecombining gene windows and reconstructing intermediate gene trees. Under the model assumptions, the method combines statistical consistency with scalability to hundreds of genomes \[Zhang et al., 2025b\].
+
+When the secondary topological symmetry of the quartet is significantly broken (as shown in Figure 8.9c), the pure tree-like multispecies coalescent model becomes insufficient. It is necessary to establish an explicit phylogenetic network inference model on directed acyclic graphs.
+
+### Definition 8.2. Explicit networks and level-1 pseudolikelihood (`SNaQ` / `NANUQ`)
+
+A rooted phylogenetic network $N=(V,E,\boldsymbol{\tau},\boldsymbol{\gamma})$ is a directed acyclic graph. Its vertices include a root of indegree $0$, tree vertices of indegree $1$ for speciation, reticulations of indegree $2$ and outdegree $1$ for hybridization or reassortment, and tips of outdegree $0$. The two parental edges $e_1,e_2$ entering reticulation $H$ carry inheritance probabilities $\gamma_{e_1}=1-\gamma$ and $\gamma_{e_2}=\gamma\in(0,1)$. A network $N$ is level 1 if no two undirected cycles share a vertex. Given gene tree counts $(n_{q,1},n_{q,2},n_{q,3})$ for the $\binom{n}{4}$ quartets, the method `SNaQ` of \[Solı́s-Lemus and Ané, 2016\] maximizes the composite log pseudolikelihood formed from a product of multinomial terms 
+
+$$
+\ell_{\mathrm{pseudo}}(N) = \sum_{q=1}^{\binom{n}{4}} \sum_{k=1}^{3} n_{q,k} \log \widetilde{CF}_{q,k}(N),
+$$
+
+ Here $\widetilde{CF}_{q,k}(N)$ denotes the theoretical concordance factor induced by network $N$ on quartet $q$. The method `NANUQ` proposed in \[Allman et al., 2019\] avoids iterative nonlinear optimization. It tests the symmetry of empirical concordance factors on a two-dimensional probability simplex, converts the results to a distance based on quartet circular order and uses a Neighbor-Net split graph to identify candidate level-1 cycles.
+
+In the evolution of segmented genomic RNA viruses, such as influenza A/B viruses or Bunyaviridae, two different strains can exchange complete genomic segments when they infect the same host cell. This process results in reassortment. Unlike the rare hybrid combinations that occur between diploid species of plants or animals, virus reassortment occurs within the host organism, along with the continuous lineage history of the epidemic population. The authors of \[Müller et al., 2020\] developed a Bayesian generative model for the coalescent with reassortment (`CoalRe`) on the `BEAST 2` platform. Looking backward in time, there are $k$ extant network lineages. Each lineage $i\in\{1,\dots,k\}$ carries a nonempty subset of segments $C_i \subseteq \{1,\dots,S\}$
+
+1.  Pairwise coalescence. Any two network lineages merge at instantaneous rate $\lambda_{\mathrm{coal}}(t) = \binom{k}{2}/N_e(t)$ into a parent carrying the union of their segment sets $C_{\mathrm{anc}} = C_i \cup C_j$. For each segment in their intersection $s\in C_i\cap C_j$, this event also defines a coalescent node in the embedded gene tree.
+
+2.  Reverse reassortment events: Single lineages carrying $|C_i|\ge 2$ segments undergo reverse bifurcation at a rate of $\rho$ per segment reassortment event per unit segment. This corresponds to two parent strains infecting each other during reassortment. Each segment is assigned to either the left or right parent strain with a probability of $1/2$. After accounting for the empty event where all segments belong to the same parent strain (with a probability of $2\times(1/2)^{|C_i|} = 2^{1-|C_i|}$), the effective reverse risk of observable reassortment events occurs in lineage $i$. 
+
+$$
+\lambda_{\mathrm{reassort}}(C_i) = \rho\bigl(1 - 2^{1-|C_i|}\bigr).
+$$
+
+`CoalRe` In the unified continuous time network environment, joint MCMC sampling is performed on network topology, node ages, various segment substitution models, molecular clocks, and reassortment rates. This approach allows for an objective quantification of segmental adaptation correlations and antigen reassortment rates, while avoiding the subjective errors associated with manually comparing topology intersections between different segments. $\rho$ \[Müller et al., 2020\]
+
+## Tree distances and topology tests at a glance
+
+Based on the theories presented in \[Steel, 2016\], \[Shimodaira, 2002\], \[Billera et al., 2001\], and \[Minh et al., 2020a\], Table 8.1 summarizes the mathematical properties and applicable scenarios of various metrics for measuring genetic distances between trees, statistical topological tests, and genomic conflicts.
+
+Phylogenetic tree spatial metrics, likelihood topology tests, and comprehensive tables for multi-genetic conflicts and concordant factors
+
+| Metric or test                                      | Definition                                                                                                                         | Lengths / root                        | Properties and sources                                                                                                                                                                            |
+|:----------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Robinson–Foulds (RF)                                | $|\Sigma(T_1)\triangle \Sigma(T_2)|$                                                                                               | No / unrooted                         | Fast $\mathcal{O}(n)$, but moving just $1$ tip can saturate RF at $2n-6$ \[Robinson and Foulds, 1981\]                                                                                            |
+| Generalized RF (MCI / Nye)                          | Optimal matching of splits by shared information                                                                                   | No / unrooted                         | Credits near-matches, reducing single-tip distortion (`TreeDist`) \[Smith, 2020\]                                                                                                                 |
+| Quartet / triplet                                   | Count discordant quartets or rooted triples                                                                                        | No / triples rooted                   | Robust to local movements. Exact algorithms take $\mathcal{O}(n\log n)$ \[Estabrook et al., 1985\]                                                                                                |
+| Branch score (KF)                                   | $\sqrt{\sum_{s\in\Sigma_1\cup\Sigma_2}(b_{1,s}-b_{2,s})^2}$, missing values $0$                                                    | Yes / unrooted                        | Euclidean norm on split lengths with possible kinks at zero \[Kuhner and Felsenstein, 1994\]                                                                                                      |
+| BHV geodesic                                        | Shortest path in a CAT(0) space of orthants $\mathbb{R}_{\ge 0}^{n-3}$                                                             | Yes / optional root                   | Unique geodesic and Fréchet mean, with polynomial-time computation $\mathcal{O}(n^4)$ \[Billera et al., 2001; Owen and Provan, 2011\]                                                             |
+| Kendall–Colijn (KC)                                 | $\|(1-\lambda)\boldsymbol{m}(T_1)+\lambda\boldsymbol{M}(T_1) - \cdots\|_2$                                                         | Adjustable $\lambda\in[0,1]$ / rooted | Emphasizes differences near the root of dated or other rooted trees \[Kendall and Colijn, 2016\]                                                                                                  |
+| Kishino–Hasegawa (KH)                               | Normal or RELL test of two prespecified trees                                                                                      | Sequences and model                   | Choosing the best candidate on the test data violates prespecification and biases the test \[Kishino and Hasegawa, 1989; Goldman et al., 2000\]                                                   |
+| Shimodaira–Hasegawa (SH)                            | Centered RELL maximum $\max_k(\ell_k-\ell_i)$ over $\mathcal{T}$                                                                   | Sequences and model                   | Adjusts for selection but can be conservative with many poor candidates \[Shimodaira and Hasegawa, 1999\]                                                                                         |
+| Approximately unbiased (AU)                         | Multiscale resampling of $r_k L$ columns to adjust boundary curvature                                                              | Sequences and model                   | Reduces SH conservatism and first-order boundary bias. Reject at $p_{\mathrm{AU}}<0.05$ \[Shimodaira, 2002\]                                                                                      |
+| Concordance (gCF / uSCF)                            | $\mathrm{gCF}=\frac{\text{gene trees containing the edge}}{\text{decisive gene trees}}$. uSCF uses likelihood support for quartets | Genes / sites                         | With strong ILS, concatenated bootstrap $=100\%$ can coexist with concordance of $35\%$–$40\%$ \[Minh et al., 2020a; Mo et al., 2023\]                                                            |
+| Site-based species trees (`CASTER`)                 | Aggregate quartet pattern scores over alignment columns                                                                            | Genome-wide sites                     | Avoids gene tree error and window selection. Consistent under the multispecies coalescent under model assumptions \[Zhang et al., 2025b\]                                                         |
+| Phylogenetic networks (`SNaQ` / `NANUQ` / `CoalRe`) | Quartet pseudolikelihood (`SNaQ` / `NANUQ`) or a coalescent–reassortment prior (`CoalRe`)                                          | Inheritance $\gamma$ or rate $\rho$   | Distinguishes hypotheses involving ILS and reticulation. `CoalRe` in `BEAST 2` jointly samples networks and segment trees \[Solı́s-Lemus and Ané, 2016; Allman et al., 2019; Müller et al., 2020\] |
+
+# Chapter summary
+
+1\. Multi-species coalescence and Anomaly Zone: In the three-species model, when the branching length of the internal species tree reaches $\tau$ units (measured in $2N_e$ generations), the probability of consistency between the gene tree and the species tree is $1-\frac{2}{3}e^{-\tau}$. The other two topologies have a consistency rate of $\frac{1}{3}e^{-\tau}$ each. With four or more species and short internal branches in an asymmetric tree, the most frequent gene tree can differ from the species tree in the anomaly zone. Concatenated maximum likelihood can be inconsistent in some such settings. Alternatives include consistent quartet summaries such as `ASTRAL` and full-likelihood MSC methods such as `BPP` and `StarBEAST3` \[Rannala and Yang, 2003; Degnan and Rosenberg, 2006; Zhang et al., 2018\].
+
+2\. Complementary reporting standards for support measures and consistency factors: Genome phylogenetic tree nodes should include both statistical support measures (such as UFBoot2/Local PP, which reflect the accuracy of mean estimates) and consistency factors (gCF/uSCF, which reflect the variance in potential evolutionary histories across genes and sites) \[Minh et al., 2020a\].
+
+# Exercises and worked solutions
+
+### Q1
+
+Two fully resolved unrooted trees on the same twelve tips share six nontrivial splits. Calculate raw RF and RF normalized by the fully resolved upper bound.
+
+<details>
+<summary>Show solution</summary>
+
+Each tree has $12-3=9$ nontrivial splits. The raw RF distance is $9+9-2(6)=6$ and the normalized distance is $6/18=1/3$.
+
+</details>
+
+### Q2
+
+The four adjacent subtrees around one internal edge of an unrooted 16-tip tree have sizes $2,3,4,7$. How many quartets change after one NNI on this edge? What fraction of all quartets is this?
+
+<details>
+<summary>Show solution</summary>
+
+Choose one tip from each adjacent subtree, giving $2\times3\times4\times7=168$ affected quartets out of $\binom{16}4=1820$, a fraction $168/1820\approx9.23\%$.
+
+</details>
+
+### Q3
+
+In the five-tip example keep the internal lengths fixed and change only the terminal branch for $E$ from 0.6 to 0.9. Calculate the branch score distance including terminal edges and the unnormalized path difference metric.
+
+<details>
+<summary>Show solution</summary>
+
+The branch score is $\sqrt{0.3^2}=0.3$. All four paths involving $E$ change by $0.3$, giving path distance $\sqrt{4(0.3)^2}=0.6$. Unweighted RF is zero.
+
+</details>
+
+### Q4
+
+A branch has bootstrap support $99\%$ in the concatenated alignment and gene concordance factor $45\%$. Describe a data configuration consistent with both values and one additional result worth reporting.
+
+<details>
+<summary>Show solution</summary>
+
+Individual genes may be weakly informative or have different histories while the reference split retains a small advantage across concatenated sites. Site resampling can reproduce this advantage frequently. Report the number of decisive genes, alternative split frequencies, gene tree support and gene lengths. The two percentages alone cannot distinguish these explanations.
+
+</details>
+
+### Q5
+
+A split has probabilities $s$ and $p_s=0.8,q_s=0.6$ in two posterior tree samples. How much does it contribute to expected between-group RF under independent draws? What if the trees are paired and joint presence has probability $0.55$?
+
+<details>
+<summary>Show solution</summary>
+
+Independent draws give $0.8+0.6-2(0.8)(0.6)=0.44$. Paired draws give $0.8+0.6-2(0.55)=0.30$. Joint frequencies capture dependence between the trees.
+
+</details>
+
+### Q6
+
+Candidate A is the best tree on the full dataset. Topology B was proposed in an earlier study. How should failure to reject B in an AU test be reported? Is B equivalent to A?
+
+<details>
+<summary>Show solution</summary>
+
+“For this alignment, substitution model and candidate set, the AU test did not reject topology B at the prespecified level.” Include each log likelihood, the differences and AU $p$ values. Equivalence requires a predefined tolerance and a design showing that the difference lies within it.
+
+</details>
+
+# Further reading
+
+- Authoritative textbooks on tree geometry and multi-genetic phylogenetics include: \[Felsenstein, 2004\] Chapters 19 and 30 discuss topology-based likelihood tests and consensus tree distances. \[Semple and Steel, 2003\] and \[Steel, 2016\] provide a systematic approach to the combination of phylogenetic algorithms with mathematical properties of tree structures. \[Warnow, 2017\] Chapters 9–10 delve into the proof of consistency in algorithms for estimating species trees under the scenario of multi-species coalescence (MSC).
+
+- Classical work on tree distances and BHV space. Studies \[Robinson and Foulds, 1981\], \[Estabrook et al., 1985\], \[Kuhner and Felsenstein, 1994\], \[Bogdanowicz and Giaro, 2012\], \[Kendall and Colijn, 2016\] and \[Smith, 2020\] developed discrete, rooted and information-theoretic tree distances. Studies \[Billera et al., 2001\] and \[Owen and Provan, 2011\] established the nonpositively curved BHV tree space and a polynomial-time algorithm for its geodesics.
+
+- Topological tests, multi-species coalescence, and consensus factors: \[Kishino and Hasegawa, 1989\], \[Shimodaira and Hasegawa, 1999\], \[Goldman et al., 2000\], and \[Shimodaira, 2002\] have established the topological testing criteria for KH, SH, SOWH, and AU. \[Degnan and Rosenberg, 2006; Degnan and Rosenberg, 2009\], \[Sayyari and Mirarab, 2016; Sayyari and Mirarab, 2018\], \[Zhang et al., 2018\], \[Minh et al., 2020a\], and \[Mo et al., 2023\] have laid the foundation for the modern approach to inferring phylogenetic genome trees and conducting conflict assessments.

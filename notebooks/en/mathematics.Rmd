@@ -1,0 +1,528 @@
+---
+title: "Mathematical foundations"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+# Sets, sums and combinatorial counting
+
+In molecular evolution we count samples, sequences, alignment sites, pairs of samples and branches of a tree. Specify the set being counted and its indices before determining the range or denominator of a statistic.
+
+## Sets and indicator functions
+
+If $A$ and $B$ are finite sets, then $A\cup B$ represents the set consisting of all elements that are present in at least one of the two sets. Similarly, $A\cap B$ represents the set of elements that are common to both sets. Let the number of elements in set $A$ be $|A|$. Elements that are common to both sets are counted once, therefore 
+
+$$
+|A\cup B|=|A|+|B|-|A\cap B|.
+$$
+
+ The indicator function $\mathbf 1\{E\}$ for condition $E$ takes the value 1 when the condition is met, otherwise it takes the value 0. Let $x_{i\ell}$ represent the state of sample $i$ in the $\ell$ th column. If both samples have a definite state in all $L$ columns, then the number of pair-wise differences is 
+
+$$
+K_{ij}=\sum_{\ell=1}^{L}\mathbf 1\{x_{i\ell}\ne x_{j\ell}\}.
+$$
+
+ The summation symbol specifies the starting and ending indices, respectively, below and above it. For any sequence $a_1,\dots,a_L$, there are $\sum_{\ell=1}^La_\ell=a_1+\cdots+a_L$ and $\prod_{\ell=1}^La_\ell=a_1\cdots a_L$. The null sum is defined as 0, and the null product is defined as 1.
+
+## Permutations and combinations
+
+When selecting $k$ elements from $n$ different elements without replacement, the number of ordered outcomes is $n(n-1)\cdots(n-k+1)$. Each subset containing $k$ elements can be arranged in $k!$ different orders. After eliminating duplicate counts due to order considerations, the combination count becomes 
+
+$$
+\binom nk=\frac{n!}{k!(n-k)!},\qquad n!=\prod_{j=1}^n j,\qquad 0!=1 .
+$$
+
+ It follows that $k=2$ can be equal to $\binom n2=n(n-1)/2$. If the distance satisfies $d_{ij}=d_{ji}$, then the range of sums $i<j$ precisely covers all the unordered samples.
+
+### Example II-1 Two ways to calculate nucleotide diversity
+
+In Figure I-2, the four specimens consist of a total of $\binom42=6$ unordered pairs. When arranged in the order AB, AC, AD, BC, BD, CD, the number of differences between pairs is 2, 6, 6, 6, 6, 2 respectively. When there are $L=40$ valid sites in each pair, the average number of differences between pairs is $\bar K$, and the nucleotide diversity per site is $\hat\pi$. 
+
+$$
+\bar K=\frac{\sum_{i<j}K_{ij}}{\binom n2}=\frac{28}{6}=\frac{14}{3}, \qquad \hat\pi=\frac{\bar K}{L}=\frac{28}{240}=\frac7{60}\approx0.1167.
+$$
+
+ Counting by columns yields the same result. For columns where the number of copies in both states is $k$ and $n-k$, there are a total of $k(n-k)$ pairs of samples from different states. Each of the 4 parsimonious sites contributes $2\times2$ pairs, and each of the 4 singleton sites contributes $1\times3$ pairs. In total, this amounts to $4\times4+4\times3=28$ pairs. This equivalence arises from the exchange of the order of finite sums.
+
+The notation $=$ indicates equality, $\approx$ indicates approximate equality, and $\propto$ indicates a difference of a proportional factor that is independent of the variable being considered. Generally, $\theta$ is used to represent population parameters, while $\hat\theta$ is used to represent estimates or observations derived from samples.
+
+# Exponentials, logarithms and calculus
+
+## Exponentials and logarithms
+
+Let $a>0$ and $a\ne1$ hold true. If $a^y=x$ is true, then $y=\log_a x$ is also true. The logarithm with the natural constant $e$ as the base is called the natural logarithm, denoted as $\ln x$. When $x,y>0$ is true, according to the laws of exponents, it can be concluded that 
+
+$$
+\ln(xy)=\ln x+\ln y,\qquad \ln(x/y)=\ln x-\ln y,\qquad \ln(x^r)=r\ln x.
+$$
+
+ The above identity allows the multiplication of probabilities to be transformed into the summation of logarithms. In likelihood calculations, taking the natural logarithm not only preserves the order of magnitude between positive numbers, but also reduces the risk of numerical underflow caused by the multiplication of small probabilities.
+
+### Example II-2 Geometric decay and half-life
+
+If a quantity retains $90\%$ of its previous value after each unit of time, the fraction remaining after $t$ units is $0.9^t$. For $t=40$, about 0.01478 remains. Setting the remaining fraction to $1/2$ gives 
+
+$$
+0.9^t=\frac12\quad\Longrightarrow\quad t\ln 0.9=\ln(1/2)\quad\Longrightarrow\quad t=\frac{\ln(1/2)}{\ln0.9}\approx6.58 .
+$$
+
+ If the process is updated only at integer moments, the moment when the retention ratio first drops below half is considered to be at the end of the 7th unit of time.
+
+## Derivatives, the chain rule and local approximations
+
+The derivative of the function $f$ at point $x$ is the limit of the difference quotient as the increment $h$ approaches zero. Take $f(x)=x^2$ as an example 
+
+$$
+f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h} =\lim_{h\to0}\frac{2xh+h^2}{h}=2x .
+$$
+
+ When $h$ is sufficiently small, $f(x+h)\approx f(x)+f'(x)h$ becomes significant. At $x=3$, take $h=0.01$; the change in the square value is approximately $6\times0.01=0.06$, while the exact change is $0.0601$. The difference between the two is the second-order term $h^2$. 
+
+$$
+\frac{d}{dx}\ln x=\frac1x,\qquad \frac{d}{dx}e^x=e^x,\qquad \frac{d}{dx}f(g(x))=f'(g(x))g'(x).
+$$
+
+ The last equation represents the chain rule. Taking $\ln(1-p)$ as an example, the derivative of the outer logarithmic function at $1-p$ is $1/(1-p)$. The derivative of the inner function is $-1$. Therefore, the derivative of the composite function is $-1/(1-p)$.
+
+## Integrating rates over time
+
+Divide $[0,T]$ into short intervals. In interval $j$, choose a time $t_j^*$ and multiply the rate $r(t_j^*)$ by the duration $\Delta t_j$ to approximate the accumulated quantity. For an integrable rate, the sum converges as the partition is refined to 
+
+$$
+b=\lim_{\max_j\Delta t_j\to0}\sum_j r(t_j^*)\Delta t_j=\int_0^T r(t)\,dt .
+$$
+
+ Suppose rates are 0.003 substitutions per site per year for the first two years and 0.001 for the next three. The expected number of substitutions per site is $b=0.003\times2+0.001\times3=0.009$. The average rate is $b/T=0.0018$ substitutions per site per year, weighting each interval by its duration.
+
+# Conditional probability, total probability and Bayes’ rule
+
+## Joint and conditional probability
+
+Let $\Omega$ be the sample space of a random experiment, with events $A$ and $B$ as measurable subsets. For $P(B)>0$, the probability of $A$ conditional on the occurrence of $B$ is defined as 
+
+$$
+P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+$$
+
+ Based on this, the multiplication formula $P(A\cap B)=P(A\mid B)P(B)$ can be derived. If $P(A\cap B)=P(A)P(B)$, then $A$ and $B$ are independent of each other. Mutually exclusive events satisfy $A\cap B=\varnothing$; in this case, $P(A\cup B)=P(A)+P(B)$. However, mutually exclusive events with probabilities both greater than zero are not independent of each other.
+
+## Total probability and the reverse conditional
+
+Let $H_1,\ldots,H_m$ be a partition of the sample space. Each event is mutually exclusive, and the union of all events is equal to $\Omega$. Additionally, $P(H_i)>0$ holds true. Since $E$ can be decomposed into mutually exclusive sets $E\cap H_i$, it follows that $P(E)>0$ is also true. 
+
+$$
+P(E)=\sum_{i=1}^m P(E\mid H_i)P(H_i),\qquad P(H_j\mid E)=\frac{P(E\mid H_j)P(H_j)}{\sum_{i=1}^m P(E\mid H_i)P(H_i)}.
+$$
+
+ The second identity is Bayes’ rule. Here $P(H_j)$ is the prior probability, $P(E\mid H_j)$ the probability of the observed evidence under the hypothesis and $P(H_j\mid E)$ the posterior probability after accounting for that evidence.
+
+### Example II-3 Sensitivity and positive predictive value
+
+Out of 1,000 simulated samples, 50 contained the target signal. Let $H$ represent samples containing the target signal, and $+$ represent samples that were determined to be positive. The classification results are shown in Table II-1.
+
+Table II-1: Cross-tabulation of target signal states and decision outcomes
+
+| True state         | Positive | Negative | Total |
+|:-------------------|:---------|:---------|:------|
+| Signal present $H$ | 40       | 10       | 50    |
+| No signal $\bar H$ | 95       | 855      | 950   |
+| Total              | 135      | 865      | 1,000 |
+
+The sensitivity is $P(+\mid H)=40/50=0.8$, and the false-positive rate is $P(+\mid\bar H)=95/950=0.1$. The base rate is estimated to be $P(H)=0.05$, and the positive predictive value is 
+
+$$
+P(H\mid +)=\frac{0.05\times0.8}{0.05\times0.8+0.95\times0.1} =\frac{40}{135}\approx0.2963.
+$$
+
+ The sensitivity is calculated based on the number of samples with a signal, while the positive predictive value is calculated based on the number of samples that are indeed positive. When both sensitivity and the false-positive rate remain constant, a decrease in the base rate will lead to a reduction in the positive predictive value.
+
+## Conditional independence and shared ancestry
+
+If the ancestral state is $Z$, the probability is either 0 or 1. Given $Z$, the states of the two descendants are independent of each other, and each retains the ancestral state with a probability of 0.9. The probability that both descendants are 0 is $0.5(0.9)^2+0.5(0.1)^2=0.41$, and the product of the two marginal probabilities is $0.5^2=0.25$. Independence under the common ancestral state does not guarantee independence under marginal conditions. If both descendants are 0, then the posterior probability that the ancestor is 0 is $0.405/0.41\approx0.9878$.
+
+# Random variables, expectation and variance
+
+## Probability mass and density
+
+Random variables $X$ map the outcomes of random experiments to real numbers. Discrete random variables are described using probability mass functions $p(x)=P(X=x)$, and satisfy the conditions $p(x)\ge0$ and $\sum_xp(x)=1$. Continuous random variables, if they have a density function $f(x)$, then 
+
+$$
+P(a<X\le b)=\int_a^b f(x)\,dx,\qquad \int_{-\infty}^{+\infty} f(x)\,dx=1 .
+$$
+
+ The cumulative distribution function is defined as $F(x)=P(X\le x)$. At points where the density is continuous, $F'(x)=f(x)$. The probability of a continuous distribution at a single point is zero. The density value can be greater than 1; the probability over the interval is given by the integral of the density over that interval.
+
+## Mean, variance and standard deviation
+
+Suppose the expectations below exist. In the discrete case $E(X)=\sum_x xp(x)$, and in the continuous case $E(X)=\int_{-\infty}^{+\infty}xf(x)\,dx$. Denote the population mean by $\mu=E(X)$. The variance is 
+
+$$
+\begin{aligned} \operatorname{Var}(X)&=E[(X-\mu)^2]\\ &=E(X^2)-2\mu E(X)+\mu^2=E(X^2)-[E(X)]^2 . \end{aligned}
+$$
+
+ The standard deviation $\sigma=\sqrt{\operatorname{Var}(X)}$ has the same dimension as the original variable. If $Y=a+bX$, then $E(Y)=a+b\mu$, and $Y-E(Y)=b(X-\mu)$. As a result, we get $\operatorname{Var}(Y)=b^2\operatorname{Var}(X)$ and $\operatorname{SD}(Y)=|b|\sigma$.
+
+## Covariance and the variance of the sample mean
+
+The covariance is defined as $\operatorname{Cov}(X,Y)=E[(X-E(X))(Y-E(Y))]$. If two variables are independent and their second-order moments are finite, then the covariance is zero. For the sample mean $\bar X=n^{-1}\sum_iX_i$, expanding the square difference from the mean gives 
+
+$$
+\operatorname{Var}(\bar X)=\frac{1}{n^2} \left[\sum_{i=1}^n\operatorname{Var}(X_i)+2\sum_{i<j}\operatorname{Cov}(X_i,X_j)\right].
+$$
+
+ If all observations have the same variance $\sigma^2$ and are independent of each other, then $\operatorname{Var}(\bar X)=\sigma^2/n$. The standard deviation of the estimator’s sampling distribution is referred to as the standard error (SE). Under these conditions, $\mathrm{SE}(\bar X)=\sigma/\sqrt n$. If each observation is recorded multiple times, the covariance between repeated observations will keep the standard error of the mean constant.
+
+## Degrees of freedom for sample variance
+
+For $n>1$ independent observations with the same distribution, the unknown mean is typically estimated using $\bar X$. As can be seen from $\sum_i(X_i-\bar X)=0$, only $n-1$ of the deviations from the mean can vary freely. Using the identity 
+
+$$
+\sum_i(X_i-\bar X)^2=\sum_i(X_i-\mu)^2-n(\bar X-\mu)^2
+$$
+
+ By taking the expectation of both sides, the value on the right side is $n\sigma^2-n(\sigma^2/n)=(n-1)\sigma^2$. Therefore, $s^2=\sum_i(X_i-\bar X)^2/(n-1)$ serves as a unbiased estimate of the overall variance. The standard error of the mean can be estimated using $s/\sqrt n$.
+
+# Bernoulli, binomial and multinomial distributions
+
+## Bernoulli trials and indicators
+
+If a random experiment has only two mutually exclusive outcomes, the occurrence of the desired outcome can be denoted as $X=1$, while the remaining outcomes can be denoted as $X=0$. Let $P(X=1)=p$ be defined as such, then $P(X=0)=1-p$ can be expressed as $X$. This distribution is known as a Bernoulli distribution with parameter $p$. Due to $X^2=X$, 
+
+$$
+E(X)=1\cdot p+0\cdot(1-p)=p,\qquad \operatorname{Var}(X)=E(X^2)-[E(X)]^2=p(1-p).
+$$
+
+## The binomial probability mass function
+
+Let $X_1,\ldots,X_n$ be independent Bernoulli variables with parameter $p$. Define $K=\sum_iX_i$. One specified arrangement with exactly $k$ successes has probability $p^k(1-p)^{n-k}$. There are $\binom nk$ mutually exclusive arrangements, so 
+
+$$
+K\sim\operatorname{Bin}(n,p),\qquad P(K=k)=\binom nk p^k(1-p)^{n-k},\qquad k=0,\ldots,n.
+$$
+
+ When $n=3$ and $k=2$ are activated, the possible sequences are 110, 101, 011. If $p=0.2$ is activated, then the total probability becomes $3(0.2)^2(0.8)=0.096$. Using the properties of expectation and the independence between variables, we can derive $E(K)=np$ and $\operatorname{Var}(K)=np(1-p)$ respectively.
+
+## A sample proportion and its standard error
+
+Divide the count by the fixed sample size $n$ to obtain the sample proportion $\hat p=K/n$. The expected value, variance, and estimated standard error are as follows: 
+
+$$
+E(\hat p)=p,\qquad \operatorname{Var}(\hat p)=\frac{np(1-p)}{n^2}=\frac{p(1-p)}n,\qquad \widehat{\mathrm{SE}}(\hat p)=\sqrt{\frac{\hat p(1-\hat p)}{n}}.
+$$
+
+### Example II-4 Sample size and precision
+
+The observed proportions in the two independent trials are $2/10$ and $200/1000$, respectively. The point estimates for both are 0.2. The standard errors calculated using these values are 0.1265 and 0.01265, respectively. When the sample size is increased to 100 times the original size, the standard error decreases to one-fifth of the original value. If there is a positive correlation between the observations, the variance should be recalculated based on the covariance structure.
+
+## Multinomial counts
+
+Extend the results of each experiment to $m$ mutually exclusive and complete categories. Assume that the probabilities of each category are $p_1,\ldots,p_m$, and that this satisfies $\sum_jp_j=1$. Let $N_j$ represent the number of times category $j$ occurs. Under the condition that all experiments are independent and the probabilities of each category remain constant, 
+
+$$
+P(N_1=n_1,\ldots,N_m=n_m) =\frac{n!}{\prod_{j=1}^m n_j!}\prod_{j=1}^m p_j^{n_j},\qquad \sum_j n_j=n .
+$$
+
+ In cases where there is equal probability distribution among the three categories, the probability of each category occurring once in each of the three trials is $3!/3^3=2/9$. Since the total number of instances for all categories is fixed, there is usually a certain degree of correlation between the counts of different categories. For $i\ne j$, there are $\operatorname{Cov}(N_i,N_j)=-np_ip_j$ such correlations.
+
+# Poisson processes, waiting times and hazards
+
+## Events per unit time
+
+A homogeneous Poisson process describes events occurring at constant rate $\lambda>0$. Let $N(t)$ count events in $(0,t]$, with $N(0)=0$. Increments on disjoint intervals are independent. In a short interval of length $h$, the probability of one event is $\lambda h+o(h)$ and that of two or more is $o(h)$. The notation $o(h)$ denotes a term whose ratio to $h$ tends to zero as $h\to0$.
+
+Divide the interval of length $t$ into $m$ equal segments, denoted as $\mu=\lambda t$. When $m$ is sufficiently large, the contribution of multiple events within the same segment to the overall probability approaches zero. Fix the non-negative integer $k$. The limit of the binomial distribution can be derived from this. 
+
+$$
+\begin{aligned} P(N(t)=k) &=\lim_{m\to\infty}\binom mk(\mu/m)^k(1-\mu/m)^{m-k}\\ &=\frac{\mu^k}{k!}\lim_{m\to\infty} \left[\prod_{j=0}^{k-1}\left(1-\frac jm\right)\right] \left(1-\frac{\mu}m\right)^m\left(1-\frac{\mu}m\right)^{-k}\\ &=e^{-\mu}\frac{\mu^k}{k!}. \end{aligned}
+$$
+
+ In the second line the finite product and the last term approach one. The middle term approaches $e^{-\mu}$. Thus $N(t)$ has a Poisson distribution with parameter $\lambda t$, mean and variance both equal to $\lambda t$.
+
+## Time to the first event
+
+Let $T$ represent the time at which the event occurs for the first time. Events $\{T>t\}$ and $\{N(t)=0\}$ are equivalent to each other. Using the zero-count probability of the Poisson distribution, we can determine the survival function $S(t)$, cumulative distribution function $F(t)$, and probability density function $f(t)$ related to the waiting time 
+
+$$
+S(t)=P(T>t)=e^{-\lambda t},\quad F(t)=1-e^{-\lambda t},\quad f(t)=F'(t)=\lambda e^{-\lambda t},\quad t\ge0.
+$$
+
+ This distribution is known as an exponential distribution. For non-negative waiting times, the expected value can be expressed as an integral of the survival function. Using $S(t_{0.5})=1/2$, it is possible to calculate the median value 
+
+$$
+E(T)=\int_0^\infty e^{-\lambda t}\,dt=\lambda^{-1},\qquad t_{0.5}=\frac{\ln2}{\lambda}.
+$$
+
+ If this happens $\lambda=2$ times per year, then the probability of no events occurring within one year is $e^{-2}\approx0.1353$. The average waiting time is 0.5 years, and the median waiting time is approximately 0.347 years.
+
+## Instantaneous and cumulative hazards
+
+At the point $S(t)>0$ where the density is continuous, the risk function is defined as the limit of the probability of an event occurring over a given unit of time, assuming that the event has not yet occurred 
+
+$$
+h(t)=\lim_{\Delta t\downarrow0}\frac{P(t<T\le t+\Delta t\mid T>t)}{\Delta t} =\frac{f(t)}{S(t)}=-\frac{d}{dt}\ln S(t).
+$$
+
+ If $S(0)=1$, then $S(t)=\exp[-\int_0^t h(u)\,du]$. For example, if the risk rates for the previous year and the following year are 2 and 0.5 respectively, then the probability of no event occurring over the two years is $e^{-2.5}\approx0.0821$. In the coalescent model, an event can be defined as the merger of any two ancestral lineages \[Wakeley, 2009\].
+
+# Matrices and Markov processes
+
+## Multiplying matrices and vectors
+
+The matrix $A=(a_{ij})_{m\times n}$ has $m$ rows and $n$ columns. If $B=(b_{jk})_{n\times r}$, then the product $C=AB$ is the identity matrix $m\times r$. The element in the $i$ th row and $k$ th column of this product is $c_{ik}=\sum_{j=1}^{n}a_{ij}b_{jk}$. This operation requires that the number of columns in $A$ be equal to the number of rows in $B$. The elements on the main diagonal of the identity matrix $I$ are all 1s, while all other elements are 0s.
+
+Represent the state probabilities by the row vector $\boldsymbol p$. In transition matrix $P$, element $P_{ij}$ is the conditional probability of moving from $i$ to $j$. Entries are nonnegative and each row sums to one. After one transition the distribution is $\boldsymbol pP$.
+
+## Discrete-time Markov chains
+
+Markov property means that, given a current state, the probability distribution of the next state is independent of any previous history. This applies to Markov chains with simultaneous time steps 
+
+$$
+P(X_{t+1}=j\mid X_t=i,X_{t-1},\ldots,X_0)=P(X_{t+1}=j\mid X_t=i)=P_{ij}.
+$$
+
+ Sum over the intermediate state $k$ by the law of total probability to obtain $(P^2)_{ij}=\sum_kP_{ik}P_{kj}$. The transition matrix for any positive integer number of steps is therefore $P^n$.
+
+### Example II-5 Two-state transitions and equilibrium
+
+Let the state order be 0, 1, and the initial distribution be $(1,0)$. Take 
+
+$$
+P=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix},\qquad P^2=\begin{pmatrix}0.83&0.17\\0.34&0.66\end{pmatrix}.
+$$
+
+ The probability of being in state 1 after two steps is $0.9\times0.1+0.1\times0.8=0.17$. The probability of being in state 0 after two steps is $0.9^2+0.1\times0.2=0.83$. This includes a probability of 0.02 for returning from state 1 to state 0.
+
+A probability vector that satisfies $\boldsymbol\pi P=\boldsymbol\pi$ is called a stationary distribution. Let $\boldsymbol\pi=(x,1-x)$ be given, then from the first column, we can obtain $0.9x+0.2(1-x)=x$. Therefore, $\boldsymbol\pi=(2/3,1/3)$ holds true. Stationarity means that the distribution remains unchanged before and after transitions, and individual trajectories can still undergo state changes.
+
+## Continuous time and generator matrices
+
+Let the instantaneous transfer rates in both directions be $a,b>0$. Over a short period of time equal to $h$, the transfer matrix satisfies: 
+
+$$
+Q=\begin{pmatrix}-a&a\\ b&-b\end{pmatrix},\qquad P(h)=I+hQ+o(h).
+$$
+
+ The sum of the elements in each row of the rate matrix $Q$ is zero. The dimensions of the non-diagonal elements are inversely proportional to time. If $a=2$, then at $h=0.001$, $P_{01}(h)\approx0.002$ will occur. Due to time homogeneity, the transition matrix of length $t$ is 
+
+$$
+P(t)=\lim_{m\to\infty}\left(I+\frac{Qt}{m}\right)^m =e^{Qt}=\sum_{k=0}^\infty\frac{(Qt)^k}{k!}.
+$$
+
+ In a series, the power notation represents matrix multiplication. The elements of the matrix exponent encompass all possible intermediate states and transition paths.
+
+# Likelihood and maximum likelihood estimation
+
+## Data and parameters
+
+Let the probability mass function or density of the random variable $X$ be given by $f(x\mid\theta)$, where $\theta$ is an unknown parameter. For a given value of $\theta$, the function $f$ describes the probability distribution of the observed results. Given an observed value $x$, if the parameters can vary within a permissible range, then the likelihood function $L(\theta;x)=f(x\mid\theta)$ can be defined. The maximum likelihood estimator is obtained by selecting the parameter that maximizes the likelihood function \[Felsenstein, 2004; Yang, 2014\]. 
+
+$$
+\hat\theta_{\mathrm{ML}}=\underset{\theta\in\Theta}{\arg\max}\,L(\theta;x) =\underset{\theta\in\Theta}{\arg\max}\,\ell(\theta;x),\qquad \ell(\theta;x)=\ln L(\theta;x).
+$$
+
+ In regions where the likelihood is positive, the second equality follows from the strict monotonicity of the logarithmic function. If the observations are independent given the given parameters, then the joint likelihood is equal to the product of the individual likelihoods. In this case, the log-likelihood is simply the sum of these individual likelihoods.
+
+## Parameter estimation in a binomial model
+
+Assume that $n$ independent sites exhibit differences with a probability of $p$. The number of observed differences is $k$. The likelihood and log-likelihood of the binomial model are respectively: 
+
+$$
+L(p)=\binom nk p^k(1-p)^{n-k},\qquad \ell(p)=\ln\binom nk+k\ln p+(n-k)\ln(1-p).
+$$
+
+ Derivative with respect to $0<k<n$ is calculated within the interval $0<p<1$. The result is: 
+
+$$
+\ell'(p)=\frac{k}{p}-\frac{n-k}{1-p} =\frac{k(1-p)-(n-k)p}{p(1-p)}=\frac{k-np}{p(1-p)}.
+$$
+
+ It is denoted as $\ell'(p)=0$ becomes $\hat p=k/n$. Due to $\ell''(p)=-k/p^2-(n-k)/(1-p)^2<0$, the aforementioned stationary points are the only extreme points. If $k=0$, then the likelihood $(1-p)^n$ decreases monotonically with $p$. The maximum value lies at the boundary $p=0$. Similarly, when $k=n$, the maximum value occurs at $p=1$.
+
+### Example II-6 Relative likelihood
+
+In Figure I-2, specimens A and B have $n=40$ comparable sites, $k=2$. Substituting these values into the equation, we obtain $L(p)=780p^2(1-p)^{38}$ and $\hat p=0.05$. The relative likelihood is defined as $R(p)=L(p)/L(\hat p)$.
+
+![Mathematical foundations · 3](../images/en-003.webp)
+
+**Figure II-1** The relative likelihood curves of differences in binomial models ($n=40$, $k=2$)
+
+The maximum value of relative likelihood is 1. The area under the curve generally does not equal 1. To calculate the posterior probability that a parameter lies within a certain interval, it is necessary to introduce a prior distribution and normalize the posterior density.
+
+# Continuous distributions and Bayesian estimation
+
+## The normal distribution
+
+If the random variable $X$ has density 
+
+$$
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left[-\frac{(x-\mu)^2}{2\sigma^2}\right],\quad x\in\mathbb R,\quad\sigma>0,
+$$
+
+ Then record it as $X\sim\mathcal N(\mu,\sigma^2)$. Here, $\mu$ represents the mean, and $\sigma^2$ represents the variance. After applying a linear transformation $Z=(X-\mu)/\sigma$, the value becomes $Z\sim\mathcal N(0,1)$. For variables that generally have a finite non-zero variance, standardization can ensure that the mean is zero and the variance is one. However, this does not guarantee that the distribution remains normal.
+
+## Gamma distributions and parameterizations
+
+The Gamma distribution is used to describe continuous positive-valued variables. Let $\alpha>0$ represent the shape parameter, and $\beta>0$ represent the rate parameter. The density of the distribution is related to the first and second order moments. 
+
+$$
+f(r)=\frac{\beta^\alpha}{\Gamma(\alpha)}r^{\alpha-1}e^{-\beta r},\quad r>0,\qquad E(R)=\frac{\alpha}{\beta},\quad \operatorname{Var}(R)=\frac{\alpha}{\beta^2}.
+$$
+
+ The gamma function in the normalizing constant is $\Gamma(\alpha)=\int_0^\infty u^{\alpha-1}e^{-u}\,du$. In the scale parameterization $\theta$, we have $\theta=1/\beta$ and mean $\alpha\theta$. To model relative rates across sites, set $\beta=\alpha$ for mean one and variance $1/\alpha$. For example, shape 0.5 corresponds to rate 0.5 and scale 2.
+
+## Beta distributions for proportions
+
+When the unknown parameter $p$ takes the value of $(0,1)$, the Beta distribution can be used to describe its prior uncertainty. Let the shape parameter be $a,b>0$. Then 
+
+$$
+\pi(p)=\frac{p^{a-1}(1-p)^{b-1}}{\mathrm B(a,b)},\qquad \mathrm B(a,b)=\int_0^1u^{a-1}(1-u)^{b-1}\,du .
+$$
+
+ The mean is $a/(a+b)$ and the variance $ab/[(a+b)^2(a+b+1)]$. Both $\operatorname{Beta}(2,8)$ and $\operatorname{Beta}(20,80)$ have mean 0.2, but the latter has smaller variance.
+
+## Conjugacy under binomial sampling
+
+According to the Bayesian formula for continuous parameters, the posterior density is $\pi(p\mid k)=L(p)\pi(p)/\int_0^1L(u)\pi(u)\,du$. By multiplying the binomial likelihood by the Beta prior, and combining the exponents with the same base, we obtain 
+
+$$
+\begin{aligned} \pi(p\mid k)&\propto p^k(1-p)^{n-k}p^{a-1}(1-p)^{b-1}\\ &=p^{a+k-1}(1-p)^{b+n-k-1}. \end{aligned}
+$$
+
+ Therefore, $p\mid k\sim\operatorname{Beta}(a+k,b+n-k)$. The prior and posterior distributions belong to the same family of distributions. This property is known as conjugate nature \[Gelman et al., 2013\].
+
+### Example II-7 Posterior mean and mode
+
+In Example II-6, if the uniform prior $\operatorname{Beta}(1,1)$ is used, then the posterior distribution becomes $\operatorname{Beta}(3,39)$. The posterior mean is $3/42\approx0.0714$, and the posterior mode is $(3-1)/(3+39-2)=0.05$. When the posterior density is asymmetric, the mean and mode can be different.
+
+# Intervals and propagation of uncertainty
+
+## Confidence and credible intervals
+
+Let $D$ represent the data that can be obtained through repeated sampling, while $\theta$ represents a fixed, unknown parameter. Under a given model, if the random intervals $C(D)$ constructed according to the same rules satisfy $P_\theta\{\theta\in C(D)\}=1-\alpha$, then their coverage probability is $1-\alpha$. In discrete models, precise methods typically ensure that the coverage probability is at least $1-\alpha$. The confidence level describes the properties of the interval construction method in repeated sampling.
+
+The Bayesian confidence interval is determined based on the observed data $D$ and the chosen prior distribution. If the interval $[a,b]$ satisfies condition $\int_a^b\pi(\theta\mid D)\,d\theta=1-\alpha$, then the posterior probability is $1-\alpha$. Equal-sized intervals are allocated equally to both ends of the remaining probability. The region with the highest posterior density will be given priority in selecting parameters with higher densities. In multimodal distributions, such regions may not be continuous.
+
+## Normal approximations and boundaries
+
+If the standardized estimator approximately follows a standard normal distribution, and the standard error is reasonably estimated, then a approximate 95% confidence interval can be constructed using $P(-1.96\le Z\le1.96)\approx0.95$ 
+
+$$
+\hat\theta\ \pm\ 1.96\,\widehat{\mathrm{SE}}(\hat\theta).
+$$
+
+ With zero observed successes in a binomial model, substituting $\hat p=0$ directly gives zero standard error. Exact inversion of the binomial distribution avoids this degeneracy. For no successes in 40 independent trials, setting the probability of zero to 0.05 gives the one-sided 95% upper confidence bound 
+
+$$
+(1-p_U)^{40}=0.05,\qquad p_U=1-0.05^{1/40}\approx0.0722 .
+$$
+
+ If we want to construct a two-sided equal-tailed 95% confidence interval, the tail probability used in the upper limit calculation should be set to 0.025. The zero count remains consistent with the probability of non-zero events within a certain range.
+
+## The first-order delta method
+
+Let $\hat\theta$ be concentrated around the parameter value $\theta$, and let the function $g$ be differentiable at that point. Taking a first-order Taylor expansion of $g(\hat\theta)$, we obtain 
+
+$$
+g(\hat\theta)\approx g(\theta)+g'(\theta)(\hat\theta-\theta).
+$$
+
+ The constant term does not change the variance. The linear term causes the variance to scale with the square of the slope. Therefore, 
+
+$$
+\operatorname{Var}\{g(\hat\theta)\}\approx[g'(\theta)]^2\operatorname{Var}(\hat\theta),\qquad \widehat{\mathrm{SE}}\{g(\hat\theta)\}\approx|g'(\hat\theta)|\,\widehat{\mathrm{SE}}(\hat\theta).
+$$
+
+### Example II-8 Standard error of a corrected distance
+
+Under the JC69 model, the conversion function for the difference probability $p$ to the expected number of substitutions per site is given by $g(p)=-\frac34\ln(1-4p/3)$. The domain of this function is $0\le p<3/4$ \[Jukes and Cantor, 1969\]. According to the chain rule, $g'(p)=1/(1-4p/3)$. If there are 150 distinct sites among 1,000 independent sites with the same distribution, then 
+
+$$
+\hat p=0.15,\qquad g(\hat p)\approx0.16736,\qquad \widehat{\mathrm{SE}}\{g(\hat p)\}\approx1.25\sqrt{\frac{0.15\times0.85}{1000}}\approx0.01411 .
+$$
+
+ When $p$ approaches $3/4$, the derivative increases rapidly, and the reliability of the local linear approximation decreases. If the upper limit of the original proportional interval reaches or exceeds $3/4$, then this point no longer has a finite real inverse solution under the given formula.
+
+# Hypothesis tests and multiple comparisons
+
+## Effect sizes and null hypotheses
+
+For the comparison of proportions between two populations $p_1,p_0$, common metrics include the proportion difference $p_1-p_0$, proportion ratio $p_1/p_0$, and advantage ratio $[p_1/(1-p_1)]/[p_0/(1-p_0)]$. Taking values $p_1=0.30$ and $p_0=0.20$, these metrics correspond to 0.10, 1.50, and approximately 1.71 respectively. When the proportions of the two groups are equal, the null hypothesis value on the difference scale is 0, while the null hypothesis value on the ratio scale is 1.
+
+Under the null hypothesis $H_0$ and the specified sampling model, the $P$ value is the probability of a statistic at least as extreme as the observation. If larger values count as more extreme and we observe $t_{\mathrm{obs}}$, the $P$ value is $P_{H_0}(T\ge t_{\mathrm{obs}})$. The calculation already conditions on $H_0$. It cannot be interpreted as the posterior probability of $H_0$.
+
+## Type I and type II errors and power
+
+When the null hypothesis is accepted despite being false, this is called a Type I error. When a specific alternative hypothesis is given, failing to reject the false null hypothesis is referred to as a Type II error. If the probability of the latter case is $\beta$, then the test power is $1-\beta$. Failing to reject the null hypothesis may be due to insufficient estimation accuracy; it is necessary to specify an equivalent threshold for arguments where the effect is negligible.
+
+## Family-wise error and false discoveries
+
+If the tests of $m$ true null hypotheses are independent of each other, and the probability of false rejection for each test is exactly $\alpha$, then the probability of rejecting the null hypothesis at least once is $1-(1-\alpha)^m$. Taking $m=20$ and $\alpha=0.05$, this probability is approximately 0.642. In general, let $V$ represent the number of false rejections, and $R$ represent the total number of rejections. Thus, the probability is 
+
+$$
+\mathrm{FWER}=P(V\ge1),\qquad \mathrm{FDR}=E\left[\frac{V}{\max(R,1)}\right].
+$$
+
+ The former represents the family error rate, while the latter refers to the error detection rate. If no assumptions are rejected, the error detection rate is considered to be zero. The Bonferroni method sets the threshold for each test to $\alpha/m$. Based on the upper bound of the union probability, it can be concluded that the family error rate does not exceed $\alpha$.
+
+### Example II-9 Benjamini–Hochberg adjustment
+
+Sort the $m$ values of $P$ in ascending order to get $p_{(1)},\ldots,p_{(m)}$. Given a target level of $q$, select the largest number that satisfies $p_{(i)}\le iq/m$, i.e., $i$. Reject the first $i$ hypotheses. If no such number exists, then no hypotheses need to be rejected. The corresponding adjusted value of $P$ is then 
+
+$$
+\tilde p_{(i)}=\min\left\{1,\ \min_{j\ge i}\frac m j p_{(j)}\right\}.
+$$
+
+| Rank $i$                 | 1      | 2      | 3      | 4      | 5      |
+|:-------------------------|:-------|:-------|:-------|:-------|:-------|
+| Raw $P$                  | 0.012  | 0.019  | 0.041  | 0.120  | 0.400  |
+| Cutoff $iq/m$ ($q=0.05$) | 0.010  | 0.020  | 0.030  | 0.040  | 0.050  |
+| Adjusted $P$             | 0.0475 | 0.0475 | 0.0683 | 0.1500 | 0.4000 |
+
+The maximum valid sequence number is 2, so the first two entries are rejected. This method can control the FDR under independent conditions and certain positive dependencies. However, when dealing with complex dependencies, its applicability must be carefully considered \[Benjamini and Hochberg, 1995\].
+
+# Likelihood ratio tests and model selection
+
+## Nested models and constraints
+
+The parameter space $\Theta_0$ of model $M_0$ is a subset of the parameter space $\Theta_1$ of model $M_1$. If a certain constraint is applied to $M_1$, resulting in $M_0$, then $M_0$ can be considered as being nested within $M_1$. For the same observational data, under a comparable likelihood definition, the maximum log-likelihood of the complete model $\hat\ell_1$ is at least equal to that of the restricted model $\hat\ell_0$. This is because the search domain of the complete model includes all feasible solutions of the restricted model.
+
+## The likelihood-ratio statistic and its null distribution
+
+Let $\hat L_0,\hat L_1$ represent the maximum likelihood values for the two models. The likelihood ratio test statistic is defined as follows: 
+
+$$
+D=-2\ln\frac{\hat L_0}{\hat L_1} =2(\hat\ell_1-\hat\ell_0)\ge0.
+$$
+
+ Under regularity conditions including identifiability, an interior true parameter and nonsingular information, the null distribution of $D$ approaches $\chi^2_r$, where $r$ counts independent constraints. An unidentified parameter or a boundary value under the null generally requires a separate derivation of the reference distribution.
+
+### Example II-10 Independent constraints and tail probabilities
+
+Model A has 3 free parameters, with a maximum log-likelihood of $-102$. Model B has 5 free parameters, with a maximum log-likelihood of $-99$. If Model A is obtained by applying two independent regular constraints to Model B, then 
+
+$$
+D=2[-99-(-102)]=6,\qquad P(\chi_2^2\ge6)=e^{-3}\approx0.0498 .
+$$
+
+ Two different binary tree topologies generally do not form such regular nested relationships. Even if they can be transformed into the same unparseable tree by setting the length of certain internal branches to zero, zero branch lengths still lie at the boundary of the non-negative parameter space.
+
+## Akaike and Bayesian information criteria
+
+$k$ represents the number of free parameters of the model, while $n$ indicates the sample size under the likelihood and asymptotic framework used in the analysis. The Akaike Information Criteria (AIC) is based on the estimation of expected out-of-sample information loss. The Bayesian Information Criteria (BIC), under certain regularization conditions, is related to the asymptotic approximation of log-likelihood estimates \[Yang, 2014\]. 
+
+$$
+\mathrm{AIC}=-2\hat\ell+2k,\qquad \mathrm{BIC}=-2\hat\ell+k\ln n .
+$$
+
+Table II-2: Information criteria for the two candidate models in Example II-10 ($n=100$)
+
+| Model | $-2\hat\ell$ | $k$ | AIC | BIC    |
+|:------|:-------------|:----|:----|:-------|
+| A     | 204          | 3   | 210 | 217.82 |
+| B     | 198          | 5   | 208 | 221.03 |
+
+Both criteria favor lower values. Adding two parameters decreases $-2\hat\ell$ by 6 and increases the AIC penalty by 4 and the BIC penalty by $2\ln100\approx9.21$. Thus AIC favors B and BIC favors A. Compare the same observations on the same likelihood scale. A relative ranking cannot establish absolute model adequacy.

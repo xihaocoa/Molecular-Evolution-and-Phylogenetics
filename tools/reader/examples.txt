@@ -1,0 +1,95 @@
+1|频率与杂合度|Allele frequency and heterozygosity
+n <- c(AA=12, Aa=18, aa=10)
+p <- unname((2*n["AA"] + n["Aa"]) / (2*sum(n)))
+c(p=p, H_obs=unname(n["Aa"]/sum(n)), H_exp=2*p*(1-p))
+# p = 0.525, H_obs = 0.45, H_exp = 0.49875
+===
+2|观察差异与校正距离|Observed and corrected distances
+p <- c(0.05, 0.15, 0.35, 0.6)
+stopifnot(all(p >= 0 & p < 0.75))
+data.frame(p, JC69 = -0.75 * log1p(-4*p/3))
+===
+3|两叶之间的路径距离|Distance between two tips
+depth <- c(B=6, D=6, x=1)
+sum(depth[c("B","D")]) - 2*unname(depth["x"])
+# 10
+===
+4|四点条件|The four-point condition
+d <- c(AB=7, AC=3, AD=8, BC=8, BD=13, CD=7)
+s <- c("AB/CD"=sum(d[c("AB","CD")]), "AC/BD"=sum(d[c("AC","BD")]),
+       "AD/BC"=sum(d[c("AD","BC")]))
+print(s)
+names(which.min(s))
+===
+5|严格钟下的时间尺度|Time under a strict clock
+r <- c(0.001, 0.002, 0.004)
+d <- 0.04
+data.frame(rate=r, age=d/(2*r))
+===
+6|条件计数的单侧概率|One-sided conditional probability
+pbinom(5, size=6, prob=2/3, lower.tail=FALSE)
+# 0.0877915
+===
+7|折叠频谱的两种估计|Two estimators from a folded spectrum
+n <- 8
+xi <- c(2,1,0,1)
+i <- seq_along(xi)
+c(theta_pi=sum(xi*i*(n-i)/choose(n,2)),
+  theta_W=sum(xi)/sum(1/seq_len(n-1)))
+===
+8|分裂与 RF 距离|Splits and RF distance
+n <- 12
+shared <- 6
+rf <- 2*(n-3-shared)
+c(RF=rf, nRF=rf/(2*(n-3)))
+===
+9|谱系数与树长|Lineage counts and tree length
+g <- c(2,1,1)
+u <- cumsum((2:4)*g)
+T_len <- tail(u,1)
+c(total=T_len, gamma=(mean(head(u,-1))-T_len/2)*sqrt(24)/T_len)
+===
+10|概率预测的对数损失|Log loss for probability forecasts
+p <- rbind(A=c(0.99,0.005), B=c(0.60,0.20))
+-rowMeans(log(p))
+===
+11|抽样方差|Sampling variance
+f <- seq(0,1,by=0.1)
+data.frame(f, variance=f*(1-f)/100)
+===
+12|权重与估计目标|Weights and target populations
+p <- c(0.1,0.7)
+c(population=weighted.mean(p,c(0.8,0.2)),
+  sample=weighted.mean(p,c(0.3,0.7)))
+===
+13|观测误差与频率|Observation error and frequency
+p <- c(0.1,0.5,0.9)
+a <- 0.02
+b <- 0.08
+data.frame(p, observed=a+(1-a-b)*p)
+===
+14|独立抽取的树是否相同|Agreement between independent tree draws
+p <- c(0.8,0.1,0.1)
+q <- c(0.6,0.3,0.1)
+c(agree=sum(p*q), disagree=1-sum(p*q))
+===
+15|交互作用与量纲|Interaction and scale
+y <- c(2,4,6,12)
+contrast <- function(x) sum(x*c(1,-1,-1,1))
+c(raw=contrast(y), log_scale=contrast(log(y)))
+===
+16|时钟残差|Clock residuals
+expected <- c(0.01,0.02,0.03)
+observed <- c(0.008,0.025,0.031)
+data.frame(expected, observed, residual=observed-expected)
+===
+17|边际增量与累计量|Increments and accumulation
+n <- c(10,100,1000,10000)
+data.frame(n, last=1/n, total=sapply(n,function(k) sum(1/seq_len(k))))
+===
+18|丰富度与香农熵|Richness and Shannon entropy
+H <- function(x) {
+  p <- x[x>0]/sum(x)
+  -sum(p*log(p))
+}
+c(even=H(rep(10,10)), skewed=H(c(91,rep(1,9))))

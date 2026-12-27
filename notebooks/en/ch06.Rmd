@@ -1,0 +1,673 @@
+---
+title: "Codon models and selection"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+The molecular evolution of protein-coding genes is shaped by both nucleic acid-level mutations (such as transition/transversion preferences and codon base composition biases), as well as protein-level functional constraints or Darwinian positive selection processes \[Kimura, 1983; Yang, 2006; Yang, 2014\]. Due to the redundancy in the standard nuclear genetic code, most single-base mutations in the first and second positions will result in changes in the encoded amino acid (non-synonymous substitution). However, a significant proportion of mutations in the third position do not alter the amino acid sequence at all (synonymous substitution). In a sequence of coding sequences, if there are $18$ non-synonymous substitutions and $9$ synonymous substitutions, it cannot be concluded that positive selection exists based solely on the ratio of original substitutions to $18/9=2$. Under typical genetic codes, the prior probability of random single-base mutations occurring along non-synonymous pathways is approximately $2.5$ – $3$ times higher than that along synonymous pathways \[Nei and Gojobori, 1986\]. Normalize each rate by the corresponding opportunities for mutation before interpreting the nonsynonymous-to-synonymous substitution rate ratio $\omega = d_N/d_S$. Under the model, $\omega < 1$ indicates purifying selection against deleterious amino acid changes and $\omega = 1$ is the neutral benchmark, $\omega > 1$ This provides statistical evidence supporting the concept of “diversifying positive selection,” which facilitates the accelerated fixation of new amino acid mutations. \[Goldman and Yang, 1994; Muse and Gaut, 1994\] Episodic positive selection may occur at a small number of residues on particular historical branches. Background purifying selection can obscure its contribution to a gene-wide, tree-wide mean $\omega$. Starting from the codon generator, this chapter develops likelihood ratio tests and empirical Bayes estimates at the site, branch and branch–site levels.
+
+# 6.1 Synonymous and nonsynonymous opportunity
+
+Protein-coding gene sequences are subjected to both nucleic acid-level mutations and amino acid-level selective pressures. The triplet code is degenerate. Under approximate neutrality, synonymous substitutions preserve the encoded amino acid and mainly reflect the background mutation process. Nonsynonymous substitutions change the amino acid and may be subject to purifying or positive selection \[Li, 1997; Nei and Kumar, 2000\]. This section begins with an analysis of 61 types of monogenic mutations involving synonymous codons. We establish a probability denominator for potential synonymous/nonsynonymous mutations, and utilize the classical Nei–Gojobori heuristic method for calculating pairwise distances. This approach provides a population genetic interpretation of the ratio $\omega=d_N/d_S$, as well as a cross-site weighted aggregation criterion \[Nei and Gojobori, 1986; Yang and Nielsen, 2000\].
+
+## The genetic code and synonymous sites
+
+This text uses the standard nuclear genetic code. Substitutions between two synonymous codons that encode the same amino acid are referred to as synonymous substitutions. Substitutions that encode different amino acids are called nonsynonymous substitutions. Termination codons require separate handling. Given a synonymous codon $c$, let $N_1(c)$ represent the nine neighbors resulting from all single-base changes, and $a(c)$ represent the amino acids produced during translation. Under simplified assumptions of equi-likelihood, one-step, and site-by-site counting, the number of synonymous sites is 
+
+$$
+S(c)=\frac13\sum_{c'\in N_1(c)} \mathbf{1}\{c'\text{ encodes }c\text{ the same amino acid}\}.
+$$
+
+ There are three possible alternatives for a given position. Since one codon occupies three sites, it is reasonable to consider $1/3$ sites as the basic unit for synonymous codons. In the following example, we use codons where all nine neighbors are synonymous codons; therefore, $N(c)=3-S(c)$ can be written directly. For codons that have termination neighbors, it is necessary to specify the counting rules. In common continuous-time codon models, termination codons are typically excluded from the state space.
+
+### Example 6.1. Counting synonymous and nonsynonymous opportunities for alanine (GCT) and phenylalanine (TTT)
+
+GCT encodes alanine. Changing the third base to C, A, or G still results in alanine. Any change in the first or second base alters the amino acid. Therefore, there are $S=1,N=2$ such cases. TTT encodes phenylalanine. Only TTC is a synonymous neighbor, so there are $S=1/3,N=8/3$ such cases. If a short sequence consists of these two codons, then there are a total of $4/3$ synonymous sites and $14/3$ non-synonymous sites. Adding these together gives six potential sites of interest. The denominator counts opportunities for change and permits fractional numbers of sites. A synonymous site is not a permanent label attached to a particular physical position.
+
+![Codon models and selection · 47](../images/en-047.webp)
+
+**Figure 6.1** The third position in TTT has three single-step neighbors. One of these neighbors encodes the original amino acid; therefore, this physical position contributes $1/3$ synonymous sites. The first and second positions have no neighbors, as they are non-synonymous.
+
+#### Weighting intermediate paths in multistep changes
+
+If the ancestral and descendant codons are TTT and TCA, respectively, then there are two changes at these positions. Following the shortest path, it is possible that the sequence changes to TCT, resulting in “phenylalanine, serine, serine”. This represents one nonsynonymous mutation and one synonymous mutation. Alternatively, the sequence could change to TTA, resulting in “phenylalanine, leucine, serine”. This represents two nonsynonymous mutations. Under the assumption of a simple equal-weight path distribution, the expected number of nonsynonymous mutations is $1.5$, while the number of synonymous mutations is $0.5$. The actual path may also undergo additional changes that are invisible to the end point. Having the same endpoints also allows for transitions between different paths, which explains why direct counts on longer branches can underestimate the true changes that occur.
+
+Figure 6.2 illustrates, using the example of codons GCT and TGG with significantly different degeneracy levels, why it is not possible to directly compare the counts of nonsynonymous and synonymous substitutions. Instead, it is necessary to standardize the denominator by considering the number of mutations possible according to the genetic code table: the number of potential synonymous sites $S$ and the number of nonsynonymous sites $N$.
+
+![Codon models and selection · 51](../images/en-051.webp)
+
+**Figure 6.2** One-step codon neighborhoods, synonymous and nonsynonymous opportunities and the normalized rate ratio. (a) The alanine codon GCT has a fourfold degenerate third position. Its nine single-nucleotide neighbors include three synonymous and six nonsynonymous alternatives. Tryptophan codon TGG has no synonymous neighbors, seven nonsynonymous alternatives and two stops. (b) Under each of the 100 ancestral codon copies with equal mutation exposure levels, the total number of nonsynonymous mutations (1,300) is divided by the observed number of substitutions (13 nonsynonymous, 6 synonymous). This calculation yields a relative rate of mutation correction $d_N/d_S=(13/1300)/(6/300)=0.50$.
+
+## Synonymous distance, nonsynonymous distance and their ratio
+
+Let $C_N,C_S$ represent the number of changes that have been properly reconstructed or corrected, and let $E_N,E_S$ represent the corresponding number of valid opportunities. Under the approximation of counting for shallow divergences and small differences, 
+
+$$
+\widehat d_N=C_N/E_N,\qquad \widehat d_S=C_S/E_S,\qquad \widehat\omega=\frac{\widehat d_N}{\widehat d_S}. \qquad (6.1)
+$$
+
+ When making pairwise comparisons, the average number of synonymous/nonsynonymous sites at both endpoints is commonly used as the denominator for the approximation. $d_N$ and $d_S$ describe the cumulative substitutions, which are normalized according to their respective probabilities. The time span between comparisons is the same, so the time factor is omitted from the ratio. Dividing this by the duration gives the amount per unit of calendar time. The probability codon model directly estimates the relative rate parameters, and adjusts for probabilities under the substitution mechanism and frequency model. It is not appropriate to simply equate the maximum likelihood estimates produced by parametric models with the ratio of simple empirical counts.
+
+### Example 6.2. Reversal of the raw count ratio after opportunity correction ($\widehat{\omega}=2/3 < 1$)
+
+Suppose the $18$ nonsynonymous and $9$ synonymous changes had effective opportunities $E_N=300$ and $E_S=100$. We obtain $d_N=0.060$, $d_S=0.090$ and $\widehat\omega=2/3$. The raw count ratio is 2, yet normalization takes the estimate below one. Given the model’s neutral baseline and a comparable synonymous process, $\omega<1$ indicates constraint by purifying selection and $\omega>1$ indicates an excess of nonsynonymous changes relative to neutrality. $\omega=1$ refers to the condition where the relative rate is equal to the neutral baseline. “Point estimate equal to or greater than 1”, “interval support greater than 1”, and “certain traits are favored by natural selection” are three statements with varying degrees of strength and relevance.
+
+#### Zero synonymous counts and likelihood regularization
+
+In the simplified experiment, assume that $C_N,C_S$ follows a Poisson distribution independently, with means equal to $E_N\lambda_N,E_S\lambda_S$. Given the total number $M=C_N+C_S$, the overall rate can be calculated by eliminating the overall variation. 
+
+$$
+C_N\mid M\sim{\mathrm{Bin}}\left(M,\, p=\frac{E_N\omega}{E_S+E_N\omega}\right),\qquad \omega=\frac{pE_S}{(1-p)E_N}.
+$$
+
+ The neutral success probability is $E_N/(E_N+E_S)$. If three quarters of the opportunities are nonsynonymous, the null probability is $0.75$ rather than $0.5$. For example, given $M=8$ and eight nonsynonymous events out of eight, the maximum likelihood ratio estimate diverges. Even so, the one-sided probability under neutrality is $0.75^8=0.1001$. Small counts can produce extreme estimates with little evidence. Report the zero synonymous count, opportunities and interval explicitly. An arbitrary pseudocount obscures them.
+
+#### Saturation at deep divergences
+
+Some approximate counting methods transform the two observed difference proportions $p_X$ into $d_X=-\tfrac34\log(1-\tfrac43p_X)$ and $X\in\{S,N\}$. For example, $p_S=0.30$ and $p_N=0.10$ give $d_S=0.3831$ and $d_N=0.1073$, a ratio of about $0.280$ compared with the original ratio $1/3$. This historical approximation applies a simple Jukes–Cantor correction separately to each type of difference. The assumptions are strong and the transformation becomes unstable as $p_X$ approaches $0.75$. Materials with significant differences in sequence, uneven frequency distributions, or highly biased transitions require explicit codon substitution models and comprehensive analysis. If synonymous processes are also influenced by factors such as codon usage and transcriptional regulation, then the biological criteria used to interpret $\omega$ need to be adjusted accordingly.
+
+## Aggregating rates and weighting by opportunity
+
+#### Arithmetic means and opportunity-weighted flux ratios
+
+When researchers estimate overall pressure using multiple codons or branches within a structure, they often see both the count summary rate ratio, the average for each site $\omega$, as well as the individual values fitted to the joint likelihood $\omega$. For two segments $j=1,2$, the count summary rate ratio is 
+
+$$
+R_{\mathrm{pool}}= \frac{(\sum_j C_{N,j})/(\sum_j E_{N,j})} {(\sum_j C_{S,j})/(\sum_j E_{S,j})}.
+$$
+
+ It combines two types of events based on various probabilities. $\tfrac12\sum_j[(C_{N,j}/E_{N,j})/(C_{S,j}/E_{S,j})]$ The two ratios are assigned equal weights. The joint codon likelihood allows each site to participate in the fitting process, taking into account factors such as tree structure, missing data, background parameters, and information content. This does not involve simple arithmetic averaging of existing ratios.
+
+| Teaching interval | $C_N$ | $E_N$ | $C_S$ | $E_S$ | $d_N$ | $d_S$ | $d_N/d_S$ |
+|:------------------|:------|:------|:------|:------|:------|:------|:----------|
+| I                 | 18    | 180   | 3     | 60    | 0.10  | 0.05  | 2.00      |
+| II                | 9     | 90    | 9     | 30    | 0.10  | 0.30  | 0.33      |
+| Aggregate         | 27    | 270   | 12    | 90    | 0.10  | 0.133 | 0.75      |
+
+The weighted mean of the ratios between the two segments is approximately $1.17$. The overall result is $0.75$. There are differences in the objects being compared, their weights, and the criteria used for comparison. Whether one table is significant or not can depend on the effectiveness of the tests used. It’s more meaningful to first determine the estimated values, and then discuss whether these two numbers are consistent with each other. This approach is more effective than simply trying to find a “correct average” value.
+
+#### Pooling weak signals within functional domains
+
+Eight independent, prespecified sites each give a standard normal directional score $z_s$. Positive scores indicate higher $\beta$ in the test group. If all equal $0.9$, none is individually significant, but their equal-weight combination is $Z=\sum_s z_s/\sqrt8=2.55$. Under independent zero-centered scores the two-sided $P$ is about $0.011$. With common pairwise correlation $0.25$ the denominator becomes $\sqrt{8+8(7)(0.25)}=\sqrt{22}$, yielding $Z=1.54$. The convergence of directions can explain the discrepancy between signal levels and individual evidence. However, the correlation between related areas and the predefined regions cannot be ignored. By selecting those sites with consistent directions and summing their values, the null distribution can be altered.
+
+# 6.2 Codon generators
+
+Heuristic counting methods lead to significant systematic biases under conditions of high divergence or strong substitution/transversion patterns, as well as preferences in codon usage. \[Goldman and Yang, 1994\] and \[Muse and Gaut, 1994\] approach involves treating the synonymous codon as a state in a continuous-time Markov chain, which forms the foundation of modern probabilistic-based evolutionary inference methods. This section provides a detailed derivation of the parametric differences and stationary distribution properties of the matrices generated using the $61\times 61$-dimensional GY94 method (based on target codon frequency weighting) and MG94 method (based on target nucleotide frequency weighting) \[Yap et al., 2010\]. Additionally, we conduct an in-depth analysis of the disruption caused by multi-nucleotide mutations (MNMs) to the one-step adjacency assumption, as well as the correction required to account for the effect of the order of mutations \[Venkat et al., 2018\].
+
+## Continuous-time Markov models of codons
+
+Excluding the three stop codons leaves 61 sense codons under the standard code. Construct the $61\times61$ generator $Q$. Let $\pi_j$ denote the equilibrium frequency of destination codon $j$ and $\kappa$ the relative weight of transitions versus transversions. A transition stays within purines or within pyrimidines. A common simplified Goldman–Yang specification is 
+
+$$
+q_{ij}=c\,\pi_j\begin{cases} 1,&\text{one synonymous transversion},\\ \kappa,&\text{one synonymous transition},\\ \omega,&\text{one nonsynonymous transversion},\\ \kappa\omega,&\text{one nonsynonymous transition},\\ 0,&\text{two or three differences}, \end{cases}\qquad i\ne j . \qquad (6.2)
+$$
+
+ According to $q_{ii}=-\sum_{j\ne i}q_{ij}$, the scale is unified by $c$, ensuring that in a stable state, each unit of branch length corresponds to one expected transition per codon. If the branch length is measured in terms of the number of nucleotide substitutions, then it must be measured using the same scale, or there must be a clear transition between the two scales. The model allows for more than two transitions to occur within a finite time frame: $q_{ij}=0$ restricts this behavior to instantaneous mutations, without forcing the transition probabilities to be zero over a finite time period.
+
+#### Transition bias and selection
+
+Starting from the same source codon, the conversion from TTT to TTC is a synonymous mutation, while the mutation from TTT to TTA is nonsynonymous. Assuming that the frequencies of both target codons are equal, as in $\kappa=2$ and $\omega=0.2$, then $q_{\mathrm{TTT,TTC}}/q_{\mathrm{TTT,TTA}}=2/0.2=10$ holds true. If the frequency of TTC is only half that of TTA, this ratio becomes 5. This example illustrates that codon frequencies, nucleotide mutation preferences, and amino acid selection all contribute to the observed variation in mutation frequencies.
+
+#### Empirical codon frequencies
+
+The Muse-Gaut model constructs a one-step rate based on the frequency of target nucleotides that change their position, as well as the exchange rates. This rate is scaled using synonymous and non-synonymous parameters $\alpha,\beta$. The Goldman-Yang approach typically uses the frequency of target codons. Both methods utilize the entire tree structure and multiple hits for correction, but the interpretation of these parameters may differ between the two approaches. The commonly used F3$\times$<!-- -->4 method estimates the frequencies of four bases at three codone positions. These frequencies are then multiplied together and normalized for the sense state. This approach saves parameters compared to setting frequencies independently for each codon. It may also ignore correlations between positions. Choosing the same genetic code, codon alignment, and frequency model is essential for explaining the differences between various fits.$\omega$
+
+#### Computational cost of pruning with 61 states
+
+Let $Y_s$ denote the states of all tips at codon column $s$, and $a_u$ the codons at the root and other internal nodes. Given the tree and branch model the site likelihood is 
+
+$$
+L_s = \sum_{\{a_u:u\ {\mathrm{internal}}\}}\pi_{a_{\mathrm{root}}} \prod_{e=(u,v)}[\exp(Q_{s,e}b_e)]_{a_u a_v}.
+$$
+
+ Tip states are specified by $Y_s$. For missing observations sum over allowed values. Pruning replaces exhaustive enumeration with propagation of 61-dimensional vectors. For a single class shared across the tree, average whole-tree $L_s$ over classes. For independent rate classes on each branch, mix transition matrices before pruning. The order of integration determines which heterogeneity in selection the model represents.
+
+Figure 6.3 illustrates the sparse one-step adjacency structure of the 61-state continuous time codon Markov generation matrix $Q$, as well as the parameter product weighting rules used in $\kappa$ and $\omega$. It also depicts the normalization process at unit time scales.
+
+![Codon models and selection · 52](../images/en-052.webp)
+
+**Figure 6.3** Single-step adjacency and scaling of the continuous-time generator $Q$ for 61 sense codons. (a) A six-codon submatrix from the $61\times 61$ GY94/MG94 generator, with transition/transversion parameter $\kappa=3$, selection parameter $\omega=0.25$ and equal equilibrium frequencies $\pi_j=1/61$. The normalization $-\sum_i\pi_i q_{ii}=1$ gives a unit mean codon substitution rate. Codons that differ by two or three bases have a transient rate of exactly zero (represented by a blank zero). The diagonal elements are taken as negative values (represented in copper color). (b) Four types of one-step and multi-step adjacency relationships can be identified, starting from a single ancestral codon. Although the transient rate of codons with multiple base differences is zero $q_{ij}=0$, the transition probabilities over a finite evolutionary time period are strictly positive after intermediate one-step transitions $[e^{Qt}]_{ij}$.
+
+## The GY94 and MG94 generators
+
+A codon model specifies the instantaneous rate of moving between sense codons. Ask which jumps are allowed and how the same type of change is weighted in different codon contexts. Before comparing $\omega$ across studies, write out each $q_{ij}$. Some models weight rates by the destination nucleotide frequency and others by the frequency of the entire destination codon. Both methods can achieve stable and reversible chains. However, there are differences in terms of background correction and parameter interpretation.
+
+### Target nucleotide and codon frequencies
+
+The synonymous codons $i$ and $j$ differ only in position $k$. The original base is $x$, while the target base is $y$. The tendency to exchange bases is represented by the symmetry constant $\rho_{xy}=\rho_{yx}$. Synonymous mutations are indicated by $s_{ij}=1$, while non-synonymous mutations are indicated by $s_{ij}=\omega$. A MG model based on position-specific base frequencies, and a GY model based on target codon frequencies, can be expressed as follows: 
+
+$$
+q^{\mathrm{MG}}_{ij}=c_M\rho_{xy}\phi^{(k)}_y s_{ij},\qquad q^{\mathrm{GY}}_{ij}=c_G\rho_{xy}\pi_j s_{ij}.
+$$
+
+ Here, the selection factor for a single parameter is fixed, and the exchange tendencies are also constant. Various software can use different parameters such as frequency, branch length, and synonymous rates. Those with a difference of more than one digit are assumed to have a rate of zero. The diagonal elements of each row are determined by the sum of the negative values of the remaining rates in that row. The constant $c_M,c_G$ can be set such that the average departure rate under the stationary distribution is equal to one. In this way, both models’ branch lengths have a describable dimension.
+
+### Proposition 6.1. Detailed balance and reversibility in GY94 and MG94
+
+On sixty amino acids with valid codes, $\pi_i\propto \prod_{h=1}^3\phi_{i_h}^{(h)}$ is normalized according to the valid set. Since $i$ and $j$ have the same values in the other two positions, $\pi_i \phi_y^{(k)}=\pi_j \phi_x^{(k)}$ is obtained. By multiplying by the symmetric values $\rho$ and $s_{ij}$, we get $\pi_iq^{\mathrm{MG}}_{ij}=\pi_jq^{\mathrm{MG}}_{ji}$. GY is constructed such that both sides contain $\pi_i\pi_j$; this holds true for any given positive codon frequency. The fact that both conditions can be satisfied does not mean that they provide the same conditional probabilities for any variation at the short branch level. The steady frequency only restricts the symmetry of traffic across directions, and cannot determine uniquely which adjacent codons exchange information the fastest.
+
+### Example 6.3. Comparing third-position transition rates under GY94 and MG94
+
+Comparing the standard genetic code, the transition from TTC to TTT and from GCC to GCT shows that the amino acids phenylalanine and alanine remain unchanged. Both changes occur at the third position, where C is replaced by T. Therefore, the simplified formula for MG gives the same rate for both changes. If the estimated value $\pi_{\mathrm{TTT}}=0.04,\pi_{\mathrm{GCT}}=0.01$ is considered, then the rate of GY is four times higher when other parameters remain unchanged. The ratios of these two normalization constants will cancel out within each model. These numerical values serve to illustrate the differences between species, but they do not represent the actual codon frequencies of any particular species. If $\pi$ can be approximated by the product of the empirical base frequencies at three positions, then the GY formula incorporates the background contributions from two additional positions, in addition to the target base. Even if the same set of frequencies is used as the stationary distribution, it does not guarantee that the two sets of transition matrices are equivalent. For more details on the original paper, please refer to \[Muse and Gaut, 1994; Goldman and Yang, 1994\].
+
+### Scaling codon branch lengths
+
+After a set of unnormalized rates $q_{ij}^\ast$ is given, the mean synonymous rate $A_S=\sum_i\pi_i\sum_{j\in S_i}q^\ast_{ij}$ and nonsynonymous rate $A_N$ can be defined. If both types of rates are scaled by $1,\omega$, the total rate per codon per unit time in the steady-state process is $A_S+\omega A_N$. If $c=1/(A_S+\omega A_N)$ is taken as the scaling factor, the resulting branch length represents the total number of substitutions per codon. If we fix the synonymous rate over time, the unit of measurement changes accordingly. Therefore, simply assigning the branch length value of one software to another set of codon parameters, without following the proper normalization conventions for branch length, may lead to repeated scale transformations or miscalculations of the global effects $\omega$.
+
+#### Checking normalization numerically
+
+Suppose there is a teaching rate system $A_S=0.25,A_N=0.75,\omega=0.2$. The total flux before normalization is $0.40$, where the proportion of non-synonymous mutations is $0.15/0.40=0.375$. After normalization, the total flux becomes $1$, and the proportion remains the same as before, $0.375$. The expected total number of substitutions per codon is $0.08$ times the original number of substitutions. The expected stable number of non-synonymous mutations is $0.03$, while the synonymous mutations are $0.05$. The ratio of the original number of substitutions to the actual number of substitutions is $0.6$. The frequency probability ratio is $A_N/A_S=3$; dividing these two values gives $\omega=0.2$. This explains why the so-called “synonyms are measured by the number of occurrences” does not simply refer to counting the number of times a word occurs. In collections composed of multiple codons, the probability is determined by the background model.
+
+#### Statistical significance and effect size
+
+A well-fitting substitution matrix may still only allow certain parameter combinations to achieve accurate estimates. If there is little synonymous information, $c$, $\omega$ can compensate for each other, and the branch length to be estimated can be determined accordingly. By plotting a likelihood profile with two parameters, one can see the broad valleys at the optimal values. The small numbers output by $\omega$ are simply due to the precision of the optimizer. Even if two genes yield the same $\omega$, the total number of synonymous opportunities, the evolutionary time involved, and the weights may differ by a factor of ten. Reporting the number of sites and the total amount of information on trees is the first step toward making cross-gene comparisons understandable.
+
+## Simultaneous multinucleotide changes and probability orders
+
+The short-time expansion of a continuous-time Markov chain gives $P(t)=I+Qt+Q^2t^2/2+O(t^3)$. For two codons $i,j$ differing at two positions, a single-base model sets $q_{ij}=0$. The leading term for a change from $i$ to $j$ is 
+
+$$
+P_{ij}(t)=\frac{t^2}{2}\sum_{k\ne i,j}q_{ik}q_{kj}+O(t^3).
+$$
+
+ Only the intermediate state with two nucleotide changes is considered valid, provided that both types of transitions are allowed. If we extend the model to allow direct double-site transitions, with a rate of $\delta h_{ij}>0$, then the main term becomes $\delta h_{ij}t+O(t^2)$. The mathematical difference lies in the power of the branch length factor. By halving the length of the short branches, the probability of two independent events is reduced to one-fourth, while the probability of a single composite transition becomes half. Even when the two models yield similar results at longer branches, they can still produce significantly different probabilities when it comes to short branches or situations where there are multiple differences in the same codon.
+
+### Example 6.4. The second-order $\mathcal{O}(t^2)$ probability of a two-base difference under single-step changes
+
+Taking the standard genetic code with AAA (lysine) and GGA (glycine) as examples, one path passes through GAA (glutamate), while another path goes through AGA (arginine). Assuming that the rates for all four related steps are simplified to $1$, then $\sum_k q_{ik}q_{kj}=2$. At step $t=0.02$, the second-order approximation becomes $0.0004$. If we also consider the possibility of direct two-step transitions $0.05$, then the first-order term becomes $0.001$. It cannot be simply added together to form a complete new model probability. This is because adding mutations requires simultaneous modification of the diagonal elements, thereby causing changes in the second-order terms. This small example illustrates that evolutionary algorithms that only allow bit-by-bit searches may attempt to increase the rate of non-synonymous mutations in order to explain multiple differences at a single site. Evaluating such explanations requires comparing null models that contain complex mutations, as well as assessing the reliability of alignment and tree-based positioning methods.
+
+#### Sensitivity to multinucleotide changes
+
+Venkat, Hahn, and Thornton (2018) analyzed the contributions of various nucleotide differences to the branching site test, using data from mammals and fruit flies. They also compared alternative models that involve nucleotide mutations. When reading this text, you can consider “codons with multiple differences observed,” “models that infer a single complex event,” and “branches that have undergone positive selection” as three different levels of analysis. The first level involves direct patterns; the second and third levels rely on indirect inferences. The same branch can produce two consecutive independent substitutions, resulting in the same final state. The actual data studied by the authors, the comparison models used, and the simulation conditions all determine the applicability of the conclusions. It is impossible to generalize the findings based on a single study’s false positive results, thereby dismissing all genetic mechanisms and selection models as invalid \[Venkat et al., 2018\].
+
+### Contributions of individual sites to log-likelihood differences
+
+Fit the global parameters separately for the two models and denote the difference in log likelihood at each original column by $d_i=\ell_{1i}(\widehat\theta_1)-\ell_{0i}(\widehat\theta_0)$. Under site independence the overall likelihood ratio statistic equals $2\sum_i d_i$. An individual $d_i$ may be negative because optimization concerns the whole alignment. Suppose that among 80 codons the $d_i$ values of three sites are $2.8,1.7,0.8$ and the remaining 77 sum to $-0.3$. The total statistic is then $2(5.0)=10$. The three columns that contribute individually and exceed the total sum are naturally the result of other columns opposing the new model. If these three columns are removed, only the frozen parameters remain in the remaining columns, resulting in a difference of $-0.3$. If we optimize each of the two nested models separately, the alternative maximum likelihood cannot be less than zero. These two scenarios address different questions. The first asks about how the support for the existing fit is distributed, while the second examines whether the entire model can find new evidence after removing the questionable columns. It is necessary to determine whether the elimination results serve for pre-defined quality assessments, post-event analysis, or as new selection criteria. Only those versions that retain significance after elimination should be presented. This approach transforms model analysis into a process of filtering results based on specific criteria.
+
+#### Checking alignment at influential sites
+
+If the column that contributes the most to the sequence is immediately followed by a series of insertions, it’s necessary to first verify the codon boundaries, homology, and whether the column has reliable readings in all samples. Only then can we discuss the substitution model. If the same sequence occurs multiple times at different positions along the tree of life, it’s important to take into account factors such as state frequency, substitution preferences, and reconstruction errors. Therefore, it’s not appropriate to simply draw one most likely ancestral path. Sorting the impacts of each individual model site individually helps in determining where rechecks are necessary. However, the columns identified after this process cannot be automatically given corrected test values.
+
+### Variation in synonymous rates across sites
+
+Let each column of the same gene first draw an intensity $a_i$, so that under equal exposure the synonymous counts satisfy $S_i\mid a_i\sim{\mathrm{Poisson}}(a_iE)$. The law of total variance gives 
+
+$$
+\mathbb E(S_i)=E\,\mathbb E(a_i),\qquad {\mathrm{Var}}(S_i)=E\,\mathbb E(a_i)+E^2{\mathrm{Var}}(a_i).
+$$
+
+ Set $E=1$, with $a_i=0.2$ at half the sites and $a_i=1.8$ at the remainder. The mean is 1 and the variance is $1+0.64=1.64$. The expected fraction of zero counts is $(e^{-0.2}+e^{-1.8})/2\simeq0.492$, compared with $e^{-1}\simeq0.368$ under a single Poisson distribution with mean 1. Matching the gene-wide mean can thus substantially underestimate the fraction of positions with no synonymous change. Reporting an infinite site ratio whenever synonymous changes are absent conflates low exposure and rate heterogeneity. If both synonymous and nonsynonymous rates change proportionally with $a_i$, and the true $\omega$ remains constant at all positions, then the high changes in some columns may be absorbed by the nonsynonymous rate category. This represents a potential source of model misalignment; the exact impact depends on the tree structure, parameterization, information content, and testing methods used. \[Wisotsky et al., 2020\] This phenomenon has been tested in both simulation and empirical frameworks, where the possibility of allowing synonymous rates to vary with site was considered. When reading papers, it is important to distinguish between the use of synonymous substitutions as statistical baselines, and whether such changes are absolutely neutral or not \[Wisotsky et al., 2020\].
+
+#### Sources of overdispersion in synonymous counts
+
+In 50 independently selected sites with identical exposure conditions, the sample mean was 1, and the sample variance was 1.7. This result may indicate true heterogeneity in intensity, but it could also be due to errors in exposure measurements, correlations between adjacent columns, or uncertainties in branch counting methods. If we assume the current best tree structure and the ancestral state is known, then incorrect state assignments can often lead to changes in the predictions made for adjacent branches. The improved approach involves generating replicas with the same tree structure, length, and missing mask values as the original data, under the same fitting model. This process is repeated several times, and the results are compared with the count distribution. If high levels of dispersion are observed, it indicates that there is a flaw in the model. However, it is not possible to simply rely on this evidence to determine the specific selection mechanism.
+
+# 6.3 Site, branch and branch–site tests
+
+Structural constraints can maintain strong purifying selection at many core residues $\omega\ll 1$. Positive selection may be restricted to a few functional sites and to particular branches during historical changes in host or environment \[Yang et al., 2000; Zhang et al., 2005\]. A single mean $\omega$ over all sites and branches can therefore have low power to detect it. This section constructs a system for testing natural selection hypotheses using a two-dimensional grid arrangement based on “site $\times$ branch”. The system derives the PAML random effect site model (M1a/M2a, M7/M8, M8a/M8) and the branch-site model A (including Bayes Empirical Bayes site attribution) \[Yang et al., 2005\]. Additionally, it covers scenarios such as FEL, FUBAR, MEMEs that capture intermittent positive selection within the HyPhy framework The RELAX model includes full gene scanning for BUSTED results, exploratory branch testing using aBSREL, and mechanisms for quantifying the intensity of selection enhancements/losses \[Murrell et al., 2012; Murrell et al., 2015; Smith et al., 2015; Wertheim et al., 2015\].
+
+## Levels of inference in selection tests
+
+Let’s consider a matrix representing the behavior of certain branches. Each column represents a codon site, and each cell records the rate of non-synonymous mutations that can occur at that site. It’s usually impossible to assign a precise parameter to each cell, as there are only a limited number of indirect evidence available for the same branch-site combination. Different methods can be used to improve estimability by combining rows, columns, or sharing distributions. The units used for testing and the default hypotheses are provided below. The exact parameters and default options should be determined according to the software implementation and version used.
+
+| Method       | Unit of inference                 | Question                                                                            |
+|:-------------|:----------------------------------|:------------------------------------------------------------------------------------|
+| FEL / FUBAR  | One codon across branches         | Under a common model, is the nonsynonymous rate above or below the synonymous rate? |
+| MEME         | One codon, heterogeneous branches | Does a branch class require a higher nonsynonymous rate?                            |
+| BUSTED       | One gene on specified branches    | Is there evidence for positive selection on any branch–site combination?            |
+| aBSREL       | One branch across sites           | Does one class require $\omega>1$?                                                  |
+| RELAX        | Two predefined groups             | Does selection intensity shift relative to the reference?                           |
+| Contrast-FEL | One site in two or more groups    | Are nonsynonymous rates equal on a shared synonymous scale?                         |
+
+![Codon models and selection · 48](../images/en-048.webp)
+
+**Figure 6.4** There are three types of test units for branching product of site matrices. The color blocks indicate the range covered by each test. The smallest object that indicates a significant result depends on the model used. In the color blocks of BUSTED, a signal can be detected if only some cells have positive selections.
+
+## Parameter spaces and null hypotheses
+
+Suppose that the study focuses on a specific position within the chloroplast conserved proteins in plants. It is assumed that the branches of a rooted tree are divided into two groups, based on the species’ life cycle. Researchers are interested in determining whether the non-synonymous strength of this position differs between the two groups. A common mistake in analysis is to perform tests on each group separately $\omega=1$. Subsequently, it is often concluded that there is a significant difference between the two groups, when in reality there isn’t any such difference. Comparing the values within each group with the neutral value, comparing the rates of nonsynonymous mutations between the two groups directly, and comparing the ratios of nonsynonymous to synonymous rates for each group are three issues that need to be distinguished clearly. If the synonymous rates are shared among the groups, then the latter two issues can be related under certain parametric assumptions. If different synonymous rates are allowed for each group, then the two tests will have different null spaces.
+
+### An exact conditional binomial test on short trees
+
+A Poisson approximation clarifies the denominator. Let the nonsynonymous counts $N_A,N_B$ in two predefined groups be independent with means $\beta_A E_A,\beta_B E_B$, where $E$ denotes the corresponding effective exposures. Conditional on total $M=N_A+N_B$, the count $N_A$ is binomial with success probability 
+
+$$
+p=\frac{\beta_AE_A}{\beta_AE_A+\beta_BE_B}.
+$$
+
+ This conclusion arises from multiplying the probabilities of two Poisson processes, and then dividing the result by the sum of terms like $M$ and $e^{-(\beta_AE_A+\beta_BE_B)}$, which ultimately lead to zero. Under the null hypothesis $\beta_A=\beta_B$, $p_0=E_A/(E_A+E_B)$ holds true. Only when the exposure levels are equal does the benchmark become $1/2$. To test a specified rate ratio $\rho=\beta_A/\beta_B$, we can use $p=\rho E_A/(\rho E_A+E_B)$ as a reference. This provides a way to infer the ratio range from the binomial distribution interval $p_L,p_U$, using a transformation of $\rho=pE_B/[(1-p)E_A]$.
+
+#### Effect of unequal opportunities on the conditional test
+
+If $N_A=N_B=10$ and $E_A=100,E_B=400$ are true, and the estimated rates of nonsynonymous mutations for both groups are $0.10,0.025$, then the rate ratio is 4. The same total number distribution is observed across different exposure levels. If $N_A=15,N_B=5$ holds true and the exposure levels of both groups are equal, then under the null hypothesis $P(N_A\ge15\mid M=20)=0.02069$, a symmetric two-sided precise comparison would yield $0.04139$. This value is obtained through known counts and known exposure levels. Actual codon analysis also requires consideration of ancestral states, optimization of tree branch lengths, and estimation of substitution preferences. The value of $p$ will not be equal to this calculated value. The purpose of this formula is to help understand what constitutes inter-group comparisons and how the amount of information determines the appropriate intervals.
+
+### A common synonymous scale across groups
+
+Let’s establish another set of artificial observations based on comprehensive gene summaries: the rates of non-synonymous mutations in both groups are $0.03$, while the rates of synonymous mutations are $0.06$ and $0.03$, respectively. Thus, by using the denominators for synonymous mutations in each group, we obtain $\omega_A=0.5,\omega_B=1$. This means that the intensity of non-synonymous mutations remains unchanged. Conversely, if the rates in both groups are $(\alpha,\beta)$, which are $(0.1,0.03)$ and $(0.2,0.06)$, respectively, then the absolute intensity of non-synonymous mutations will be twice as high as that in the first case. In both cases, $\omega$ remains equal to $0.3$. The first scenario concerns the comparison relative to the local synonymous baseline, while the second scenario concerns the extent of the substitution process itself. In site-level methods such as Contrast-FEL, check the parameters, membership in the tested branch sets, sharing of synonymous rates and the actual contrast. An output column labeled $\omega$ alone cannot establish these assumptions \[Kosakovsky Pond et al., 2021\].
+
+#### Total synonymous exposure along branches
+
+A group consisting of 80 genes, if composed of closely related species, may have a smaller total branch length than a group containing only 15 dispersed species. Moreover, the probability of synonymous or non-synonymous mutations at a particular site can vary depending on the ancestral codon. Therefore, using total branch length alone to determine exposure levels is also somewhat misleading. If a gene is absent in most samples in Group A, then the amount of information contained in the entire tree for that gene will be much less than the product of the number of effective genes and the average branch length. The appropriate comparison table should include at least the number of leaves per group, the effective branch length or other exposure metrics, as well as the complete alignment coverage and the methods used for processing the data. To ensure “equal opportunities,” it is necessary to consider the actual modeling scale when determining the number of samples to be selected from each group. It is not advisable to select the same number of samples from each group.
+
+#### Defining branch groups independently of the sequences under test
+
+If we first identify the branches in the tree where amino acid changes occur, we can label these branches as A. Then, by using the same column for comparison, we can calculate the nonsynonymous rates for A and other branches. The study design ensures that the observed results are taken into account when determining the grouping conditions. Even if very small values are obtained $p$, no tests are conducted for the commonly assumed external group effects. Pre-defined labels can be assigned based on data independent of that column, and it is important to determine the extent of uncertainty involved in the reconstruction using these labels. If the goal is to describe the branches where these changes occur, then it is sufficient to report the conditional distributions and selection rules. Similar problems arise when a gene with strong performance is selected first, and then the same set of sites used during the screening process is used for independent validation.
+
+### Relaxed purifying selection and positive selection
+
+In general, the RELAX approach involves transforming a group of $\omega_c$ categories into a test group $\omega_c^k$. When $0<k<1$ occurs, categories with a score less than 1 are moved towards 1, while those with a score greater than 1 are moved towards 0. Taking three categories $(0.04,0.64,4)$, with weights $(0.6,0.3,0.1)$, if $k=1/2$ holds true, then the test group’s composition becomes $(0.2,0.8,2)$. The average value $\omega$ changes from $0.616$ to $0.56$. Most purification categories tend to move towards neutrality. However, the simple weighted average actually decreases, due to the significant influence of high categories on the overall mean value. Therefore, even if there is a certain $k<1$, it cannot be defined solely based on an increase in the mean value. Conversely, an increase in the mean value does not necessarily prove that $k<1$.
+
+#### Changing class weights and confounding of means
+
+When the weights are set to $(0.8,0.19,0.01)$ based on the above three reference categories, the reference mean value is $0.1936$, and the test mean value is $0.332$. In the same case, with the same $k$ and the same rate category, the mean value is adjusted to increase. This counterexample highlights the difference between scaling in terms of distribution shape and first-order moments. The true model also needs to estimate the category weights and branch lengths. If all reference categories are very close to 1, then similar likelihoods will be obtained for many different $k$ scenarios. When reporting the intensity parameters, it is necessary to provide references and test rates, as well as confidence levels. Additionally, information regarding the groups that support these rates should be included. At the group level, $k$ cannot automatically determine which sites are undergoing adaptive changes.
+
+#### Near-zero rates and sensitivity to exponent parameters
+
+If it is estimated that the value of a certain category $\omega$ is extremely small, taking the logarithm will result in a value that approaches negative infinity. In practice, this limit can be set to a positive lower bound. When reporting the model results $k=0.2$, readers should check whether the minimum values of certain categories are pushed towards the lower bound of the program, and whether their weights approach zero. If the weights are extremely small, then these parameters have little impact on the actual data. On the other hand, if the weights are relatively large, then such numerical constraints may affect the mapping described in $\omega^k$. Using different reasonable starting points for the fitting process, and comparing the logarithmic likelihood with the category predictions, can help identify issues that may be overlooked by conventional optimization convergence indicators.
+
+## Site tests across the tree
+
+#### Likelihood constraints in FEL
+
+At codon site $s$, FEL estimates synonymous and nonsynonymous rates $\alpha_s,\beta_s$ shared across branches. Fixed effects allow each site to have its own rate parameters. Conditional on the background parameters, optimize under the alternative and null models separately 
+
+$$
+\ell_{1,s}=\max_{\alpha_s,\beta_s\ge0}\log L_s,\qquad \ell_{0,s}=\max_{\alpha_s=\beta_s\ge0}\log L_s,\qquad \Lambda_s=2(\ell_{1,s}-\ell_{0,s}).
+$$
+
+ The bilateral FEL comparison allows for the comparison of equal and unequal constraints. $\widehat\beta_s-\widehat\alpha_s$ provides a direction for this process. For conventional single-constraint scenarios where parameters are known and sufficient information is available, the asymptotic approach $\chi^2_1$ can be used as a reference. However, this approach cannot be applied to problems with no variation in sites, boundaries, or mixed categories. The parameters given by the software are interpreted on a background scale of branch length; these values are typically not converted into absolute rates of evolution over time.
+
+If the maximum log-likelihood values for the two models of a given site are $-25.3$ and $-29.0$, then $\Lambda=7.4$ can be obtained. If the conventional chi-square approximation is valid, a two-tailed test can be conducted $P\approx0.0065$. If $\widehat\alpha=0.9,\widehat\beta=0.3$ is estimated, the direction of selection is considered to be “purifying”. If the estimation is reversed, the direction of difference will also change. This hypothetical example illustrates the two-step approach to analysis. If only the significant fields are considered, while $\alpha,\beta$ is ignored, then the two opposite directions may be confused with each other.
+
+#### The discrete rate grid in FUBAR
+
+FUBAR calculates the conditional likelihood for each site on the grid in $(\alpha,\beta)$. It uses multiple sites to estimate the combined weights across the grid. For a given grid weight $w_g$, the probability that site $s$ belongs to grid point $g$ satisfies the Bayesian formula. 
+
+$$
+P(g\mid Y_s,\boldsymbol w)= \frac{w_g L_s(\alpha_g,\beta_g)} {\sum_h w_h L_s(\alpha_h,\beta_h)}.
+$$
+
+ Summing the grid masses for $\beta_g>\alpha_g$ gives the posterior probability of pervasive positive selection at the site conditional on the weights. One can also integrate over weight uncertainty. Sites with limited information borrow strength from the overall distribution. Parameters shared across branches can still obscure short episodes on a few branches.
+
+### Example 6.5. Computing the FUBAR posterior $\Pr(\beta>\alpha\mid Y_j)$ under a grid prior
+
+The three cells in the teaching grid represent purification, neutrality, and positive selection, respectively. The weights are $(0.7,0.2,0.1)$. For a given site, the likelihood for each of the three cells relative to the same proportion of constants is $(1,3,10)$. After multiplication with $(0.7,0.6,1.0)$, and normalization, the posterior probability of positive selection becomes $1/2.3=0.435$. Although this site has the highest local likelihood for positive selection, its overall posterior quality is still less than half. If we directly divide the likelihood of the positive selection pattern $10$ by the likelihood of the three cells $14$, it effectively means that we are assigning three cells with equal weights, without any explicit explanation. The value of the posterior probability $P$ depends on different probability distributions.
+
+## Episodic positive selection at a site
+
+In the same site, let $\alpha_s$ represent the synonymous rate, $\beta^-_s\le\alpha_s$ represent the background non-synonymous rate, and $\beta^+_s$ represent another type of non-synonymous rate. Assume that a branch is chosen with probability $q_s$ for the second type. For a given branch length $b_e$, 
+
+$$
+P_{e,s}=(1-q_s)\exp[Q(\alpha_s,\beta_s^-)b_e] +q_s\exp[Q(\alpha_s,\beta_s^+)b_e]. \qquad (6.3)
+$$
+
+ Transfer the combined mixing matrices of each branch to the pruning algorithm \[Felsenstein, 1981; Felsenstein, 2004\]. This allows for the summation of possible class assignments for each branch. This approach avoids the need to explicitly enumerate all possible assignments. The null model requires that all available classes be considered $\beta\le\alpha$, while the alternative model allows for certain classes to be omitted $\beta^+>\alpha$. When testing a particular site, the maximum likelihood of both models is compared. The original methods and their software provide specialized handling for boundary and mixed model distributions. In actual analysis, it is necessary to use the tests provided by the corresponding versions. It is not advisable to manually select the chi-square degrees of freedom based on the additional two parameters (Murrell et al., 2012).
+
+### Example 6.6. Strong selection on a few branches diluted to a mean of $\bar{\omega}<1$ by background purifying selection
+
+Let $\alpha=1$, $\beta^-=0.15$, $\beta^+=3.0$, $q=0.10$ be the respective numbers of branches. The expected non-synonymous rate for each branch category is $0.9(0.15)+0.1(3)=0.435$. Most branches are subject to strong constraints, but for a few branches, the non-synonymous rate can be significantly higher than that of synonymous branches. The use of a single rate for cross-branch interactions leads to different conclusions when tested against the hypothesis of intermittent selection. These conclusions are statistically compatible with each other. $q=0.10$ represents the estimated weights for the mixed distribution. It cannot precisely determine which ten percent of the branches on a particular tree have indeed undergone selection.
+
+#### A mixture of transition matrices and the mean generator
+
+Even in the simplest case where “no substitution has ever occurred”, the mixed model still provides a solution for $P_0(t)=(1-q)e^{-\lambda_-t}+qe^{-\lambda_+t}$. When $q=1/2,\lambda_-=0,\lambda_+=2,t=1$ occurs, $P_0=(1+e^{-2})/2=0.568$ becomes relevant. If we average the rates first, and then substitute them into the same formula, the result is $e^{-1}=0.368$. The principle remains the same when expressed in matrix form: the transition probability is a nonlinear function of the rates. Using weighted average parameters to replace equation (6.3) will change the probability model.
+
+#### Empirical Bayes attribution to branch–site pairs
+
+Evidence at the site level can come from the entire tree. By re-locating the signal to a specific branch, the amount of information required can be significantly reduced. Uncertainties regarding the state of the ancestors of a given branch, the fact that multiple leaves share a common historical change, or the possibility that a long branch may contain many different pathways, all contribute to weakening the ability to attribute events to specific branches. When reporting the empirical Bayesian evidence for a particular branch, it should be considered as a conditional description within the framework of the fitted model. The values obtained from the site test $P$ should not be used to assign responsibilities to individual branches.
+
+Brief positive selection in a few lineages can coexist with strong purifying selection elsewhere. Site models such as FEL may have little power when the average satisfies $\omega<1$. Figure 6.5 compares the rate assignments of FEL and MEME at the same codon and explains the statistical basis for detecting episodic selection.
+
+![Codon models and selection · 53](../images/en-053.webp)
+
+**Figure 6.5** Comparison between the Full Tree Constant Site Model (FEL) and the Branch-Intermittent Positive Selection Mixed Model (MEME). Based on comparisons between six grass family and crucifer family model trees, two types of testing models are used to analyze single-site mutations. (a) The Fixed Effect Likelihood Model (FEL) assumes that the site shares a single nonsynonymous rate $\beta$ and synonymous rate $\alpha$ across all branches of the tree (as indicated in $\omega=\beta/\alpha=0.35$), resulting in a overall purifying selection effect. (b) The mixed effects model of evolution (MEME) permits purifying selection on most branches at a site ($\beta^-=0.25$, weight $0.85$) and episodic positive selection on a small, unknown subset ($\beta^+=3.0>\alpha$, weight $0.15$). Copper branches show one latent class assignment. The weighted mean ratio across the tree remains below $1$ ($0.6625$). A test of the across-branch average in FEL can therefore miss episodic selection.
+
+## Gene-wide and branch-group tests
+
+#### Testing for positive selection anywhere in a gene
+
+The test was conducted on a specified set of test branches, to determine whether there exists at least one branch where the gene has experienced $\omega>1$. The null model restricts the maximum number of categories allowed on the test branches to zero, while the alternative model allows for a maximum of 1 category. Rejecting the null hypothesis can support the existence of genes at the gene level. Only based on this overall result can it be determined whether a particular codon or test branch exceeds the specified accuracy limit. When comparing multiple genes, genes also serve as units for multiple tests. An example where there is significant variation across all genes, but no significant results after site-by-site correction, can be explained in two ways: either the signals are distributed across multiple locations, or the existing data is insufficient to provide reliable localization. These two explanations require new evidence to distinguish between them.
+
+#### Adaptive branch-wise tests
+
+aBSREL allows the adjustment of the number of site rate categories for each branch based on the amount of information available. This process then determines whether positive selection is necessary for the target branch. For example, if the fitting results show that the site weight corresponding to $92\%$ is linked to $\omega=0.1$, and $8\%$ to $\omega=4$. It is important to verify whether the model of this branch supports positive selection, and whether adjustments were made during the search for multiple branches. The rate category weights are then used to describe the fitting process. They do not correspond to the known positions marked $8\%$. If we explore all the branches, then we can select two stories from the results to test whether the family’s coverage actually covers the actual exploration range.
+
+### Definition 6.1. The selection intensity exponent $k$ ($\omega_T = \omega_R^k$)
+
+The reference branch group $R$ and test branch group $T$ have been predefined, enabling the reference group to contain multiple selected categories $\omega_{R,j}$. RELAX restricts the corresponding categories in the test group to 
+
+$$
+\omega_{T,j}=\omega_{R,j}^{\,k},\qquad \log\omega_{T,j}=k\log\omega_{R,j},\quad k\ge 0 .
+$$
+
+ At $k=1$, both groups have the same intensity. If $0<k<1$ occurs, categories with a baseline value less than 1 will move upward, while those with a value greater than 1 will move downward, towards 1. At $k>1$, they move away from 1 in the opposite direction. If $R$ results in three categories being in $(0.04,0.64,4)$, then at $k=0.5$, $T$ corresponds to $(0.2,0.8,2)$. At $k=2$, it becomes $(0.0016,0.4096,16)$. Therefore, the increase in the intensity of a constrained category like $\omega$ is completely compatible with a general relaxation of selection intensity. On the other hand, if only a decrease in the average value of $\omega$ is observed, it cannot be concluded that $k>1$ is true. When fitting RELAX, it is important to consider the overall constraints imposed by $k=1$. Therefore, it is necessary to report both the category and the uncertainty involved.
+
+![Codon models and selection · 49](../images/en-049.webp)
+
+**Figure 6.6** The exponential relationship of RELAX forms a straight line passing through the origin in the logarithmic coordinate system. The origin corresponds to $\omega=1$. When the slope is less than 1, the deviation between both sides of the line decreases.
+
+### Definition 6.2. Testing equal nonsynonymous rates between branch groups at a site ($H_0: \beta_A = \beta_B$)
+
+For two branch groups, share $\alpha_s$ at a site and estimate $\beta_{s,A},\beta_{s,B}$ separately. The primary hypothesis is $H_0:\beta_{s,A}=\beta_{s,B}$. For example, with $\alpha=1$ and nonsynonymous rates $0.3$ and $0.8$, both groups may experience purifying selection despite different rates. Conversely, significance for $\beta_A>\alpha$ in A but not B does not imply a significant difference between groups. Fit a null model that directly constrains the between-group contrast. When the estimated synonymous rate is close to zero, reporting $\widehat\beta_A-\widehat\beta_B$ and the model test is usually more informative than reporting an unstable ratio alone.
+
+An average increase of $\omega$ can occur in various situations. Figure 6.7 illustrates how RELAX uses power transformations to describe the relative changes in selection intensity. When the reference value is positive, $0<k<1$ brings it closer to 1, while $k>1$ moves it away from 1. The results must be compared with those obtained using the constrained model described by $k=1$.
+
+![Codon models and selection · 54](../images/en-054.webp)
+
+**Figure 6.7** The mechanism for selecting intensity parameters $k$ across branches in the RELAX framework involves constraints and relaxation criteria. (a) The phylogenetic tree is first divided into reference branches (in blue) and test branches (in copper color). Site selection on reference branches follows a three-category discrete distribution $\omega\in(0.1,0.8,2.0)$, which includes strong purification, near-neutral selection, and positive selection. (b) The test set synchronizes the three categories into $\omega^k$ by using a single selection strength index $k$ (logarithmic scale). When $k=1$ (null hypothesis) holds, the distributions of the two groups are identical. When $k>1$ (selection reinforcement, such as $k=2$), the purified categories tend to approach zero, while the positive selection categories move away from $1$. When $0<k<1$ (selection relaxation, such as $k=0.5$), the ratio between the three categories decreases towards a neutral baseline $\omega=1$.
+
+# 6.4 Mutation, fixation and polymorphism
+
+Connecting the phylogenetic substitution rate ratio $\omega$ to the population genetic fixation probability $u(s)=\frac{1-e^{-2s}}{1-e^{-4N_e s}}$ is central to mutation–selection codon models (MutSel) and joint tests of between-species divergence and within-species polymorphism \[Halpern and Bruno, 1998; McDonald and Kreitman, 1991\]. In this section, we derive the equilibrium under the Halpern-Bruno site-specific amino acid fitness landscape $\omega\le 1$. We also discuss the McDonald-Kreitman (MK) contingency table tests and their methods for correcting weak harmful polymorphisms. Additionally, we introduce a stochastic mapping algorithm that allows for precise calculation of the expected number of synonymous and non-synonymous mutations across various branches, within a continuous time codon model.
+
+## Mutation–selection balance and polymorphism–divergence tests
+
+The traditional codon model uses a non-synonymous scaling factor to describe many amino acid changes. To explain why some exchanges are more likely to occur, while others are rare, the mutation-selection model can be introduced. This model involves multiplying the supply of new mutations within a population by the probability of certain mutations being fixed, thereby obtaining the rate of substitution at the population level. The parameters below represent the relative effectiveness or scaling of selection. To convert the numerical values into standard selection coefficients, it is necessary to specify the foldability, effective population size, and approximate fixed probabilities.
+
+### Equilibrium properties of the Halpern–Bruno model
+
+The scale preference for the codon state $i$ is set to $F_i$. The value $S_{ij}=F_j-F_i$ is also specified. A common fixed factor used in such scenarios is 
+
+$$
+h(S)=\frac{S}{1-e^{-S}},\quad h(0)=1,\qquad q_{ij}=\mu_{ij}h(S_{ij}).
+$$
+
+ At $S=0$, define the limit value, near-zero expansion $h(S)=1+S/2+O(S^2)$. For $S>0$, the favorable direction is faster than the neutral baseline. Conversely, the tendency is suppressed. Using $h(S)/h(-S)=e^S$, if the mutation chain itself has a reversible stationary distribution $\nu$, then the stationary frequency of the new chain satisfies $\pi_i\propto\nu_i e^{F_i}$. During verification, it is sufficient to compare $\pi_i\mu_{ij}h(F_j-F_i)$ with $\pi_j\mu_{ji}h(F_i-F_j)$; both values are equal. It can be seen that the frequency at the same endpoint can be determined by both mutation bias and fixed preferences. If we only consider the composition of the endpoints, without taking into account individual mutation information, then it is not necessarily possible to estimate both quantities separately.
+
+### Proposition 6.2. Mean $\omega \le 1$ under stationary amino acid preferences at mutation–selection balance
+
+Take equal mutation rates in both directions, $F_2-F_1=\log4$. Then $h(S)\simeq1.848$ and $h(-S)\simeq0.462$. The equilibrium fraction in state 2 is $4/(1+4)=0.8$. A change from 1 to 2 fixes more readily per opportunity, yet its long-run unnormalized flux is $0.2(1.848)\mu\simeq0.370\mu$ and the reverse flux $0.8(0.462)\mu\simeq0.370\mu$. A single transition toward a favored state cannot establish long-term directional selection across a lineage. Both directions remain active at equilibrium. If the preferences of the site change, the system will deviate from equilibrium in the short term. In traditional scenarios $\omega$, the time average values still depend on the duration between the change and the actual sampling process \[Halpern and Bruno, 1998\].
+
+#### Joint identifiability of mutation and selection
+
+If a constant value $c$ is added to all elements of $F_i$, then all relative preferences $S_{ij}$ and the normalized stationary distribution remain unchanged. Therefore, during the fitting process, it is necessary to set a reference state to zero or enforce preferences to be zero. If the preferences for twenty amino acids are estimated for each position, and such positions are observed only two or three times across the entire tree, then such extreme preferences are often simply due to sparse data availability. Sharing distributions across sites or placing shrinkage priors on preferences can stabilize estimates at the cost of assumptions about sharing that should be tested. Repeated sampling of a closely related group may add many tips but little independent information about unobserved states.
+
+### The McDonald–Kreitman contingency table
+
+McDonald–Kreitman’s approach further distinguishes between synonymous and non-synonymous mutations based on intra-species polymorphisms and inter-species fixed differences. Let $P_N,P_S$ represent the number of polymorphisms within a species, and $D_N,D_S$ represent the number of fixed differences between species. Under ideal conditions, the neutral model predicts that $D_N/D_S$ and $P_N/P_S$ will have the same expected magnitude. By comparing the two, it becomes clear that deviations that cannot be easily captured by simply averaging the entire tree $\omega$ need to be taken into account. The original study examined the alcohol dehydrogenase locus in fruit flies. Consult the paper for the original counts, sampled species and definition of polymorphism. The following numbers are a separate illustration \[McDonald and Kreitman, 1991\].
+
+| Observation           | Nonsynonymous | Synonymous |
+|:----------------------|:--------------|:-----------|
+| Fixed differences $D$ | 36            | 24         |
+| Polymorphisms $P$     | 12            | 24         |
+
+The ratios of the two types of non-synonymous mutations to synonymous mutations are respectively $1.5$ and $0.5$. The product-of-ratios ratio is $3$. Taking the Fisher’s two-tailed test with fixed row and column boundaries as an example, the corresponding probability is approximately $0.01979$. If we consider the polymorphic ratio as a neutral fixed difference, then the estimated neutral non-synonymous fixed mutations can be calculated using $D_S(P_N/P_S)=12$. The remaining $24$ out of the total $36$ mutations represent an amount of $2/3$. This common $\widehat\alpha_{\mathrm{MK}}=1-(D_SP_N)/(D_NP_S)$ refers to the proportions calculated under certain assumptions. It still takes into account sampling errors and model dependencies. The $\alpha_{\mathrm{MK}}$ here shares the same Greek letter as the $\alpha_s$ used to denote synonymous rates in FEL.
+
+#### Downward bias in $\alpha_{\mathrm{MK}}$ from weakly deleterious polymorphisms
+
+Larger samples can reveal rare, weakly deleterious nonsynonymous variants. Then $P_N/P_S$ may rise while fixed differences stay unchanged, reducing $\widehat\alpha_{\mathrm{MK}}$. Removing singletons also changes polymorphism counts and estimates. Report the frequency cutoff, coverage and demography. Differences in detectability across species preclude simple pooling on a common scale. The underlying two-by-two test depends on species boundaries, sampling and variant classification. If we want to assign fixed differences to a specific lineage, or filter based on derived allele frequencies, it is necessary to have reliable ancestral states or donor populations. When there are many unranked lineages among related species, it is important to carefully examine whether these fixed differences are truly stable.
+
+#### Complementary information from polymorphism–divergence tests and phylogenetic $\omega$
+
+Dividing $36$ by $24$ directly yields $1.5$, but this does not equal $d_N/d_S$. This is because the ratio of non-synonymous mutations to synonymous mutations has not been taken into account yet. If the ratio is 3, then the corresponding proportion under low substitution approximation would be $0.5$. Therefore, the gene may be subject to both purifying constraints and potentially have additional non-synonymous mutations relative to the baseline within the population. Conversely, samples with a high $\omega$ value over a short time period may still contain deleterious mutations that have not been eliminated. For two pieces of evidence to be mutually supportive, it is necessary for the species, sampling time, observation units, and chance factors to be aligned with each other.
+
+## Stochastic codon mapping and expected jump counts
+
+The preceding three-state ancestral calculation estimates endpoint changes but misses returns to the original state. The Markov property gives the exact expected count of synonymous substitutions conditional on both endpoints. Let $Q$ be the codon generator at the given parameters, set $P(t)=e^{Qt}$ and let $\mathcal S$ be the set of directed synonymous jumps to count. The branch has endpoints $i,j$ and duration $t$. For jump $a\to b$ in a short interval near time $u$, the process must go from $i$ to $a$, then during $du$ move at rate $q_{ab}$ to $b$ and finally reach $j$. Sum over all marked jumps and integrate over their times, then divide by the probability of the observed endpoints to obtain 
+
+$$
+\mathbb E[N_{\mathcal S}\mid X_0=i,X_t=j]= \frac{1}{P_{ij}(t)}\int_0^t\sum_{(a,b)\in\mathcal S} P_{ia}(u)q_{ab}P_{bj}(t-u)\,du.
+$$
+
+ The formula assumes $P_{ij}(t)>0$. Since the counts within each extremely short interval can be summed up when calculating expectations, this formula remains applicable even when there are multiple synonymous changes occurring along a single branch. If both endpoints are uncertain, then the posterior probability of the combined endpoints needs to be weighted $p(i,j\mid Y,T,Q)$. It is not possible to simply multiply the posterior probabilities of the two endpoints together, as they are dependent on the same branch \[Minin and Suchard, 2008a\].
+
+### Conditional expectations by uniformization
+
+Consider a symmetric process with two states, where the transition rate is constant at $r$. The unconditional total number of transitions is $N\sim{\mathrm{Poisson}}(x)$, where $x=rt$ holds true. If the endpoints are the same, the total number of transitions must be even; if they are different, it must be odd. Under even conditions, the expected value is 
+
+$$
+\mathbb E[N\mid{\mathrm{even}}] =x\,\frac{\sinh x}{\cosh x}=x\tanh x,
+$$
+
+ Under odd conditions, the value is $x\coth x$. When verifying, write down the powers of even numbers and $\cosh x=\sum_{k\ {\mathrm{even}}}x^k/k!$. Differentiate this expression and multiply by $x$. The resulting numerator gives us the additional coefficient $k$. Take $x=0.5$; even if both ends are equal, the conditional expectation remains approximately $0.231$ times. If the two ends are different, the conditional expectation is approximately $1.082$ times. The difference between the endpoints results in an integer that can only be zero or one; this cannot fully describe the hidden path. $x$ As the value approaches zero, the former becomes close to $x^2$, while the latter approaches 1. There is a clear applicable range for this method, which can be approximated using endpoint changes on the short branches.
+
+#### Directional flux between amino acid classes
+
+If we only care about synonymous transitions, then set $\mathcal S$ contains all synonymous directed pairs. If we only concern ourselves with transitions between certain amino acid categories, then it’s necessary to redefine the sets, and specify which side is considered “entering” and which side is considered “leaving”. By including reverse transitions as well, we obtain a bidirectional flow. This differs from the net change calculated as “number of entering transitions minus number of leaving transitions”. In a reversible equilibrium process, the net flow can be zero, yet the total bidirectional substitutions remain significant. It should be noted that the relationship between the flux mentioned in the literature and the number of adaptive steps is further defined by factors such as event types, opportunity bases, and biological explanations.
+
+### Empirical Bayes counts and the scope of likelihood ratio tests
+
+If a tree has 50 branches to be examined, then the sum of the expected number of synonymous events for each branch can be calculated. This gives us the total number of synonymous events within the given model. Due to the linearity of expectation, there is no need for independence between the branches. However, to calculate the variance of the total number, it is necessary to account for the covariance introduced by shared ancestor states and parameters. If the expected value obtained from the larger model is used as the known true count, and then the ordinary Poisson variance is used to test the same model, this will lead to an underestimation of the uncertainty in the first step. It is possible to directly compare nested models using the complete sequence likelihood, or obtain the joint distribution of counts through posterior mapping. The statistical objects involved in both methods should be clearly labeled.
+
+#### Flux ratios with unequal opportunities
+
+At one site, group A has expected synonymous and nonsynonymous counts $1.2$ and $3.6$. For group B these counts are $2.0,3.0$. Is $\omega$ twice as high in A? The raw flux ratios are $3$ and $1.5$. We also need the opportunities in each group, model normalization and posterior uncertainty. With relative nonsynonymous opportunities of 6 in A and 3 in B, both adjusted ratios equal $0.5$. The number of expected events is quite reasonable. It comes from the average of uncertain historical data. This fractional value doesn’t necessarily indicate an increase in observational accuracy.
+
+# 6.5 Model checking and false discoveries
+
+In empirical genome scans, codon-positive selection tests are highly susceptible to errors caused by local frameshift alignments, intragenic homologous recombination breaks, variations in synonymous substitution rates between sites (SRVs), and simultaneous mutations in multiple nucleotides. These factors can lead to a large number of false-positive results \[Anisimova et al., 2003; Wisotsky et al., 2020\]. This section outlines the entire quality control process, from codon-based alignment and quality control measures, to GARD recombination pre-segmentation, the explicit inclusion of SRV and MNM extension parameters, as well as the use of boundary chi-square mixed asymptotic distribution and Benjamini-Hochberg false discovery rate (FDR) control techniques \[Kosakovsky Pond et al., 2006a; Benjamini and Hochberg, 1995\]. Additionally, empirical case studies and a comprehensive table summarizing the selection of codon models used throughout the chapter are provided.
+
+## False positives and false discovery rate control
+
+#### Back-translation and frameshift errors
+
+Protein-coding homologous sequences must be aligned according to the correct reading frame. The position numbers should indicate the reference protein, the alignment columns with empty positions, and the genetic code used. Premature termination can be caused by sequence errors, genuine pseudogenes, or annotation issues, and should be handled separately. Regions where reliable alignment is difficult at the protein level are often forced into seemingly neat codon sequences, resulting in non-synonymous differences. Missing and uncertain sites are represented as allowed states during pruning. When only one branch group has coverage, this site lacks comparison data between groups. The extreme estimates provided by the software should be verified carefully.
+
+#### Intragenic recombination and multinucleotide changes
+
+Recombination, hybridization, or genetic transformation can result in a long sequence being composed of multiple segments with different topologies. Attempting to describe all segments using a single tree will lead to errors due to topological conflicts, which can be misinterpreted as repeated substitutions. When there is external evidence, it is necessary to evaluate the segments based on their relative homology, or to use appropriate segmentation methods. Even two nucleotide changes that occur simultaneously within the same codon can violate the step-by-step instantaneous assumption described in equation (6.2). The Standard Model may have to undergo two consecutive non-synonymous mutations in order to provide sufficient support for high $\omega$. Venkat et al. (2018) demonstrated this risk using data from mammals and fruit flies, along with computational simulations. The analysis involved comparing models that allow for multiple nucleotide changes, and determining whether the conclusions were determined by a very small number of such codons.
+
+#### Synonymous rate variation (SRV)
+
+If all sites within a gene have the same synonymous rate, then those sites that naturally evolve rapidly can be misinterpreted as simply having an increased rate of non-synonymous mutations. \[Wisotsky et al., 2020\] The study examined the false positives that occur when the variation in synonymous rates between sites is ignored. It was also possible to compare the chances of synonymous substitutions, effective lengths, saturation, and the instability of the denominator caused by minor changes. In shallow samples within species, polymorphisms that have not been eliminated or fixed can still affect the estimates. The fixed substitution ratios between individuals within $d_N/d_S$ and across long periods of evolution cannot be interpreted in the same way.
+
+### Example 6.7. Benjamini–Hochberg thresholds in a scan of many codons
+
+For a prespecified family of $m$ hypotheses, order the raw $P$ values as $p_{(1)}\le\cdots\le p_{(m)}$. At target false discovery rate $q$, find the largest index $k$ satisfying $p_{(k)}\le kq/m$. Reject the first $k$ hypotheses. Reject none if there is no such index. The adjusted values are 
+
+$$
+\widetilde p_{(i)}=\min\!\left(1,\min_{j\ge i}\frac{m}{j}p_{(j)}\right).
+$$
+
+ For example, five values $(0.002,0.008,0.030,0.18,0.84)$ are adjusted to $(0.010,0.020,0.050,0.225,0.84)$. If it is agreed beforehand to use “$\le0.05$” as the criterion, then the first three values will pass. If the “strictly less than” operator is used, the third value will fall at the boundary. In reality, the adjustment values should be based on unrounded numbers. The false discovery rate refers to the expected proportion of errors among the rejected items. Therefore, the adjustment values for each individual position should not be interpreted as representing the probability of a false positive for that site. BH’s classical control guarantees also require independence or specific positive correlations between elements.
+
+#### Boundary nulls and chi-square mixtures
+
+The usual chi-square approximation may be unreliable when a mixture weight is zero, a selected class is on the neutral boundary or few substitutions occur on short branches. Simulate entire alignments under the fitted null model and repeat the same estimation and test procedure for each. If $b$ of $B$ simulated statistics equal or exceed the observed statistic, the finite-simulation corrected tail estimate is $(b+1)/(B+1)$. For example, $B=999$ and $b=8$ can be combined to obtain $0.009$. The standard error of the Monte Carlo method is approximately $0.003$. Increasing the number of simulations reduces computational errors. If the tree or mutation model is severely mismatched, then even with a large number of simulations, the results will still only accurately represent that mismatched model.
+
+#### Reviewing selection test results
+
+Below is the pseudocode that can be used when reading the tables chosen for testing. By entering “site” or “branch” along with the entire gene in each record, it is possible to avoid writing down specific branch judgments in the summary, thereby avoiding unnecessary complexity in the results.
+
+1.  For each table, record the analysis unit, predefined test groups, reference groups, and null hypotheses. For the ‘site‘ table, also record the reference numbers, effective coverage, and the number of actual sites that were tested.
+
+2.  Extract the effect directions, effect sizes, and uncertainties from the same model. Record the original and adjusted significance levels separately. Distinguish between model estimates, empirical counts, and posterior probabilities.
+
+3.  Review the data quality, tree suitability, heterogeneity in synonymous rates, and the impact of individual sites. If the alternative model does not converge sufficiently, optimize it again before comparing the maximum likelihood values.
+
+4.  Please write down the conclusions based on the units that were tested, and list any explanations that still cannot be distinguished. When discussing functions or characteristics, it is necessary to establish connections using relevant independent observations.
+
+When performing likelihood ratio tests on individual sites involving hundreds of codons, or on thousands of orthologues across the entire genome, the unadjusted threshold for single significance levels ($P<0.05$) can lead to significant false positives. Figure 6.8 illustrates the boundary for determining the False Discovery Rate (FDR) using the Benjamini-Hochberg (BH) procedure, along with the monotonic correction rule for the $q$ value.
+
+![Codon models and selection · 55](../images/en-055.webp)
+
+**Figure 6.8** In the multi-site positive selection scanning procedure, the Benjamini-Hochberg (BH) error detection rate is controlled using a staircase approach. (a) The original $P$ values for the 8 candidate sites are sorted in ascending order and plotted on the logarithmic vertical axis $p_{(1)}\le\dots\le p_{(8)}$. These values are then compared to the BH linear critical staircase line with a slope of $\alpha/m=0.05/8$ $i\alpha/m$. The maximum rank that satisfies $p_{(i)}\le i\alpha/m$ is $i=3$ (indicated by light blue shaded areas). Therefore, at the target error detection rate of $\mathrm{FDR}\le 0.05$, the null hypothesis regarding the absence of deviations in the first 3 sites is rejected. (b) The table on the right side lists the physical coordinates of each site, the original $P$ values, and the BH corrected $q$ values calculated using the monotonic envelope formula $\tilde{p}_{(i)}=\min_{j\ge i}(mp_{(j)}/j)$.
+
+## Model adequacy and sensitivity
+
+It is assumed that a study on mammalian proteins has shown significant results when using gene-level tests. However, after multiple adjustments, no significant sites were identified through site-specific tests. In such cases, reviewers often wish to identify “critical codons” from those positions with the highest prediction scores. Before providing such explanations, it is necessary to organize evidence using clear statistical methods: Gene-level tests gather information from various positions within the genome; site-specific tests, on the other hand, need to distinguish between different substitution options within each limited dataset. Additionally, it is important to account for errors in all the tested columns. It is completely reasonable for the two tests to yield different results. In such cases, identifying the specific defects is more informative than attempting to run another method with a similar name.
+
+### Overdispersion of synonymous counts
+
+To complete the analysis for the previous mixed Poisson example, we need to account for all possible observable categories. In the uniform model, each column represents the average of one equivalent event. In the mixed model, there is still one equivalent event per column, but half of the columns have an expectation of 0.2, while half have an expectation of 1.8. The equivalent counts for the entire tree are divided into $0,1,2,3,4,\ge5$ categories, and their probabilities can be calculated based on the averages of $\exp(-a)a^k/k!$ and two other categories. If there are 1,000 columns that are independent of each other and share the same characteristics, then the uniform model predicts that approximately 368 columns will not experience any events, while 4 columns will experience events at least five times. The mixed model, on the other hand, predicts approximately 492 columns and 18 columns where events occur. Observing that zero columns and columns at the end of the sequence show significant increases at the same time can help us identify potential heterogeneity. When there is uncertainty regarding the ancestral state at the nodes in the simulation tree, the statistics used to construct the graph should be based on both real-world data and simulation data, using the same inference process.
+
+![Codon models and selection · 50](../images/en-050.webp)
+
+**Figure 6.9** Predictive distribution for synonymous event counts. The horizontal axis represents the number of events per category, while the vertical axis represents the probability. The means of both models are the same; however, the mixed model produces more zero-valued categories and extreme values.
+
+#### Relative information criteria and absolute predictive checks
+
+Among the two candidate models, the one with a lower AIC value is relatively more suitable for this group of candidates. If both models assume a constant rate of branching within the group, then even if the model predicts victory, it may still fail to replicate the true tail behavior. On the other hand, if a model can accurately predict the proportion of zero columns, it doesn’t mean that all other features have been accounted for. For example, a model might underestimate the clustering of adjacent difference codons on the same branch. Prespecify two or three biologically meaningful summaries that capture features beyond the fitting objective. Plot each observation against its predictive distribution. State which summaries agree and what discrepancies they could detect.
+
+### Dependent filtering and independent validation
+
+Suppose there is a long terminal branch on the gene tree of a mammal. The original alignment report shows that 6 of the 8 high-contribution sequences occur on this branch. If we consider two criteria: “the result remains stable when this branch is removed” and “the result remains stable when these 6 sequences are removed”, these criteria share the same underlying observation. Therefore, they cannot be considered as two independent tests. It is possible to construct a two-dimensional sensitivity table, where rows represent the branches that should be retained or removed, and columns represent the segments that should be retained or strictly excluded. The four results show which data influences the conclusions. At the same time, the number of trees and codons removed in each iteration is also retained. If both reductions lead to a weakening of the results, it could be due to the removal of highly influential changes, or it could be due to a significant reduction in the amount of information available. This should be considered in conjunction with the simulation results or compared with results obtained from random deletions of the same size.
+
+#### A two-way sensitivity table for filtering
+
+The complete analysis gives $D=12.0$, masking a flagged region gives $D=3.4$, deleting a branch gives $D=4.0$ and doing both gives $D=3.1$. The four $D$ values come from separate fits to different inputs. Thus $12.0-3.4$ cannot be interpreted as the contribution of those sites under the complete fit, and $3.4-3.1$ is no formal test of one branch. The signal depends on both the flagged region and the terminal branch. If there is concrete evidence of independent alignment errors in that region, then there is a methodological basis for masking them. If there is no evidence regarding the quality of the data itself, then it is necessary to report any dependencies and explain the need for additional data.
+
+### Codon frequencies and uncertainty in ancestral states
+
+At a certain node, the posterior probabilities for the codons CAA, CAG, and AAG are $0.45,0.35,0.20$ respectively. The observed sequence is CAG. If we only consider the state with the highest probability, CAA, then the synonymous difference at the next node will be recorded. If we ignore any changes within the branch and only consider the endpoints based on the posterior probabilities of the ancestors, then the expected synonymous changes at the endpoints would be $0.45$. The number of non-synonymous changes would be $0.20$. There would be no difference in endpoints at all, which would be $0.35$. On this particular branch, the statement “there is a high probability of a synonymous substitution” does not refer to a probability that exceeds half. If we allow the same codon to appear multiple times along the branch, then having no difference at the endpoints still results in a positive expected number of events. To estimate the number of events, we need to provide a random distribution or integral expectation under the given model. We cannot simply count the ancestors with the highest probability, and then use these counts as raw observations to fit second-level tests.
+
+#### Combined uncertainty in topology and reconstruction
+
+The target statistical quantity $D$ represents the number of non-synonymous mutations in a predefined set of branches, with the tree being $T$. Even if the substitution mappings on the tree are fixed, resulting in a narrow range of values, the total variation across trees still includes $\mathrm{Var}_{T\mid Y}\{\mathbb E[D\mid T,Y]\}$. If we consider two trees of equal weight, with conditional means of 4 and 8 respectively, and conditional variances of 2 each, then the overall mean would be 6, and the overall variance would be $2+4=6$. Treating the variance of 2 on the MAP tree as the variance for the entire analysis would lead to an underestimation of the uncertainty. If the branch labels of two tree classes are not identical, it is necessary to use a tip set that can be defined across trees or establish ancestor relationships to align them. It is not sufficient to simply match the nodes by their node numbers.
+
+#### Reporting results at each level of inference
+
+If tests at the genetic level provide evidence supporting the idea that “within the range of that gene, it is permissible for certain sites or branches to have models with different types of mutations that lead to higher probabilities of occurrence.” If there is still evidence for a particular site after correction, then the statistical comparisons, position numbers, and information content should be explained. If only an increase in the non-synonymous intensity of certain synonymous mutations is observed, it is necessary to report both the baseline values and whether they are both less than 1. If the overall parameters of RELAX support variations in intensity, and no independent signals are found for individual sites, then both results can be reported together. By keeping these details clear, it becomes possible to trace back to each individual result table from the abstract of the manuscript.
+
+## Interpreting codon selection tests
+
+#### 1. Orders of probability for multiple changes on short branches
+
+In a single-nucleotide model the short-branch probability of a two-position difference is approximately $3t^2$. An additional direct jump contributes $0.02t$ to first order. Near what value of $t$ are the terms equal? The answer is $t=0.02/3\simeq0.00667$. The first-order term dominates for shorter branches. This comparison is local. For longer branches, use the full matrix exponential and reestimate the global normalization.
+
+#### 2. Mixture weights and attribution to a branch
+
+The model for a certain site is assigned a non-synonymous weight of $0.1$. Can it be said that positive selection occurred at that particular branch? Answer: No. Mixed weights describe the probability of categories at the examined branches. The exact distribution of probabilities at individual branches depends on information about that branch and its fit to the entire tree. Category weights, conditional category probabilities, and branch-level significance tests are not the same statistical measures.
+
+#### 3. Shared parameters and products of likelihoods
+
+Each of the four columns has some minor model support. The likelihood ratios are $1.8,1.5,1.3,1.2$ respectively. What is the overall likelihood ratio when the conditions are independent and the parameters remain fixed? Solution: It results in the product $4.212$. If each column uses parameters re-estimated individually, and the parameters are shared across all columns, then the ratios obtained after maximization cannot be multiplied together to represent the joint model. This indicates that it is not possible to simply convert the results from the gene level to the site level using a simple “number of significant columns” approach.
+
+#### 4. Causes of codon usage bias
+
+Is it sufficient for certain codons to be more common in a species to conclude that they are more advantageous? Solution: Mutation bias, gene conversion, synonymous selection related to expression, genetic drift, and sample composition can all affect the composition of a species. In the mutation-selection model $\pi_i\propto\nu_i e^{F_i}$, observing only $\pi_i$ does not necessarily mean that $\nu_i,F_i$ can be isolated. It is necessary to determine which independent data or constraints are used to estimate the mutation background.
+
+#### 5. Error control in two-stage screening
+
+Gene testing is scheduled $p<0.05$. Site testing is also under control $q<0.10$. Is it possible to combine the genes and locations identified through these two methods, thereby claiming that the overall error rate of the entire process does not exceed $10\%$? Solution: The denominators for the two types of errors are different. Additionally, sites may only be tested after they have passed the gene screening phase. To calculate the overall error rate for both stages, it is necessary to define the assumptions regarding the family and the error control methods after screening. According to the original plan, results at each stage along with their thresholds should be reported separately, along with an explanation of the scope of site screening coverage.
+
+#### 6. Evidence for relaxed selection
+
+A study of eukaryotic proteins revealed an increase in the test group $\omega$, as well as $k<1$ in RELAX. After multiple comparisons and correction, no signals were observed at individual sites. Please specify the scope of the study. Solution: Under the adopted branch grouping, homology alignment, and codon models, the distribution of rates at the group level indicates changes in selection intensity. The estimate from $\omega$ depends on synonymous baselines. The results suggest possible changes in constraints at the group level, but it is not yet sufficient to determine the specific functional changes at the amino acid level. Report sensitivity analyses whenever the two groups share categories, differ in coverage or depend heavily on a small number of branches.
+
+## Codon selection models at a glance
+
+The internationally renowned statistical textbooks on molecular evolution \[Yang, 2006; Yang, 2014\] have contributed to the development of modern comparative genomics analysis platforms (`PAML` \[Yang, 2007\], `HyPhy` \[Kosakovsky Pond et al., 2020\]). These platforms utilize nested likelihood ratio tests and empirical Bayesian inference matrices, which are effective for analyzing phenomena at various biological scales. Table 6.1 provides a comprehensive overview of the parameter structures, null hypotheses, and asymptotic test distributions for the classical full-tree site random effect models (M0–M8a + BEB) up to the modern branch-site hybrid models (MEME, aBSREL, BUSTED, RELAX, Contrast-FEL).
+
+Major codon models for tests of natural selection in PAML `codeml` and HyPhy, with parameter assumptions and reference distributions
+
+| Model or software        | Scope                          | Null $H_0$ and alternative $H_1$                                             | LRT null law $^*$                                                            | Interpretation and attribution                                                                                                                                     |
+|:-------------------------|:-------------------------------|:-----------------------------------------------------------------------------|:-----------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| PAML M0 (one-ratio)      | Gene and tree                  | Global constant $\omega$                                                     | Baseline                                                                     | Mean $\omega$ and starting branch lengths \[Goldman and Yang, 1994; Yang, 2007\]                                                                                   |
+| PAML M1a vs. M2a         | Persistent selection           | M1a ( $\omega_0<1,\omega_1=1$ ) vs. M2a ( $+\omega_2>1$ )                    | $\chi^2_2$ (conservative)                                                    | Tests for persistently selected sites. BEB gives posterior site assignments \[Yang et al., 2000; Yang et al., 2005\]                                               |
+| PAML M7 / M8a vs. M8     | Beta plus selection            | M7 ($\mathrm{Beta}(p,q)$) or M8a ($+\omega_s=1$) versus M8 ($+\omega_s>1$)   | M8a vs. M8: $\frac{1}{2}\chi^2_0+\frac{1}{2}\chi^2_1$                        | Beta gradient over $(0,1)$. M8a targets the boundary $\omega_s=1$ more closely \[Yang et al., 2000\]                                                               |
+| PAML Branch-site Model A | Foreground by site             | Foreground class fixed at $\omega_2=1$ or free $\omega_2\ge 1$               | $\frac{1}{2}\chi^2_0+\frac{1}{2}\chi^2_1$, often $\chi^2_1$ for conservatism | Tests for episodic selection on designated branches, including classes 2a and 2b. BEB helps attribute sites \[Zhang et al., 2005\]                                 |
+| HyPhy FEL                | One site on selected branches  | Site $j$ fixed effects $\beta_j = \alpha_j$ versus $\beta_j \neq \alpha_j$   | $\chi^2_1$                                                                   | Estimates synonymous $\alpha_j$ and nonsynonymous $\beta_j$ rates separately, allowing SRV and testing persistent selection \[Kosakovsky Pond and Frost, 2005\]    |
+| HyPhy FUBAR              | Bayesian site analysis         | Empirical Bayes update of a two-dimensional $(\alpha,\beta)$ grid            | Posterior $\Pr(\beta>\alpha)\ge 0.9$                                         | Precomputed likelihoods reduce repeated optimization in large alignments \[Murrell et al., 2013\]                                                                  |
+| HyPhy MEME               | Episodic selection at one site | Both rates at site $j$ satisfy $\le\alpha_j$ or allow $\beta_j^+ > \alpha_j$ | Calibrated mixture $\chi^2$ (about $0.33\chi^2_0+0.3\chi^2_1+0.37\chi^2_2$)  | Branch variation between $\beta^-\le\alpha$ and $\beta^+>\alpha$ can improve power for episodic effects relative to M2a or FEL \[Murrell et al., 2012\]            |
+| HyPhy BUSTED (+SRV)      | Gene-wide test                 | Third class $\omega_3=1$ versus $\omega_3\ge 1$                              | Boundary mixture $\chi^2$                                                    | Evidence of any positive selection in the gene on tested branches. Account for synonymous heterogeneity `–srv Yes` \[Murrell et al., 2015; Wisotsky et al., 2020\] |
+| HyPhy aBSREL             | Branch-wise tests              | Highest class $\omega_K\le 1$ versus $\omega_K>1$                            | Mixture $\chi^2$ with Holm correction                                        | AIC $_c$ selects the number of $\omega$ classes by branch. Multiple testing can reduce power \[Smith et al., 2015\]                                                |
+| HyPhy RELAX              | Intensity by group             | Exponent $k=1$ versus $k\neq 1$ ($\omega_T = \omega_R^k$)                    | $\chi^2_1$                                                                   | $k>1$ indicates intensification. $k<1$ indicates relaxation toward $\omega=1$ \[Wertheim et al., 2015\]                                                            |
+| HyPhy Contrast-FEL       | Site rates by group            | Equal nonsynonymous rates with a shared baseline                             | Two groups $\chi^2_1$, otherwise by constraint count                         | With $G$ identifiable rates, equality usually imposes $G-1$ constraints. Differences need not imply $\omega>1$ \[Kosakovsky Pond et al., 2021\]                    |
+
+### Three common sources of false positives and a quality-control checklist
+
+In the positive selection analysis of empirical coding genes, more than half of the observed high-level mutations $\omega$ are likely due to artifacts in upstream data or mismatches in the underlying model, rather than true Darwinian selection. Specifically: (1) Errors in codon alignment and sequencing errors must be corrected through back-translation (e.g., `PAL2NAL`/`MACSE`), and clustered continuous nonsynonymous mutations should be identified. (2) Intragenic Recombination – A single phylogenetic tree cannot describe recombinant heterozygotes. Forcing the fit of the data onto a single tree may lead to an incorrect interpretation of recombination plasticity as multiple parallel non-synonymous mutations. It is necessary to perform `GARD` tree construction \[Kosakovsky Pond et al., 2006a\] before conducting selection tests. (3) Synonymous rate heterogeneity (SRV) and multiple nucleotide mutations (MNMs) – Ignoring local reductions between sites $d_S$, such as those caused by exon splicing enhancers or conserved regions in RNA secondary structure, or single double/triple base mutation events, can significantly increase the false-positive rate of branch-site tests. Therefore, it is advisable to jointly utilize SRV and multi-base mutation parameters in `BUSTED-MH`/`HyPhy` to perform robust validation studies \[Venkat et al., 2018; Wisotsky et al., 2020\].
+
+# Chapter summary
+
+1\. Opportunity normalization and codon generation matrices: The one-step instantaneous transfer rates between sense codons are described in GY94 $q_{ij}\propto \kappa^{\mathbb{I}(\mathrm{ts})}\omega^{\mathbb{I}(\mathrm{AA}_i\neq\mathrm{AA}_j)}\pi_j$. $\omega=d_N/d_S$ By using effective synonymous processes as a neutral benchmark, the direct influence of evolutionary time factors is eliminated.
+
+2\. Compare at the same level. A tree-wide value $\bar\omega_j<1$ can coexist with episodic selection on individual branches. An increase from $0.15$ to $0.65$ is compatible with weaker constraint, subject to checks on the synonymous baseline, parameter intervals and tests of selection intensity. Report the correction used for comparisons across sites separately. 3. Steady-state fitness landscapes and adaptive transitions: In the Halpern-Bruno mutation-selection equilibrium model, steady-state selection that maintains a fixed preference for certain amino acids consistently satisfies the desired conditions $\omega\le 1$. The persistent presence of $\omega>1$ specific traits indicates that fitness peaks undergo continuous shifts over time (e.g., host immune evasion or coordinated evolution during arms races) \[Halpern and Bruno, 1998; Yang, 2014\].
+
+# R · One-sided conditional probability
+
+```{r demo-ch06, echo=TRUE}
+pbinom(5, size=6, prob=2/3, lower.tail=FALSE)
+# 0.0877915
+```
+
+# Exercises and worked solutions
+
+### Q1
+
+Calculate $S,N$ for phenylalanine codon TTC assuming equally likely single-step changes. What are the total opportunities of each kind in a teaching sequence with six TTC and four GCT codons?
+
+<details>
+<summary>Show solution</summary>
+
+The only one-step synonymous neighbor of TTC is TTT, giving $S=1/3,N=8/3$. Across ten codons the synonymous and nonsynonymous opportunities are $6(1/3)+4(1)=6$ and $24$, summing to $30$.
+
+</details>
+
+### Q2
+
+The nonsynonymous opportunity fraction is $2/3$. Under a simplified neutral count model, what is the one-sided probability that all six observed changes are nonsynonymous? Explain how an infinite estimate can coexist with limited evidence.
+
+<details>
+<summary>Show solution</summary>
+
+$(2/3)^6=64/729\approx0.0878$. With no observed synonymous events the raw ratio diverges. Yet a sample this extreme has probability about 8.8% under the neutral model.
+
+</details>
+
+### Q3
+
+A site independently draws the positive selection class with probability $q=0.25$ on each of two branches. What is the chance that at least one branch draws this class? What changes if the class is drawn only once for the tree?
+
+<details>
+<summary>Show solution</summary>
+
+Independent draws give $1-0.75^2=0.4375$. One shared draw gives $0.25$ because the two class assignments are then perfectly associated.
+
+</details>
+
+### Q4
+
+A report claims that positive selection intensified because the test group’s $\omega$ rose from $0.2$ to $0.7$. Give a more precise explanation consistent with these observations.
+
+<details>
+<summary>Show solution</summary>
+
+Both point estimates are below one. If reliable, they are compatible with weaker purifying constraint on amino acid changes in the test group. A difference between groups or a change in selection intensity requires an appropriate model comparison.
+
+</details>
+
+### Q5
+
+At a codon, Contrast-FEL estimates group rates $\widehat\beta_A=0.8,\widehat\beta_B=1.4$ with shared $\widehat\alpha=1$. The between-group test gives $P=0.25$. Can we conclude that positive selection increased in B relative to A? Which comparison is missing?
+
+<details>
+<summary>Show solution</summary>
+
+The estimates suggest a direction, but $P=0.25$ provides insufficient evidence for a difference. Whether B exceeds the neutral baseline requires a separate comparison of B with $\beta_B=\alpha$. The tests answer distinct questions.
+
+</details>
+
+### Q6
+
+BUSTED is significant, yet a MEME scan of 120 codons finds no significant sites after BH adjustment. Are these results contradictory? Give a publication-ready conclusion within the scope of the evidence.
+
+<details>
+<summary>Show solution</summary>
+
+“The gene-level test supports episodic positive selection on the prespecified set of branches. After correction for multiple comparisons the codon-level analysis did not identify individual sites.” The hypotheses and localization precision differ.
+
+</details>
+
+### Q7
+
+The reference group has two classes $\omega_R=(0.25,9)$ and the test group has estimates $(0.5,3)$. Find the shared intensity parameter $k$. Could test values $(0.5,4)$ also arise from one exact value of $k$?
+
+<details>
+<summary>Show solution</summary>
+
+In the first case, $k=\log(0.5)/\log(0.25)=\log(3)/\log(9)=0.5$. In the second, the lower class requires $0.5$ and the upper class $\log4/\log9\approx0.631$. There is no exact match. With estimation noise, assess a common $k$ using the full likelihood.
+
+</details>
+
+# Further reading
+
+- Authoritative textbooks on codon evolution and natural selection include: \[Yang, 2014\] Section 2.5, Chapters 11, and \[Yang, 2006\] Chapter 8. These texts serve as authoritative references for topics such as codon substitution matrices, site-specific random effects models (M0–M8), branching-site models, and Bayesian empirical Bayes (BEB) inference methods. \[Nei and Kumar, 2000\] Chapters 4 and 12 provide detailed explanations on counting distance-based methods.
+
+- The codon model is related to the classic papers in PAML: \[Nei and Gojobori, 1986\] proposed a classical machine counting method for correction. \[Goldman and Yang, 1994\] and \[Muse and Gaut, 1994\] independently developed continuous-time codon Markov models (GY94 and MG94). \[Yang et al., 2000\], \[Yang et al., 2005\], \[Zhang et al., 2005\], and \[Yang, 2007\] constructed a complete hypothesis testing framework for `PAML codeml`. \[Halpern and Bruno, 1998\] and \[McDonald and Kreitman, 1991\] established theories for mutation-selection equilibrium and polymorphism-divergence joint testing.
+
+- HyPhy’s modern selection test framework and robustness studies include: \[Kosakovsky Pond and Frost, 2005\] (FEL), \[Murrell et al., 2012\] (MEME), \[Murrell et al., 2013\] (FUBAR), \[Murrell et al., 2015\] (BUSTED), \[Smith et al., 2015\] (aBSREL), \[Wertheim et al., 2015\] (RELAX), and \[Kosakovsky Pond et al., 2021\] (Contrast-FEL). These components form the modern high-throughput selection inference toolkit \[Kosakovsky Pond et al., 2020\]. Systems \[Venkat et al., 2018\] and \[Wisotsky et al., 2020\] have quantified the impact of nucleotide mutation patterns and synonymous rate heterogeneity on the inferences made regarding positive selection processes.

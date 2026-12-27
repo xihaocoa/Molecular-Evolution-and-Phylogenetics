@@ -1,0 +1,136 @@
+\chapter{Viromes and diversity}
+\runhead{Viromes and diversity}
+\section{Virome observation units}
+
+The term “virome” refers to the genetic components associated with viruses within a given environment or biological system. Metagenomics studies the genetic material present in mixed samples, while macrotranscriptomics focuses on the observable RNA composition. These two approaches cover some overlapping areas; however, the presence of specific sequences, their expression signals, and the ability to maintain infection independently are matters that fall under different levels of analysis.
+
+\subsection*{Samples and observation denominators}
+
+Information related to viral-like particles, total RNA data, and records from existing databases all correspond to different inclusion criteria. There are systematic differences in the types of elements that can be identified in different materials. When comparing the proportions in the tables, it is necessary to clarify whether the denominator refers to all readings, those that can be categorized, candidate virus readings, or the number of unique categories after deduplication. If the unclassified portion of one study is much larger than that of another study, then the classified components of both studies may not be directly comparable.
+
+\subsubsection*{Example 18.1. A common numerator with different denominators}
+
+The fictional dataset contains 10,000 observations. Of these, 4,000 were successfully categorized, and 200 of them belonged to a specific label. This label accounted for $2\%$ of all observations, or $5\%$ of the categorized observations. If another database version increases the number of observable observations to 8,000, while the number of labels remains at 200, then the proportion of observations belonging to this label would decrease to $2.5\%$. This decrease is due to the change in the denominator.
+
+\subsection*{Detection and occupancy probabilities}
+
+Let $Z$ indicate true presence in the sample and $Y$ indicate reported presence. Write $\psi=P(Z=1)$, $s=P(Y=1\mid Z=1)$ and $f=P(Y=1\mid Z=0)$. The law of total probability gives 
+\eqline{P(Y=1)=s\psi+f(1-\psi).}
+ If $s=0.8,f=0.02,\psi=0.05$ is true, and the observation ratio is $0.059$, then even though the actual prevalence rate is low, false positives still occur. If only one ratio is known on the left side, and $s,f,\psi$ is considered an unknown variable, then no equation can determine all three parameters uniquely. Estimating accuracy and recognizability are two different things.
+
+\section{Comparing diversity}
+
+\subsection*{Richness, evenness and effective diversity}
+
+Richness counts categories with nonzero frequencies. For relative frequencies $p_i$, Shannon entropy is $H=-\sum_i p_i\ln p_i$, with $0\ln0=0$ by continuity. For $S$ equally frequent categories, $H=\ln S$. Thus $e^H$ is the number of equally frequent categories with the same entropy. Simpson concentration $\sum_i p_i^2$ is the probability that two independent draws from the distribution agree. Its reciprocal is another effective number of categories.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-10\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.25138\tabwidth}>{\raggedright\arraybackslash}p{0.18351\tabwidth}>{\raggedright\arraybackslash}p{0.17840\tabwidth}>{\raggedright\arraybackslash}p{0.17840\tabwidth}>{\raggedright\arraybackslash}p{0.20831\tabwidth}}
+\toprule
+\color{teal}\bfseries Composition & \color{teal}\bfseries Richness & \color{teal}\bfseries \cellmath{H} & \color{teal}\bfseries \cellmath{e^H} & \color{teal}\bfseries \cellmath{1/\sum_i p_i^2} \\
+\midrule
+\endhead
+\bottomrule\endfoot
+\cellmath{(0.5,0.5)} & 2 & 0.6931 & 2.000 & 2.000 \\[2pt]
+\cellmath{(0.9,0.1)} & 2 & 0.3251 & 1.384 & 1.220 \\[2pt]
+\cellmath{(0.25,0.25,0.25,0.25)} & 4 & 1.3863 & 4.000 & 4.000 \\[2pt]
+\end{longtable}
+\endgroup
+
+The second line indicates that two samples can have exactly the same number of categories, but their degrees of uniformity are significantly different. In the paper, the Simpson index is sometimes reported as the concentration level, and sometimes as its complement or reciprocal. Without referring to the formulas, it’s impossible to guarantee that the statement “the larger the index, the more diverse the sample” is indeed true.
+
+\subsection*{Interpreting rarefaction curves}
+
+The total number of observations is $N$. Category $i$ occurred $n_i$ times. In this set of data, $m$ samples were taken without replacement. There are $\binom{N}{m}$ possible subsets. There are $\binom{N-n_i}{m}$ subsets that do not contain category $i$. Let $I_i$ represent the number of times category $i$ was encountered at least once during the sampling process. Therefore, 
+\eqline{E(S_m)=\sum_i E(I_i)=\sum_i\left[1-\frac{\binom{N-n_i}{m}}{\binom Nm}\right].}
+ The number of combinations where the upper index is smaller than the lower index is considered to be zero. If the observation is $(3,2,1)$, then out of 15 possible combinations obtained from two draws, there are $3+1=4$ pairs of similar items. Therefore, the expected number of categories is $1(4/15)+2(11/15)=26/15$. This calculation describes a sample from the observed set, and does not attempt to estimate unknown groups that never made it into the set at all.
+
+\subsection*{Distances between samples}
+
+For presence and absence use the Jaccard distance $1-|A\cap B|/|A\cup B|$. For nonnegative abundance vectors use Bray–Curtis dissimilarity $\sum_i|x_i-y_i|/\sum_i(x_i+y_i)$. Vectors $(9,1,0)$ and $(1,9,0)$ contain the same two categories, so Jaccard distance is zero, whereas Bray–Curtis is $16/20=0.8$. If both vectors are all zero, both denominators vanish. Specify a convention in advance.
+
+\section{Deep relationships}
+
+\subsection*{Homology in deep phylogenetics}
+
+Cell biology research can benefit from the use of widely conserved ribosomal genes. Viruses, however, do not possess any universal markers that can be used to compare all viral groups in the same way. Many studies on RNA viruses focus on the homologous regions of RdRp. However, the lineage of a particular marker only represents that marker directly. At more distant branches, homologous sequences may be uncertain, with substitutions and compositional biases potentially contributing to changes in topology. Increasing the sample size can help fill in some gaps, but it may also introduce more difficult-to-identify homologous relationships. [Shi et al., 2016; Shi et al., 2018] The knowledge of RNA virus diversity has been significantly expanded through the study of animal-related materials. The local similarities between host trees and virus trees may indicate common ancestry, or they could result from more frequent historical interactions between closely related hosts, or from similar sampling distributions. Independent temporal evidence can help to test these explanations.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig105.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 18.1} The representation level of viral group data. The identified candidate groups, their phylogenetic relationships, and their biological host affiliations need to be explained separately. The classifications and scales shown in the figure correspond to the descriptions used in the studies conducted at that time.\end{minipage}\par\medskip
+
+\section{Large-scale evidence}
+
+The reanalysis of public sequence data has expanded the scope of information available [Edgar et al., 2022]. Studies that combine sequences with predictive structures have further broadened the range of potential taxonomic groups [Hou et al., 2024]. When reading such papers, it’s important to separate candidate sequences, units formed through rules-based clustering, proposed taxonomic groups, and formally recognized taxa. Structural similarities can provide clues to distant phylogenetic relationships; however, individual taxonomic scores cannot fully capture the entire biological history of a species.
+
+\subsection*{Test composition and extrapolation}
+
+If the training data and validation data come from similar families, then the test performance will likely reflect the ability to identify closely related groups that are already known. However, if the goal is to evaluate distant relationships, it’s important to consider the errors at the level of individual families. In a population with a low base rate, even if the false-positive rate is very low, the number of false positives can still exceed those of true positives. The relationship between the positive predictive value and the base rate is explained in the “Mathematical Foundation” section, where we discuss conditional probabilities and Bayes’ formulas.
+
+\subsection*{Host assignment and causal interpretation}
+
+Mixed samples may contain both hosts, symbiotic microorganisms, parasites, and environmental materials. The presence of a classification label alongside a particular host record indicates a connection between the two in the data. Endogenous genetic elements, common environments, batch or sample composition can still explain this relationship. If the study aims to establish a causal relationship between diseases, factors such as temporal order, case definitions, control sources, and other exposures must also be considered. The number of candidate sequences alone cannot provide information about the probability of cross-host events.
+
+\section{Coverage and rarefaction}
+
+\subsection*{Observed classes and rare tails}
+
+In a finite set of categories, assume that the probability of selecting each category independently is $p_i$. If the selection is repeated $m$ times, the probability that category $i$ never appears at all is $(1-p_i)^m$. By adding the expectations of these indicator variables, the observed average number of categories is: 
+\eqline{E(K_m)=\sum_i[1-(1-p_i)^m],\qquad E(K_{m+1}-K_m)=\sum_i p_i(1-p_i)^m.}
+ Compare this with the non-replacement dilution formula mentioned in the previous chapter. Here, it is assumed that the probability of each category in the population is known, and we are describing the results of sampling from this population. Dilution involves extracting subsets from the existing observations. If a category does not appear in the original data, conventional sampling methods cannot ensure its reappearance.
+
+\subsubsection*{Example 18.2. Two discovery curves at equal richness}
+
+Population A has four equally frequent categories. Population B has probabilities $(0.97,0.01,0.01,0.01)$. In ten draws the expected numbers observed are $4(1-0.75^{10})\simeq3.77$ in A and only $1-0.03^{10}+3(1-0.99^{10})\simeq1.29$ in B. True richness is identical. Reporting observed richness at ten draws alone can mistake uneven frequencies for a difference in richness.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig104.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 18.2} The precise expectation for independent sampling with replacement is as follows. Both curves tend towards 4, but their performance varies when the number of draws is the same.\end{minipage}\par\medskip
+
+\subsection*{Within-individual and pooled diversity}
+
+Let the compositions of the two samples be $(1,0)$ and $(0,1)$, respectively. Each sample contains only one type of element, resulting in an entropy of 0. After combining the samples with equal weights, the resulting sample becomes $(0.5,0.5)$, with an entropy of $\ln2$. Another possibility is that both samples originally consist of $(0.5,0.5)$ elements, and the combined result is identical. If the original labels of the samples are not retained, it becomes impossible to restore the diversity within each sample. The diversity within individual samples, the differences in the compositions of the samples, and the overall diversity of the region should be described separately.
+
+\section*{Chapter summary}
+
+From the observed number of sequences to ecological diversity, and even to the relationships between hosts and diseases, each step involved additional assumptions. It’s necessary to standardize the statistical objects, denominators, and classification units before making comparisons.
+
+\section*{Exercises and worked solutions}
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 18.1}\quad\ignorespaces
+
+Two samples each have richness 10. Must they have the same entropy?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+No. More even frequencies bring Shannon entropy closer to its upper bound at a given richness.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 18.2}\quad\ignorespaces
+
+What is the expected richness when rarefying to the full number of observations?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Every nonempty category must occur at least once, so expected richness equals the original observed richness.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 18.3}\quad\ignorespaces
+
+Do several candidate fragments in one batch provide independent evidence from multiple hosts?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+No. Shared samples, batch effects and fragments potentially belonging to one genetic entity introduce dependence.
+
+\par\smallskip
+
+\section*{Further reading}
+
+[Harvey and Holmes, 2022] Discussing the ecological implications of viral group evidence. When reading [Edgar et al., 2022; Hou et al., 2024], pay special attention to the definition of units.

@@ -1,0 +1,736 @@
+---
+title: "Trees and ancestral states"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+A phylogenetic tree is a mathematical model that represents the evolutionary relationships between biological taxonomic units — such as species, populations, or homologous gene copies — and their common ancestors \[Semple and Steel, 2003; Felsenstein, 2004; Baum et al., 2005\]. In empirical literature, a tree diagram typically represents three distinct types of mathematical quantities: the discrete topological relationships determined by the edge splitting structure; the continuous branching lengths, measured in terms of the expected number of substitutions per site or calendar time; and the sampling support or posterior probabilities indicated at the internal nodes or branches. Many biological misinterpretations occur due to the failure to distinguish clearly between the topological invariants of trees and the metrics used to describe their structure \[Gregory, 2008; Heled and Bouckaert, 2013\]. For example, determining genetic relationships based on the vertical arrangement of leaves, confusing the age of the crown with the time of stem differentiation, or mistakenly treating certain intervals as unconditional distributions in the abstract topology. This chapter presents a rigorous framework for representing phylogenetic trees using graph theory, determining root transformations, and generating posterior statistical summaries. This framework relies on a five-classification unit benchmark tree, where all parameters are known. The tip labels correspond to $A,B,C,D$, while the outgroup labels correspond to $O$.
+
+# 3.1 Graphs, clades and Newick syntax
+
+A phylogenetic tree is not a subjective representation of morphological similarities, but rather a connected acyclic graph model that adheres to strict combinatorial mathematical axioms \[Semple and Steel, 2003\]. This section establishes the node-edge counting identities for rooted trees and unrooted binary trees, as well as the nearest common ancestor (MRCA) order structure and sister group symmetries \[Baum et al., 2005\]. Additionally, it provides detailed analyses of node rotational invariance, monophyly, paraphyly, polyphyly, and soft/softly branched structures, using specific examples from species like amniphians. The section also defines the syntax for Newick nested parentheses encoding, along with a distinction between gene tree and species tree levels \[Maddison, 1997\].
+
+## The tree as a graph
+
+In mathematics, a finite tree $T=(V,E)$ is a connected graph that contains no cycles. Being connected means that there is a path between any two points, while having no cycles means that this path is unique. If a computation root is chosen before starting the likelihood calculation, it merely serves as the starting point of the algorithm. To determine the direction of ancestry, it is necessary to identify or specify a biological root. A rooted tree is oriented from the root towards the leaves; each non-root node has only one direct ancestor. The root has no ancestors. Tips have no children, while internal nodes do have children. Tip labels refer to the materials that are being analyzed. These materials can be individual organisms, gene copies, sample groups, or species.
+
+| Element  | Question for the reader                                               |
+|:---------|:----------------------------------------------------------------------|
+| Tip      | Which specimen, gene or species and what date?                        |
+| Node     | An inferred ancestor or an observed sample?                           |
+| Edge     | Which nodes does it link and what are the units?                      |
+| Root     | What establishes the direction of descent?                            |
+| Topology | Which splits remain when lengths are ignored?                         |
+| Clade    | Does it contain the ancestor and all descendants under consideration? |
+
+In the most common type of rooted binary trees, each internal node has exactly two children nodes. If there is $n$ tip and $m$ internal nodes, then the number of edges on one side is $n+m-1$, and on the other side, it equals the total number of child edges of all internal nodes, which is $2m$. These two quantities are equal, giving $m=n-1,\ |E|=2n-2$. If the tree has all internal nodes with degree 3, then the sum of degrees is $n+3m=2(n+m-1)$. In this case, $m=n-2,\ |E|=2n-3$ holds true. These formulas help to identify whether the software has retained root nodes with degree two, additional roots, or multi-fork structures during the reading process.
+
+## Most recent common ancestors and sister groups
+
+In a rooted tree, if one must pass through node $v$ to reach tip $i$, then $v$ is considered the ancestor of $i$. All common ancestors of $i,j$ lie on a single ordered path. Among these ancestors, the one closest to the root is referred to as the nearest common ancestor, denoted as $\mathrm{MRCA}(i,j)$. In this example, the root $r$ divides into outer nodes O and inner nodes $x$. Node $x$ further divides into nodes $u$ (A, B) and $v$ (C, D). The horizontal axis represents time, with the root moment being 0. All terminals have a moment of 6.
+
+![Trees and ancestral states · 20](../images/en-020.webp)
+
+**Figure 3.1** The five-leaf teaching time tree. The horizontal lines represent the duration of time, while the vertical lines indicate the branching points where subsequent generations are spaced apart for easier identification. The four internal nodes are marked with the number $r,x,u,v$.
+
+#### Tracing ancestors under a partial order
+
+From A toward the root we encounter $u,x,r$. From C we encounter $v,x,r$. The first shared node is $x$, so $\mathrm{MRCA}(A,C)=x$. The MRCA of A and B is its descendant $u$. In this rooted topology, A is therefore more closely related to B than to C. C and D both have $x$ as their common ancestor closest to A. Therefore, both of them are equally close to A according to this criterion. The fact that B and C are adjacent to each other doesn’t change this conclusion.
+
+#### Why sister groups are symmetric
+
+If two branches originate from the same common ancestor, they are called sister groups. In this case, branches A and B are sister groups. The entire lineage that includes A and B is also a sister group to the lineage that includes C and D. Similarly, O and the entire ingroup are sister groups. When asking “who is a sister of O”, only the ingroup that is closest to O on the graph needs to be considered, as it excludes the scope of sister groups (Baum et al., 2005; Gregory, 2008).
+
+## Node rotations, clades and polytomies
+
+At a binary node, the order of the two subtrees is swapped, resulting in a rotation of the entire graph. The important descendant sets of this tree are listed as $\{A,B\},\allowbreak \{C,D\},\allowbreak \{A,B,C,D\}$. If the two subtrees of $x$ are swapped, and then $u$ is rotated as well, then the leaves can be read from top to bottom as C, D, B, A, O. None of the three sets change at all. Rectangular, radial, and diagonal forms can also represent the same topology. If the graph does not have a specified branch length, the lengths of the lines are merely for decorative purposes.
+
+A clade is formed by a single ancestor and all of its descendants. In a strict phylogenetic context, if a clade includes a common ancestor but excludes some of its descendants, then it is considered a monophyletic group. If similar characteristics found in different lineages are grouped together without considering their common ancestors, then it is a polyphyletic group. It is important to clarify the scope of the ancestors and descendants that are being classified here. Just by observing the presence of “A” and “C” in a series of leaf names, it is possible to determine whether these elements form a branch structure. However, this information alone is not sufficient to make a choice between the historical naming conventions that involve either hierarchical or multi-level structures.
+
+### Definition 3.1 Monophyly, paraphyly and polyphyly
+
+Let $S$ be a non-empty tip set, and let $v=\mathrm{MRCA}(S)$ and $D(v)$ be all the tips that have been sampled. Since $S\subseteq D(v)$ must always hold, we only need to determine whether $D(v)\subseteq S$ is also true. The $S=\{A,C\}$ of this tree is assigned to $v=x$, and since $D(x)$ also contains B and D, it cannot be considered a complete subtree. If we remove B and D and redraw the tree only using A, C, and O, then A and C will form a complete subset. The removal of the leaves has changed the observable objects. Therefore, it cannot be concluded that the original five-tip trees also possess exclusive characteristics.
+
+### Definition 3.2 Soft and hard polytomies
+
+If a node directly connects to three or more sub-branches, then this situation is referred to as a multi-fork in the graph. Soft multi-forks indicate that it is impossible to distinguish the order in which the splits occur. Hard multi-forks indicate that the used process model allows multiple branches to originate from the same event. In software systems, multi-forks resulting from the folding of branches with insufficient support should be interpreted according to their folding rules. There are three ways to refine rooted multi-forks of type A, B, and C. None of these methods have been determined yet in the graph. If binary trees are required for calculations, repeated calculations can be performed across various refinements. Alternatively, it can be determined which readings result in the same outcome when refinements are applied differently.
+
+Figure 3.2 visually illustrates the equivalence of rotating internal nodes: The drawing of the left and right subtrees around any internal node is simply ordered differently, with no changes to the planar embedding order. This does not affect any rooted tree structures or relationships between nodes.
+
+![Trees and ancestral states · 23](../images/en-023.webp)
+
+**Figure 3.2** Internal rotations and rooted topology. The two panels show the same rooted five-tip tree before and after rotation. Neighboring labels can change in the vertical order, yet the descendant set at each internal node $u,v,m$ and the depth of each pair’s common ancestor remain invariant.
+
+To clearly define the criteria for defining taxa in systematics and comparative genomics, Figure 3.3 uses the phylogenetic tree of five species from the vertebrate amnion class as a specific biological example. It compares the rules for including ancestors of various taxa: clades (those belonging to the Archosauria), paraphyletic groups (traditional reptiles excluding birds), and polyphyletic groups (those combining mammals and birds based on endothermy). Only clades fully correspond to a single natural lineage throughout evolution.
+
+![Trees and ancestral states · 24](../images/en-024.webp)
+
+**Figure 3.3** Examples of clades, monophyletic groups, and polyphyletic groups within a rooted phylogenetic tree are analyzed. Based on comparisons of rooted trees of amniphian animals consisting of humans, mice, lizards, crocodiles, and sparrows, the methods for defining these three taxonomic units are determined. (a) Clade (monophyletic group): This represents the most recent common ancestor of all archosaurs, including crocodiles and sparrows (as representatives of birds), along with all their descendants. (b) Paraphyletic group: The traditionally defined “Reptilia” includes the common ancestor of lizards and crocodiles (marked with a solid circle). However, the lineage of birds, including sparrows, which evolved from this common ancestor, is artificially excluded from this group. (c) A polyphyletic group. Classifying mammals (human and mouse) together with birds (sparrow) by homeothermy combines two distantly related lineages in which this phenotype evolved independently. It excludes their deeper amniote common ancestor, shown by the open circle.
+
+## Newick syntax
+
+Newick represents the subtree list of a node using parentheses, with different subtrees of the same node separated by commas. The name of the internal node can be written after the right parenthesis of a subtree. The number following the colon typically indicates the branch length from that node to its parent node. A tree is terminated by a semicolon. The encoding used in Figure 3.1 can be expressed as follows:
+
+    (((A:3,B:3)u:2,(C:2,D:2)v:3)x:1,O:6)r;
+
+Looking at the innermost layer, `(A:3,B:3)u:2` indicates that A and B are each three time units away from $u$, while $u$ is two units away from its parent $x$. The entire row lacks any indication of units or a root date; this information must be obtained from elsewhere in the document. It should not be assumed that all numbers are years simply because they are integers. There are no branches pointing upward after the root name `r` – this is consistent with the fact that no branches are considered in this example.
+
+### Example 3.1 Reading lengths and support from a Newick string
+
+Scan from left to right. When encountering a left parenthesis, a new branch point is created that is not yet closed. When encountering a leaf name, that leaf is attached to the current branch point. When encountering a comma, the process moves to the next subtree under the same parent node. When encountering a right parenthesis, the set of subtrees is completed, and the group name along with the branch length is read. The internal label `95` can represent a node numbered 95, or it can be designated as a bootstrap support level by some tool. The Newick syntax itself does not specify any statistical significance associated with this number. Furthermore, it is not possible to distinguish between $0.95$ and $95\%$ based solely on the value of this number.
+
+The following two lines describe the same set of tags, identical tree lengths, and a rooted topology. Comparing each item individually reveals that the non-trivial descendant sets and their corresponding branch lengths are indeed the same.
+
+    (((A:3,B:3)u:2,(C:2,D:2)v:3)x:1,O:6)r;
+    (O:6,((D:2,C:2)v:3,(B:3,A:3)u:2)x:1)r;
+
+There is also a potential issue with the appearance of the root in the file. Many programs begin by selecting three adjacent subtrees from an arbitrary internal node in order to represent an unrooted tree. This node merely serves as the starting point for recursive text processing. If the root corresponds to outgroups, clocks, or fossil constraints, this information must be determined from metadata, file format annotations, or research methods. The Newick format used by PHYLIP provides conventions for punctuation, spacing, and reference names.
+
+## Gene trees and species trees
+
+A segment of the neutral gene from neighboring species A, B, and C was selected, and the resulting tree shows three copies of this gene. Between the two recent speciation events, it is possible that the copies of genes from species A and B did not have time to merge within their common ancestor. When traced back to earlier generations, genes from species A and C could have shared a common ancestor. Therefore, the gene tree can be represented as $((A,C),B)$, even though the species tree is $((A,B),C)$. If there is a history of genetic material exchange between A and B after their separation, it can still lead to inconsistencies between the gene tree and the species tree. Observing only one gene at a time is not sufficient to distinguish between these two processes (Maddison, 1997).
+
+#### Genes, individuals and species
+
+A precise report might read “Under the specified clock model, the estimated median year of the most recent common ancestor of sampled copies A and B on this gene tree was 2017.” Include the interval and its definition. To make a claim about speciation, explain how the species tree model connects independent loci, whether it allows postdivergence migration and where the time constraints come from. The symbols on a tree do not establish whether a node represents an ancestral copy, a speciation event or the first detection in a region.
+
+# 3.2 Distances, roots and rerooting
+
+Under a stationary time-reversible Markov substitution model, the sequence likelihood depends on the unrooted splits and their edge lengths. A maximum likelihood tree inferred from this information is intrinsically unrooted \[Felsenstein, 1981\]. This section establishes a tree path-based distance matrix, along with the Buneman four-point condition and the exact inversion formula for the branch length of four-leaf internal branches. The system evaluates the applicable conditions for rooting outgroups, midpoints, minimal ancestral variation-based rooting, and non-reversible model roots \[Huelsenbeck et al., 2002; Mai et al., 2017\]. Additionally, it proves that the rerooting transformation preserves the properties of rooted binary partitions and pairwise distances, thereby completely rewriting the conclusions regarding rooted monadic systems.
+
+## Branch lengths and patristic distances
+
+Let the length of each side be $\ell_e\ge0$. The cumulative length from the root node to node $v$ is $h(v)$. The unique simple path between two nodes is called the branch length, and this value is also known as the patristic distance or tree path distance. Let $u=\mathrm{MRCA}(i,j)$ be the value corresponding to this distance. Then, the sum of the distances from the root node to both nodes counts the shared path between the root node and node $u$ twice. Therefore 
+
+$$
+d(i,j)=\sum_{e\in P(i,j)}\ell_e =h(i)+h(j)-2h(u). \qquad (3.1)
+$$
+
+ A rooted representation can be used to calculate unrooted pairwise distances. From the branch lengths in the figure, $d(A,B)=3+3=6$, $d(C,D)=2+2=4$, $d(A,C)=3+2+3+2=10$ and $d(A,O)=6+6=12$. The distance matrix is therefore
+
+|     | A   | B   | C   | D   | O   |
+|:----|:----|:----|:----|:----|:----|
+| A   | 0   | 6   | 10  | 10  | 12  |
+| B   | 6   | 0   | 10  | 10  | 12  |
+| C   | 10  | 10  | 0   | 4   | 12  |
+| D   | 10  | 10  | 4   | 0   | 12  |
+| O   | 12  | 12  | 12  | 12  | 0   |
+
+In the example, the unit of measurement for branch length is time. If we use the number of expected substitutions per site instead, the calculation method remains the same, but the matrix no longer refers to years or generations. If we only consider edges, then going from A to B requires two steps, and going from C to D also requires two steps. This doesn’t mean that the two pairs have the same amount of time since they shared a common ancestor. When looking at a graph, it’s useful to first list the quantities that can be read: topology, molecular path lengths, calendar time. Only then can we interpret the numerical values properly.
+
+### Proposition 3.1 Buneman’s four-point condition for additive metrics
+
+Let’s take A, B, C, and D. The sums of the pairs that are not overlapping are respectively: 
+
+$$
+d_{AB}+d_{CD}=10,\qquad d_{AC}+d_{BD}=20,\qquad d_{AD}+d_{BC}=20.
+$$
+
+ For the unrooted quartet $AB\mid CD$ let the internal edge have length $g>0$. The first sum traverses every terminal edge once. The other sums each traverse the internal edge twice as well. The two largest sums tie and the smallest identifies the split. Here $g=(20-10)/2=5$, which also equals the length $2+3$ from $u$ via $x$ to $v$. At $g=0$ all three sums coincide, so distances cannot resolve the topology. Sampling error usually breaks the theoretical tie. This deviation can indicate both measurement errors and the fact that the compared positions do not share the same tree structure.
+
+#### Rate variation and non-ultrametric trees
+
+All parent-child relationships remain unchanged. Only branch $u\to A$ is changed from 3 to 7. In this case, A and B are still sisters. Meanwhile, branch $d(A,B)$ is moved from 6 to 10, and the root distance between A and B becomes 10. If these branches represent the number of substitutions per site, it suggests that these branches are evolving at a high rate. If we consider time as the parameter, and A and B collect resources on the same day, then this change would conflict with the time-based data. The topological grouping and the cumulative molecular evolution between the two ends of each branch must be reported separately.
+
+## Splits and topological equivalence
+
+In the paper, the phrase “A is closer to B than B is to C” has two possible interpretations. If the question involves kinship, it refers to comparing the order of common ancestors within a rooted tree. If the question concerns sequence differences, it refers to comparing two leaf-to-leaf paths, or simply comparing the differences between characters in the comparison. To avoid jumping between these two scales, it is denoted as “Let $a(u,v)$ represent the nearest common ancestor of leaf $u,v$, and let $h(v)$ represent the age of nodes since their creation.” The rooted triple $AB\mid C$ places $a(A,B)$ strictly below $a(A,B,C)$. Only a resolved relationship justifies $h(a(A,B))<h(a(A,C))=h(a(B,C))$. A zero-duration internal edge turns the strict inequality into equality even when a binary drawing suggests two successive events. An unrooted quartet split also uses a vertical bar but involves four labels in total. Read the number of labels and the rooting convention together.
+
+#### Equivalent orders of the tips
+
+The root topology is defined as $((A,B),C)$, $A$, $B$. The substitution branch lengths to these common nodes are $0.50,0.02$. The distances from those common nodes to the root are $0.01$, $C$. To the root via $0.02$. In terms of common ancestors, $A,B$ is a sister node. In terms of path distances, $d(B,C)=0.05$ is the shortest, followed by $d(A,B)=0.52$, $d(A,C)=0.53$. If arranged in the order from top to bottom on the paper, the three-tip structure can be transformed into another diagram. The pairing corresponding to the minimum distance not only preserves the sister relationships of $A,B$, but also does not alter the root orientation. When referring to “the branch that is closest,” it’s best to ask about the algorithm used to determine which quantity was compared. This example also explains why replacing kinship relationships with nearest neighbors one by one can be dangerous when there are differences in the rates between branches.
+
+#### Compatible clusters in rooted trees
+
+Take the set of leaves $X=\{A,B,C,D,E\}$ and a tree $\bigl(((A,B),C),(D,E)\bigr)$. Write out the sets of leaves under the root and all the internal nodes, resulting in $X,\{A,B,C\},\{A,B\},\{D,E\}$. If two sets are both generated by the nodes of this tree, then at least one of them contains the other; otherwise, the two sets do not intersect. The proof only requires observing the paths from the root to these two nodes: if the paths intersect, then the sets of descendants are nested. If they are separated at some common ancestor, then the subtrees do not intersect. Therefore, the assumption of a single lineage for the same tree $\{A,B\}$ and $\{B,C\}$ cannot both be true at the same time. Even if both appear in a set of posterior trees, it is not appropriate to plot both relationships on the same fully parsed tree. Breaking up a image into these individual components is much more reliable than trying to compare the image visually by rotating it to the same direction.
+
+#### A minimal witness against monophyly
+
+To test whether all marked samples form a clade, collect the marked tips in $S$ and find $v=a(S)$. Check for unmarked descendants of $v$. Even one descendant outside $S$ rules out strict monophyly. With incomplete observation this conclusion remains conditional on the current tips. A future sample may introduce another state within the group and change whether a label defines a monophyletic set. The existence of a common ancestor for the two original samples is a separate biological question.
+
+## Recovering an internal edge on a quartet
+
+There is an internal branch between $A,B$ and $C,D$, with a length of $e$. The lengths of the four terminal branches are $a,b,c,d$ each. The distances between the six leaves can be expressed as the sum of these paths. By adding them together, two groups of values are obtained. 
+
+$$
+S_1=d_{AB}+d_{CD}=a+b+c+d,\quad S_2=d_{AC}+d_{BD}=S_1+2e,\quad S_3=d_{AD}+d_{BC}=S_1+2e.
+$$
+
+ At the additive distance, the two largest sums are equal. The difference between these sums and the smallest sum is equal to twice the internal branch length. If all three sums are equal, then the four-tip star structure results in the same distance. In any binary division, only zero internal branches can be obtained. This reasoning provides three different ways to check which sum represents the candidate division. The difference between the largest sum and the smaller sum serves to measure the length of the internal edges. The difference between the two largest sums, on the other hand, indicates how far this set of distances is from the additive properties of a tree. A strong minimum and advantage can exist simultaneously with obvious inequalities. It is not appropriate to compress two issues into a single qualitative judgment.
+
+### Example 3.2 Least-squares inference from noisy quartet distances
+
+Record a hypothetical set of distances in order $AB,CD,AC,BD,AD,BC$ as $4,4,8,9,10,8$. The three sums are $8,17,18$. In a simplified fit with a fixed split and equal weights for the sums, set the shared prediction for the two larger sums to their mean $17.5$. This gives $e=(17.5-8)/2=4.75$. The data suggest $AB\mid CD$ and exhibit a measurable departure from the four-point condition. Unequal variances or correlations among the six distances affect the least squares weights and uncertainty. All six distances come from the same four specimens and share branches and sites. It is not appropriate to assume that the errors in the six measurements are independent of each other, and then to assign seemingly precise ranges to the branch lengths. In practice, it is better to re-evaluate the appropriate sites or genetic regions, and repeat the entire process of calculating differences, adjusting distances, and fitting trees.
+
+#### Finding pendant lengths from three tips
+
+For any third leaf $C$, if $A,B$ represents a pair of cherries, and $d_{AC}-d_{BC}=a-b$ as well as $d_{AB}=a+b$. Thus 
+
+$$
+a=(d_{AB}+d_{AC}-d_{BC})/2,\qquad b=d_{AB}-a.
+$$
+
+ On the strictly additive data $d_{AB}=5,d_{AC}=9,d_{BC}=8$, the result should be the same when using $a=3,b=2$ instead of $D$. If there are significant differences in the results obtained from different third leaves $a$, this could be due to sampling noise, or it indicates that the transfer distance cannot be described using a single tree. If the algorithm yields negative endbranch lengths during the unconstrained fitting process, these values are set to zero before reporting a clean graph that only changes the display manner. It is important to determine whether the fitting is optimized under non-negative constraints, as well as which distance residuals are the most significant. A classic study of distance fitting is given in \[Fitch and Margoliash, 1967\].
+
+## Rooting an unrooted tree
+
+A edge of an undirected tree can divide the tree into two subsets of leaves, for example, $AB\mid CDO$. This results in a non-directional division of the tree. If the root is moved to a different edge, many pairwise distances and the structure of the tree remains unchanged. However, the subsets of leaves that form branches under a rooted context may change. Taking the four-leaf undirected tree $AB\mid CD$ as an example, if the root is moved to the edge leading to A, the rooted form becomes $(A,(B,(C,D)))$. If the root is moved to the edge leading to C, then the rooted form becomes $(C,(D,(A,B)))$. At this point, there are different opinions regarding whether C and D form a mutually exclusive rooted subtree.
+
+![Trees and ancestral states · 21](../images/en-021.webp)
+
+**Figure 3.4** There are two candidate root positions on the four-leafed plant without roots. When the roots are moved, the total length of the original edges remains unchanged; the distances between all pairs of nodes remain the same. The root-related ternary relationships change with the change of root positions.
+
+#### Using an outgroup
+
+When independent evidence supports the conclusion that O lies outside the within-group context, it is possible to place the root on the branch that connects the outgroup with the within-group. The chosen outgroup must be capable of establishing reliable homologous alignments. Outgroups that are too distant may result in unstable root positions due to multiple substitutions or model mismatches. Multiple appropriate outgroups, along with sensitivity analyses using substitution models, can be used to assess the stability of the root. An outgroup refers to a living or naturally occurring reference group. Placing it along the root does not mean that individuals from this group are ancestors of all other species.
+
+#### The midpoint rule
+
+Find the pair of leaves that are the farthest apart from each other on the tree. Place the root at the midpoint along their path. If all leaves are sampled at approximately the same molecular rate of evolution, then the distances from the root to each tip will be similar. This geometric operation can sometimes restore reasonable directions. Long-lived branches may also arise from high substitution rates; therefore, treating the midpoint as an independent chronological indicator would lead to an overestimation of the amount of information available. When using a standard stationary reversible substitution model, fitting the data based solely on undated sequences usually fails to provide a reliable determination of the root. The molecular clock, foreign groups, and irreversible models utilize different sources of information.
+
+## Rerooting and monophyly
+
+On any edge of a given rooted tree, we can choose any point to serve as the root. The length of that edge needs to be distributed equally between the two new roots. For any old leaf $i,j$, when there is a undirected path from $i$ to $j$ that passes through this edge, the new path simply replaces the original length $e$ with $e_1+e_2=e$. If the path does not pass through this edge, then the length of the path remains unchanged. Rerooting preserves tip-to-tip distances, unrooted splits and total length. It generally changes root-to-tip distances, some descendant sets, ancestral state order and the direction assigned to events. When comparing software outputs, check root position and branch length conventions first. Opposite visual directions with identical distance matrices may simply reflect rooting and layout.
+
+### Proposition 3.2 Root invariance under a reversible model without a clock
+
+When a certain connection node $u,v$ is fixed, and its state is $i,j$, its forward joint weight is $\pi_iP_{ij}(t)$, while the reverse weight is $\pi_jP_{ji}(t)$. In a stationary reversible model, these two values are equal. The conditional likelihood for the other subtrees, given the state of the given endpoints, does not depend on the position of the root. Therefore, when summing over $i,j$, the overall probability remains unchanged when the root moves from $u$ to $v$. By moving along the edges, we achieve the invariance of the root throughout the tree. Here, the transition process and the prior knowledge of the root are utilized. If someone uses the standard maximum likelihood tree for this model and claims that “the root of the maximum likelihood solution lies on a certain branch,” it is necessary to inquire as to whether the root originates from an external population, time-related data, or some other model that does not meet the aforementioned conditions.
+
+#### Checking the outgroup assumption
+
+It is known that the group $O$ places its roots on the branches connected to $O$, beyond the common ancestor of both groups. This requires a proper determination of homologous relationships, as well as sufficient information regarding the relationships between outgroups and ingroups. If $O$ is extremely distant from the ingroup, it may be attracted to another branch due to compositional biases or incorrect alignments. A more explanatory sensitivity analysis involves incorporating multiple related populations, altering the alignment masking technique, and using substitution models. This allows us to observe whether the roots of the internal population fall on the same unrooted edges. Deleting a particular population can lead to changes in the tip labels of its roots. When comparing results, it’s important to account for splits that occur across common internal tips. This helps avoid misinterpretations of changes in labels as conflicts in root assignments.
+
+#### How rate variation shifts the midpoint
+
+The longest path consisting of two leaves at both ends has a length of $d_{\max}$. The midpoint is located at a distance of $d_{\max}/2$ from each of the two leaves. Under ideal conditions where all leaves are sampled simultaneously, and the distance between the root and the leaves remains constant, the maximum distance that can be achieved between the leaves spanning the root occurs when the midpoint lies at the root itself. If the local rate at the end point $A$ increases, and the path towards $A$ becomes longer, then the midpoint may move towards the branch $A$. This phenomenon does not change even at any actual time of differentiation. Try to extend one of the branches in the four-tip example mentioned above. By doing so, you will be able to find the longest path and the midpoint again. You will notice that the method for finding the midpoint does not differentiate between whether the branch evolved earlier or more quickly.
+
+#### Nonreversible models and support for root positions
+
+If certain $i,j$’s $\pi_iP_{ij}(t)$ do not equal $\pi_jP_{ji}(t)$, moving the root will alter the leaf pattern likelihood. Statistically, it’s possible to compare the compatibility of many candidate roots, and the frequency of each root edge is recorded during resampling processes. Whether the information is sufficient to distinguish between different roots still depends on the number of columns available, the degree of process irreversibility, and the degree of match between the corresponding model and the actual composition dynamics. There are two types of bootstrap methods based on root location: one involves determining the root of a graph where most edges are repeated, but such edges aren’t necessarily chosen as the root edges. \[Cherlin et al., 2018\] This paper discusses the concept of determining the root in non-reversible processes. The rootstrap documentation from the software provides examples where the root support is indicated across multiple edges.
+
+Figure 3.5 illustrates the geometric principles behind the rerooting and redistribution of roots in an undirected tree structure. Changing the position of the root on the undirected skeleton does not affect the additive distance between any two leaves, nor does it alter the splitting of undirected edges. However, it directly influences the assignment of roots to individual components and the determination of their evolutionary polarity.
+
+![Trees and ancestral states · 25](../images/en-025.webp)
+
+**Figure 3.5** The rerooting operation for rooted trees preserves the splitting of unrooted edges and the pairing of path distances. (a) The primate four-species rooted tree, derived from the time-reversible substitution model, exhibits a unique, non-trivial internal edge splitting pattern $\{\text{human},\text{chimpanzee}\}\mid\{\text{gorilla},\text{macaque}\}$. (b) By inserting the external branches containing closely related macaques at the roots of the tree (point 1), the original edge lengths are split into the sum of the lengths on both sides of the root ($0.020+0.025=0.045$) Thus, a correct sister group hierarchy between humans, chimpanzees, and gorillas can be established. (c) Incorrectly placing the root on the terminal branch leading to the chimpanzee (point 2) leaves all six pairwise path distances and all unrooted splits unchanged. It changes the rooted clades and the direction of ancestor–descendant relationships.
+
+## Uncertainty in the root and sample coverage
+
+Even if the age range of a group is quite narrow, the probability of it being identified as a clade may still be very low. On the other hand, a high probability of being a clade only indicates that the sample has a clear genetic relationship, but it does not guarantee which region it originated from geologically, or which year it dates back to chronologically. The explanation can be broken down into three layers: the ancestral relationships of the-tip sets, the age of the nodes at the time scale, and the state labels at the time when those nodes were formed. Let $C$ denote the event of monophyly, $H$ a related event concerning time and $Z$ an ancestral state event. Then 
+
+$$
+P(C,H,Z\mid Y)=P(C\mid Y)P(H\mid C,Y)P(Z\mid C,H,Y).
+$$
+
+ The last item in this list may change over time. Multiplying the marginal probabilities obtained under different conditions directly can lead to errors. For example, $P(C)=0.80$, $P(H\mid C)=0.75$, and $P(Z\mid C,H)=0.60$ when combined give $0.36$. If we color the nodes in the graph according to their most common colors, mark the median age, and indicate the degree of support, then this combined effect isn’t clearly represented. Such graphs can be useful for visualization purposes, but readers should not assume that the high confidence levels assigned to each of these markers represent a single probability distribution over history.
+
+#### Adding tips and the age of the root
+
+On the same fixed tree of reality, when $S\subseteq U$ occurs, $a(U)$ must be either $a(S)$ itself or its ancestors. Therefore, when measured by age, $H_U\ge H_S$ remains unchanged. If the new leaves fall within the original sample group, the MRCA of the sample remains unchanged. However, if they fall within sister groups or larger collections, the MRCA will significantly age. This represents a deterministic set relationship. In practice, the addition of new data can alter the tree topology, the parameters of the aging model, and the prior weights. Therefore, re-estimating the age estimates using both the old and new data may not result in a monotonic process. When comparing two different eras, it is possible to use only the old leaves on the new tree, thereby distinguishing between the effects caused by sample expansion and those caused by re-estimating the entire tree.
+
+#### Geographic coverage and root placement
+
+When four copies of a species are derived from the same local population, the sample MRCA describes the genealogical history of those copies. If copies from another geographical population are included, the sample MRCA can trace historical connections between the two populations. To interpret this numerical change as “the origin of the primary lineage has been altered,” it is necessary to demonstrate that the target populations in both samples are the same, and that the comparison involves the same markers within the same lineage. If the plastid genes are used for analysis at the former stage, and the nuclear genes for analysis at a later stage, then even if the leaf populations are identical, the gene coalescence times associated with the same species can still change, depending on factors such as population size, genetic patterns, and local ancestry trees.
+
+#### Why a tree is not a ladder of progress
+
+At the moment of true divergence between two species $T_s$, a pair of alleles originating from different species typically still represents two independent ancestral lines. In the simplified scenario where there is no hybridization and the ancestral population maintains a constant diploid size $N_e$, it is necessary to wait for $2N_e$ generations after returning to the more ancient ancestral population before coalescence can occur. Therefore, the age of gene divergence cannot be directly used as an unbiased estimate of the time of species divergence. $E[T_g]=T_s+2N_e$ generations are not enough time to achieve this. With four-year generations and $N_e=25{,}000$, the additional expected time is $0.20$ million years. Independent loci help estimate this distribution. Subdividing one fully linked region into many windows does not create independent genealogies. Before comparing dates, identify which level of divergence each describes.
+
+# 3.3 Crown ages, stems and posterior trees
+
+In the literature, the same rooted topology is often represented using three distinct methods: cladograms, molecular substitution phylogenies, or chronograms. These three methods employ different ways of representing the horizontal axis of the data \[Gregory, 2008\]. We compare units in three kinds of tree diagrams, define crown and stem ages and derive checks on ages in tip-dated trees \[Parham et al., 2012\]. When summarizing a posterior sample of time trees as a maximum clade credibility (MCC) tree, the mathematical discrepancy between the node ages of the clade and the heights of their unconditional common ancestors, along with the mechanism for eliminating negative branches \[Heled and Bouckaert, 2013\] (see Figure 5.10 in Chapter 5, where the complete values of the 12 posterior trees are presented).
+
+## Trees in substitution units and calendar time
+
+Molecular trees without internal sample dates are often measured in terms of the expected number of substitutions per site. If the scale factor is $0.02$, then a branch of equal length corresponds to an average of 2 substitutions per 100 sites under the model. This does not mean that there are exactly 2 different sites. The length of the calendar along the branch also depends on the rate $r$. For example, if the length of the path is estimated to be $d=0.012$, and assuming that both samples are from the same period, with a rate of $r=0.002$ from the most recent common ancestor to both ends of the path, then the divergence occurred $d/(2r)=3$ years ago. A similar scenario with $d$ and $r=0.001$ would result in a duration of 6 years. When only $d$ is considered, it becomes impossible to distinguish between the two possible answers. If both leaves are sampled serially, then the same denominator cannot be used for calculating the duration.
+
+### Example 3.3 Divergence dates and tip heights for serial samples
+
+Choose two sampling years: $y_A=2020,y_B=2018$. The common ancestor year is $y_0\le2018$. All velocities are constant, and all values are expressed in calendar years. 
+
+$$
+d=r[(y_A-y_0)+(y_B-y_0)],\qquad y_0=\frac{y_A+y_B-d/r}{2}.
+$$
+
+ If $r=0.002,d=0.012$ is taken, then the total duration of the two paths amounts to 6 years. Consequently, $y_0=2016$ years is obtained as the solution. The lengths of the two branches are 4 years and 2 years respectively. The lengths from the root to each branch of this “time tree” are not equal, which precisely reflects the correct recording of sampling delays. If we calculate dates that are $y_0$ years later than earlier samples, then it is necessary to consider factors such as unit conversion, rate calculations, distance errors, or assumptions regarding constant velocity.
+
+#### What branch support measures
+
+In the standard non-parametric site bootstrap method, which maintains the tree structure and related settings unchanged, the value 86 is used to indicate that, in the repeated trees obtained after resampling alignments, there is approximately $86\%$ instances where this split occurs. The value 0.86 in Bayesian analysis might indicate the probability of a branch existing, as estimated from the posterior sample of trees. These two methods involve different mechanisms for generating repetitions, and therefore it is not appropriate to simply convert these values into percentages and consider them as the same quantity. If there are two sets of numbers next to a node, for example `88/97`, then the order of the columns and the names of the checks should be determined based on the diagram annotations. High support is provided, and there is no need to specify the uncertainty level of the node’s date.
+
+#### Highest posterior density intervals
+
+Suppose a node has median date 2017 and a $95\%$ highest posterior density (HPD) interval from 2015 to 2019. Given the data, prior and model, this interval carries about $95\%$ posterior mass. An equal-tailed interval places $2.5\%$ probability in each tail and can have different endpoints. Frequentist coverage refers to the fraction of repeated analyses whose intervals contain the true value. Both intervals depend on the method used for calculation. Which of the horizontal nodes is actually the target depends on the diagram description.
+
+#### Correlated node ages and branch durations
+
+Four short posterior demonstration samples were selected, with the following dates. Each row represents samples from the same tree that was selected.
+
+| Sample | Parent year | Child year | Elapsed years |
+|:-------|:------------|:-----------|:--------------|
+| 1      | 2000        | 2002       | 2             |
+| 2      | 2003        | 2004       | 1             |
+| 3      | 2006        | 2008       | 2             |
+| 4      | 2009        | 2010       | 1             |
+
+By extracting the minimum and maximum years for each of the two nodes, and then performing cross-product operations, we can obtain the years $2002-2009=-7$ and $2010-2000=10$. None of the sample trees have such a branch length. The correct approach would be to perform pairwise comparisons across each posterior tree, and then determine the distribution of differences within certain intervals. This example only includes four samples, so it’s not appropriate to estimate the trailing digits accurately. If certain posterior trees do not contain the desired branches, it should be indicated whether the node dates are determined based on the existence of those branches, or whether they are defined using MRCA with pre-defined-tip sets across all trees. BEAST’s TreeAnnotator can aggregate information such as node support, node height, and HPD values for target trees. The output explanations should correspond to the options used during the analysis.
+
+Beginners often confuse the dimension of the length of branches when interpreting the literature tree diagram. Figure 3.6 shows the same primate rooted topology as both a pure topological branching diagram, a substitution distance tree, and a chronogram. The substitution distance tree uses the cumulative molecular evolution of horizontal length measurements (substitution/site) to determine the rate of progression of different branches. As a result, the branches with faster rates protrude to the right. The chronogram, on the other hand, converts the horizontal axis into absolute or relative physical time through the use of molecular clocks and chronological calibration. This ensures that the leaves of species living in the same period are perfectly aligned, thereby allowing for the precise determination of the branching points at each internal node.
+
+![Trees and ancestral states · 26](../images/en-026.webp)
+
+**Figure 3.6** Comparison of topological branching diagrams, molecular substitution trees, and time trees under the same rooted topology. Using four primate species — humans, chimpanzees, gorillas, and macaques — as examples, the horizontal axes of these three common tree diagrams are used to represent different evolutionary relationships. (a) Pure topological branching diagrams: The branching levels serve only for hierarchical arrangement purposes and do not represent evolutionary measures. They merely indicate nested monofunctional relationships between species. (b) Molecular substitution phylogeny: The horizontal branch length is proportional to the expected number of nucleotide substitutions per site. For example, the total length of the path between humans and chimpanzees is $0.039$ substitutions/site. Due to the different rates of evolution among various lineages, the tips of modern species do not align along the same vertical line. (c) Time Tree: The horizontal axis represents calendar time in millions of years since the beginning of the last period. All living species sampled during this period are aligned at a specific point in time $0\,\mathrm{Ma}$. The horizontal coordinates of the internal nodes indicate the dates of divergence. For example, the common ancestor of humans and chimpanzees lived around $6\,\mathrm{Ma}$ ago.
+
+## Crown and stem ages
+
+First, determine the time coordinates. Figure 3.1 starts at the root moment $t=0$. All leaves are harvested simultaneously at $t=6$. If one unit in $t$ corresponds to one year, then the root moment falls in 2014. Thus, $x$ represents the year 2015, $u$ represents 2017, and $v$ represents 2018. All samples are harvested in 2020. If we use “number of years until 2020” as the horizontal axis, then the corresponding ages of these four groups are $6,5,3,2$ years respectively. Swapping “2017” with “3 years ago” will reverse the direction completely. For samples across different eras, it’s necessary to specify a common reference date. If the software assumes that the latest sample date is zero, it’s also important to correctly convert the fractional years into numerical values.
+
+#### Divergence, the crown and first detection
+
+| Event                                                        | Evidence from the five-tip tree                                                   |
+|:-------------------------------------------------------------|:----------------------------------------------------------------------------------|
+| When did the two copies A and B last share an ancestor?      | $u$, in 2017, three years before the final sample.                                |
+| When did the AB clade split from its closest sampled sister? | $x$, in 2015, five years before the final sample.                                 |
+| When were members of AB first collected?                     | Both specimens date to 2020. The tree alone has no record of earlier collections. |
+
+When A and B represent all the extant branches related to a particular species group, and this tree along with its timeline can truly represent the evolutionary history of the species, the age of the MRCA member of the extant population is referred to as the “crown age”. The age at which this branch separates from the nearest extant sister group is often referred to as the “stem age” or “origin age of the stem group”. The time interval between this split and the MRCA of the crown group is known as the “stem length”, which in this case is $2017-2015=2$ years. To avoid misinterpretation of “stem age” as the duration of branch existence, it is advisable to specify both the event and the date. If A and B are merely two gene copies extracted from a particular population, a more accurate description would be “tMRCA of the A and B gene copies extracted from that population”. It is also necessary to indicate which population or species the results are to be compared with.
+
+#### Adding taxa and revising age estimates
+
+On a fixed full tree, enlarge tip set $S$ to $S'$ with $S\subset S'$. Then $\mathrm{MRCA}(S')$ is at least as old as $\mathrm{MRCA}(S)$. Every common ancestor of $S'$ is also a common ancestor of $S$, whose most recent common ancestor is the latest on that path. For example, the MRCA of A and B dates to 2017. Adding C moves it back to 2015. However, when re-estimating the tree structure and adjusting the parameters for the new data, the estimates for the old nodes will also be updated. These values can move in any direction. It is important to distinguish between the geometric properties of the system and the estimates obtained through re-fitting.
+
+#### Node divergence and the origin of a trait
+
+If a trait is observed only at one end, the tree indicates the point where that end splits from its sister branches, but does not specify the exact moment of the trait change. Any point on the continuous branch can be compatible with the same endpoint. If a population is first recorded in a certain location, that recording is also influenced by the sampling history. When there is only one living representative, the time of split between the represented lineage and the sampled sister population can be determined from the parent node of the terminal branch. However, often there is not enough sampling within the population to accurately determine the age of its core group. If the fossil belongs to either the crown group or the protostome group, then the minimum age constraints are applicable to different nodes. It is necessary to have independent systematic evidence before placing the fossil in its proper position (Parham et al., 2012).
+
+In the analysis of paleontology and macroevolution, it is crucial to distinguish clearly between the time points of the crown group and the stem group. As shown in Figure 3.7, the age of the stem group within the same lineage is always older than that of the crown group. Additionally, the end of extinction fossils coincides with their actual stratigraphic age (i.e., the end of the asynchronous tree does not represent a supermeasure). The anatomical similarities among these taxa determine whether they represent the age limit for the stem group nodes or the crown group nodes.
+
+![Trees and ancestral states · 27](../images/en-027.webp)
+
+**Figure 3.7** The age of the crown group on the time tree, as well as the age of the stem group, are determined based on the locations of fossil samples from different periods. In the phylogenetic time tree that includes two extant representatives of the genus Pinus, two extinct species ($\mathrm{F}_1,\mathrm{F}_2$), and an extant species of spruce, all nodes share the same timeline, with a duration of one million years since the beginning of the record. The crown age of the Pinus genus (6 Ma) is determined by the most recent common ancestor of all extant members of the genus Pinus. The stem age of the pine genus (12 Ma) is determined by the divergence point between the entire lineage of the pine genus and its closest living sister taxon, the spruce. Extinct fossils $\mathrm{F}_1$ found on stem branches before the divergence of the coniferous clade (sample date: 7 Ma) can only provide a minimum age limit for the stem group. On the other hand, fossils embedded within the coniferous clade $\mathrm{F}_2$ (sample date: 2 Ma) can provide a minimum age limit for the coniferous group.
+
+## Checking a serially sampled time tree
+
+Let age $h$ increase toward the past. Each parent–child edge on a time tree satisfies $\ell_{pc}=h_p-h_c\ge 0$. For contemporaneous living tips $h_c=0$, each root path equals the root age. With ancient or fossil samples, add each tip age to its path before comparing it with root age. A software warning that tip depths differ cannot alone rule out a strict clock under serial sampling. It is necessary to distinguish between the time represented by the tree length, and the number of substitutions per site estimated by the model.
+
+### Example 3.4 Checking time and substitution units with ancient and living specimens
+
+The root is $10$ Myr old, and the common ancestor of $A,B$ is $5$ Myr old. $A$ is extant, $B$ dates to $2$ Ma and $C$ on the other side is extant. The root paths have durations $10,8,10$. Adding each tip age gives $10$ in all three cases. The path from $A$ to $B$ has length $5+3=8$. Halving it need not give the age of the common ancestor. The correct identity is 
+
+$$
+d_{ij}^{(t)}=2h_{a(i,j)}-h_i-h_j,\qquad h_{a(i,j)}=(d_{ij}^{(t)}+h_i+h_j)/2.
+$$
+
+ If the evolution occurs at a constant rate of $0.02$ per million years per site, then the expected substitution distance should be $d^{(s)}_{AB}=0.16$. Currently, when we only have observations of substitution amounts and the age of the leaves, we need to determine how to calculate the rate or make a joint estimate of it. Adding $0.16+2$ together simply leads to a problem of dimension error.
+
+#### Sampled ancestors and zero-length branches
+
+A fossil can serve as evidence of an extinct branch, or it may be located along a continuous lineage within the model that describes the birth and death of ancestral organisms. These two descriptions refer to different biological events. The zero-length branches depicted in the tree structure may be due to software rounding, resolution limitations, or display conventions. This merely indicates that the branch has no discernible length at a certain scale, but it does not provide sufficient evidence to conclude that the specimen is indeed a direct ancestor of another sample. If the conclusion depends on this identity, it is necessary to report how the model allows for the sampling of ancestors, the posterior probability of this identity, and the changes in divergence dates when this identity is restricted to terminal branches.
+
+#### Interpreting total-evidence dates
+
+\[Gavryushkina et al., 2017\] By combining evidence from living penguins and fossil penguins, we use a comprehensive dating analysis to determine the branching patterns of these species. When reading this information, you can temporarily hide the dates on the timeline, and mark the samples that involve molecular data, morphological data, and stratigraphic constraints separately. Fossils play a crucial role in determining their position on the timeline, while sampling dates also influence the timing of branch development. The model also allows for different positions of fossils. By examining the age ranges of the nodes in the diagram, we can understand which sources contribute to the overall uncertainty. If readers attempt to fix each fossil’s location as a single result on the map, then the recalculated intervals will typically only reflect the uncertainty associated with those specific locations. This approach contradicts the author’s intended goals.
+
+## Posterior summary trees and conditional ages
+
+On a fixed tree, the “age of node $v$” seems to be a single number. When the tree itself is also random, it’s necessary to define objects that are recognizable across trees. The two most reliable definitions involve using the nearest common ancestor of the-tip sets and the strict clade as objects. By fixing the non-empty tip set $S$ and defining $H_S(T)=h_T[a_T(S)]$, this quantity can always be defined, as long as all these leaves exist within the tree. The indicator $C_S(T)=1$ is defined as the set of descendants that belong exclusively to a particular node $S$. The target $H_S\mid C_S=1$ only involves sampling trees that form the specified clade. If the posterior probability of the clade obtained through $S$ is close to one, then the two may be very similar. However, if the support level is low, the two results may lead to completely different interpretations of the data.
+
+### Example 3.5 Split frequencies, the MCC tree and ages for twelve weighted trees
+
+Of twelve trees, five contain clade $A,B$ with age 2 and four contain it with age 4. The remaining three show $((A,C),B)$ and place the ancestor of $A,B$ at age 9. Support is $9/12=0.75$. The conditional mean is $(5\times2+4\times4)/9=26/9=2.889$ and the mean MRCA age across all trees is $(26+3\times9)/12=53/12=4.417$. The joint probability $P(C_S=1,H_S\le4)$ for an age no greater than 4 is $0.75$, whereas the conditional probability is 1. When a reported probability that a node is younger than a specified age equals one, check whether the calculation excluded posterior trees lacking that clade.
+
+#### Information lost in a single tree
+
+There are three mutually independent local branches, each with two possible resolutions. In the eight possible complete trees, seven of them occur. The frequencies are as follows: $110,101,011$ appears 28 times, $100,010,001$ appears 5 times, $000$ appears 1 time. The state “1” appears $28+28+5=61$ times at each position. The resulting $111$ complete tree never appears in reality. This is not a calculation error. The summary refers to marginal events, and the data also indicates the correlations between these local branches. Most rule-based consensus methods can provide a set of credible branches. However, the existence of a summary tree does not mean that the entire tree appears in the posterior sample. It also does not mean that the average ages of each node were obtained during the same sampling process. The maximum branch credibility tree is typically selected from the posterior sample. The selection function and the method used to determine the ages of the nodes should be explained separately.
+
+#### Common-ancestor heights and negative durations
+
+Measuring the ages of the MRCAs of the same tip sets $S\subset U$ in every posterior tree gives $H_U(T)\ge H_S(T)$. Joint averaging preserves this order. Conditioning on the presence of each clade separately changes the distribution and can reverse it. Suppose half the trees include $S$ but lack the specified $U$, with age 8 for $S$. The other half include $U$. In those trees $S$ is never monophyletic and $U$ has age 5. If the means of both conditions are plotted on the same tree structure, then the overall age of the parent group will be marked as 5, while the age of the child groups will be marked as 8. In this example, both compatible grouping topologies can theoretically coexist, but in actual samples, neither of them appears simultaneously. When “negative time branches” occur, it’s necessary to examine the labeling rules in the tree samples. We cannot simply set negative values to zero. \[Heled and Bouckaert, 2013\] The system has compared different summarization strategies.
+
+#### Reporting posterior trees
+
+For a specified set of tips, list the full tip names, total number of posterior trees, number containing the clade and conditions used for summarizing its age. If a figure shows only nodes above a support threshold, say whether other nodes were collapsed. When mapping mean ages onto a different target topology, specify whether the mapping matches tip sets or internal edge labels. Tip names are more reusable than internal numbers, which plotting software may change when reordering a tree. Using “Node 48” to refer to a biological entity that spans multiple files becomes meaningless when we leave that specific file behind.
+
+## Conditional and unconditional age distributions
+
+The twelve trees mentioned above can be represented using a discrete probability distribution. The conditional probabilities at positions $h=2$ and $h=4$ are both $5/9,4/9$. The unconditional probability of being located at position $h=2,4,9$ is $5/12,4/12,3/12$. The age values on the horizontal axis are identical for all trees, and the total probability on the vertical axis is also equal to 1. What changes is the specific tree that is considered in the calculation. When extending the conditional distribution to the range of the unconditional distribution, the probability at point $h=9$ becomes exactly zero. Therefore, in the diagram, it should be represented as a continuous density with a low value, rather than a zero value. In cases where there are only a few discrete states, the point mass diagram tends to be more accurate than the kernel density curve.
+
+![Trees and ancestral states · 22](../images/en-022.webp)
+
+**Figure 3.8** The conditional age of the same set of leaves, compared to the unconditional MRCA age. Slight horizontal displacements between adjacent points are used to distinguish between two types of probabilities; pairs of adjacent points represent individuals of the same age.
+
+#### Putting age intervals on the same basis
+
+When using quantile summaries for age, it’s necessary to sort the data and establish appropriate quantile interpolation conventions. For twelve small sample trees, it’s sufficient to report the observation interval $[2,9]$ and the conditional interval $[2,4]$. There’s no need to describe the minimum and maximum ages as intervals with sufficient tail precision $95\%$. If the posterior distribution has two peaks, then the tail intervals may extend beyond the ages that have almost no probability of occurring. A HPD set can be divided into several non-connected segments. If the software returns only the shortest contiguous interval, the legend should describe that algorithm. A posterior probability of $95\%$ that a parameter lies in an interval is a statement under the model. Frequentist coverage over repeated studies is a separate property.
+
+# 3.4 Reconstructing ancestral states
+
+After constructing a reliable phylogenetic tree based on branch lengths, the next step is to reconstruct the sequence characters or phenotypic states of the internal ancestral nodes. Additionally, it is necessary to determine the frequency at which trait transitions occur along specific evolutionary branches. This is a core task in functional genomics, ancient protein reconstruction, and biogeography \[Yang et al., 1995; Pagel, 1999b\]. This section presents the derivation of the marginal reconstruction of discrete features using dynamic programming, along with the joint Pupko algorithm for reconstructing the maximum posterior probability paths \[Pupko et al., 2000\]. It also explains the continuous-time Markov chain stochastic character mapping at the endpoint conditions \[Bollback, 2006\]. Additionally, the approach is extended to account for the squared variation in Brownian motion for continuous phenotypes, as well as the propagation of topological uncertainty.
+
+## Ancestral reconstruction and stochastic mapping
+
+In a rooted tree containing three types of plants, the leaves of node A have smooth edges, while the leaves of nodes B and C have serrated edges. We denote smooth edges as 0, and serrated edges as 1. Given that their relationships are as described in the input $((A,B),C)$, can we determine what the leaves of the “ancestor” node would be like? The answer depends on which node we consider as the “ancestor”, and whether we are looking for a state with the least amount of changes, or a state that maximizes the probability of smooth edges. These three criteria can lead to different results. We explain the algorithm on a fixed tree and then allow branch lengths, model parameters and topology to vary. The tip states and measurements are illustrative.
+
+### Parsimony and conditional likelihood
+
+The root is denoted as $r$. Its child nodes are the internal nodes $v$ and the tips $C$. The child node of $v$ is $A,B$. In an unordered binary tree where the cost of making any change is 1, the Fitch algorithm (1971) involves passing the set from the tips towards the root. The tip set consists of a single element. If the intersection of two subsets is non-empty, then the parent set is taken as the intersection. If the intersection is empty, then the union set is chosen, and the minimum number of changes is incremented by 1. When the final state is uncertain, the allowed set can be used for initialization. 
+
+$$
+S_A=\{0\},\quad S_B=S_C=\{1\},\quad S_v=\{0,1\},\quad S_r=\{1\}.
+$$
+
+ The change occurs at least once. Then, we backtrack from the root to the leaf to find the optimal assignment. Let $r=1$ and $v$ be the values that include this value. Therefore, $v=1$ can be chosen. The change happens at $v\to A$. The intermediate value $S_v=\{0,1\}$ is only considered in the first traversal, and only the subtrees rooted at $v$ are taken into account. It cannot be directly regarded as two equally likely states obtained by using the entire tree. If the cost of the change is directional or unequal, it is necessary to store the minimum cost for each state separately and perform dynamic programming.
+
+#### Marginal likelihood under a continuous-time chain
+
+The current model adopts a two-state symmetric continuous-time framework. The probability of transitioning from one state to another on a branch $e$ is given by $q_e<1/2$. The probability of remaining in the same state is $1-q_e$. Here, $q_e$ represents the probability of accumulating branch lengths over a finite period of time, which differs from the probability associated with the general rate matrix $q_{ij}$. If the instantaneous flipping rate is $\lambda$, and the branch length is $t_e$, then $q_e=(1-e^{-2\lambda t_e})/2$ holds true. We assume a uniform root probability of $\rho_0=\rho_1=0.5$, and specify accordingly
+
+| Branch | $r\to v$ | $r\to C$ | $v\to A$ | $v\to B$ |
+|:-------|:---------|:---------|:---------|:---------|
+| $q_e$  | 0.10     | 0.25     | 0.05     | 0.15     |
+
+Among them, the short branches labeled $A$ have a significant influence on the identification of the branch labeled $v$. The model allows a branch to undergo multiple changes, as long as the ends of the branch remain the same. Before calculating the probabilities of events occurring at the endpoints of each branch, all possible transitions within the branch have already been accounted for. Given a parent state, the events in its two subtrees are independent under the conditions of this model. This is why the multiplication rule can be applied.
+
+### Postorder traversal and subtree likelihoods
+
+Let $Y$ represent all leaf-level observations, $Y_v$ represent observations related to $v$ and its descendants, and $X_v$ represent states that are unknown. Define the upward message $U_v(i)=\Pr(Y_v\mid X_v=i)$. If the leaf-level observation is $a$, then $U(i)=\mathbf 1\{i=a\}$ occurs. If there is a measurement error at a tip, the corresponding position can be filled with the observed likelihood. For any child node $c$, its contribution to the parent node is 
+
+$$
+m_{c\to v}(i)=\sum_j P_{ij}(t_{vc})U_c(j),\qquad U_v(i)=\prod_{c\in{\mathrm{child}}(v)}m_{c\to v}(i). \qquad (3.4)
+$$
+
+ $U_v(i)$ On $i$, the value does not need to be 1. Its definition is the probability of generating data after reaching a given state. When reaching the root node, the overall observation probability is $Z=\sum_i\rho_iU_r(i)$. This normalization constant does not depend on which node is chosen for edge processing. The cross-checks that can be performed manually are provided later.
+
+### Example 3.6 Four upward messages
+
+Given $v=0$, the probability of observing $A=0,B=1$ is $0.95\times0.15=0.1425$. Given $v=1$, this probability becomes $0.05\times0.85=0.0425$. This two-element column vector is transmitted to the root via $r\to v$: 
+
+$$
+\begin{aligned} m_{v\to r}(0)&=0.90(0.1425)+0.10(0.0425)=0.1325,\\ m_{v\to r}(1)&=0.10(0.1425)+0.90(0.0425)=0.0525. \end{aligned}
+$$
+
+ The observation at $C=1$ multiplies the root likelihoods for states 0 and 1 by $0.25,0.75$, respectively. Thus $U_r=(0.033125,0.039375)$ and $Z=0.03625$. For instance, the marginal probability of root state 1 is $0.5(0.039375)/0.03625=0.5431$, only slightly favoring that state. Uncertainty at the root can be large even on a known topology.
+
+### Preorder traversal and marginal node probabilities
+
+Define an outer message $O_v(i)=\Pr(X_v=i,Y_{\setminus v})$ for any $v$. In this case, $Y_{\setminus v}$ collects observations from nodes that are not part of the subtree of the given node. The outer message of the root is simply the root distribution $\rho$. Let the parent node of $c$ be $v$. Its recursive computation is as follows: 
+
+$$
+O_c(j)=\sum_i O_v(i)P_{ij}(t_{vc}) \prod_{b\in{\mathrm{child}}(v),\,b\ne c} m_{b\to v}(i). \qquad (3.7)
+$$
+
+ The product of the brother trees should not include $c$ itself. Otherwise, the data of $c$ will be calculated twice. By multiplying the internal and external messages and then normalizing the result, we can obtain the smoothed state probability: 
+
+$$
+\Pr(X_v=i\mid Y,T,Q,\rho) =\frac{O_v(i)U_v(i)}{\sum_j O_v(j)U_v(j)}.
+$$
+
+ In example $O_v(0)=0.5(0.25\times0.9+0.75\times0.1)=0.15$, the same applies to $O_v(1)=0.35$. The product of the inner and outer values is $(0.021375,0.014875)$, and the sum of the two values equals $Z=0.03625$. Therefore, $\Pr(X_v=0\mid Y)=0.5897$. Normalizing $U_v$ using only the subtree information results in $0.1425/(0.1425+0.0425)=0.7703$, ignoring the influence of the outer $C=1$ on $v$.
+
+#### Scaling a two-pass calculation to avoid underflow
+
+After a post-order traversal, we obtain all elements of $U$. After an pre-order traversal, we obtain all elements of $O$. Each branch has a transition matrix of $K\times K$. If the number of branches is $E$, the computational complexity for single traits is typically $O(EK^2)$. Long-range alignments or the likelihood products on larger trees can easily lead to underflow issues. In practice, each message can be scaled by a positive number. If only the state proportions at a given node need to be considered, such scaling can be eliminated. However, if we need to calculate the likelihood for the entire tree, it’s necessary to accumulate the results and add back the logarithmic scaling factor. Check the observations at the tips, the root probabilities and the final normalization before worrying about how many decimal places the software displays.
+
+### Joint and marginal posterior modes
+
+List all $2^2=4$ combinations of internal states. In the table below, the values in the middle column are obtained by multiplying the root probability with the probabilities at the four endpoints. The values in the right column are divided by $Z$.
+
+| $r$ | $v$ | $\Pr(r,v,Y)$ | $\Pr(r,v\mid Y)$ |
+|:----|:----|:-------------|:-----------------|
+| 0   | 0   | 0.01603125   | 0.4422           |
+| 0   | 1   | 0.00053125   | 0.0147           |
+| 1   | 0   | 0.00534375   | 0.1474           |
+| 1   | 1   | 0.01434375   | 0.3957           |
+
+The highest edge probability for each node is $(1,0)$. The combined probability is only $0.1474$. The highest combined probability across the entire tree is $(0,0)$, which equals $0.4422$. The simplest solution is $(1,1)$. All three answers are theoretically achievable. The reason is that the two states connected through $r\to v$ are highly correlated. Maximizing each edge distribution independently would result in the loss of this correlation.
+
+#### Choosing an ancestral reconstruction
+
+To estimate the individual probabilities of certain internal nodes, it is most straightforward to report the probabilities of all marginal states. If the loss function equals the total number of incorrect predictions, then taking the maximum marginal probability for each node minimizes the expected number of incorrect predictions. If the problem requires a representative of the entire joint state, and “both correct and incorrect answers” are considered as losses, then the maximum value of the joint state should be chosen. In equation (3.4), the summation over sub-states can be replaced by taking the maximum value, and the backtracking pointer of the winning sub-state can be saved. Ultimately, the optimal solution is recovered from the root down (Pupko et al., 2000). The comparison is conducted under the conditions of a given model, tree structure, and parameters. If the parameters are estimated using the maximum likelihood method, then the state probabilities calculated after fixing these parameters are referred to as empirical Bayesian probabilities. These probabilities represent the uncertainty associated with the unpropagated parameter estimates.
+
+### Markov bridges and stochastic character maps
+
+Even though the status of each node is known, the timing, frequency, and intermediate states of changes along certain branches remain unobserved. The goal of the stochastic trait mapping is to extract a complete history that is consistent with the observed data and the model (Huelsenbeck et al., 2003). First, the root state is determined based on the marginal probabilities at the root nodes. If the parent node has been selected $i$, then the conditional sampling weight for the child node $c$ is 
+
+$$
+\Pr(X_c=j\mid X_v=i,Y)= \frac{P_{ij}(t_{vc})U_c(j)} {\sum_hP_{ih}(t_{vc})U_c(h)}.
+$$
+
+ Recursive extraction based on trees preserves the parent-child dependencies between nodes. Each node independently samples from its own marginal probabilities, which disrupts the joint distribution. After two nodes are selected, each branch then selects a path from the continuous time chain that depends on those two nodes. Such conditional paths are referred to as “bridges”.
+
+#### Expected jumps in a two-state bridge
+
+If the instantaneous flipping rates in both directions are always equal to $\lambda$, then on a branch with a length of $t$, the number of unconditional jumps required is $N\sim\mathrm{Poisson}(x)$, $x=\lambda t$. If the starting and ending points are the same, an even number of jumps is required; if the starting and ending points are different, an odd number of jumps is required. Therefore 
+
+$$
+\begin{aligned} \Pr(N=2k\mid\text{same endpoints})&=\frac{x^{2k}}{(2k)!\cosh x},\\ \Pr(N=2k+1\mid\text{different endpoints})&=\frac{x^{2k+1}}{(2k+1)!\sinh x}. \end{aligned}
+$$
+
+ By taking the derivative of the generating function, we obtain $\mathrm E[N\mid\text{same}]=x\tanh x$ and $\mathrm E[N\mid\text{different}]=x\coth x$. On the branch represented by $x=0.4$, the expected value remains approximately $0.152$, where the probability of no change at all is $1/\cosh(0.4)\approx0.925$. In this case with a constant rate, given $N$, the transition moment is the order statistic of $N$ independent $\mathrm{Uniform}(0,t)$ variables. Different exit rates that depend on states cannot be directly applied to this Poisson counting formula.
+
+#### Spectral integration of marked jumps
+
+Given the branch length $t$ and endpoints $i,j$, the expected number of steps from state $a$ to $b$ can be expressed as 
+
+$$
+\mathrm E[N_{ab}\mid i,j,t] =\frac{\int_0^t P_{ia}(s)\,q_{ab}\,P_{bj}(t-s)\,\mathrm ds} {P_{ij}(t)},\qquad a\ne b .
+$$
+
+ The probability of a molecule being at point $a$ at time $s$ is multiplied by its velocity over the subsequent infinitesimal intervals $a\to b$. This result is then multiplied by the probability of the molecule reaching point $j$ from point $b$. This process is repeated for all possible moments of occurrence. The final condition is based on the known endpoint. If $P_{ij}(t)=0$ holds true, then this event is impossible in the model. When nodes involve uncertainty, the expectation is weighted by the joint posterior probability of their parent-child relationships. The random selection of a particular color transition is merely one possible historical event. It is necessary to report the conclusions based on the counting distribution of multiple selections, as well as the duration and range of such transitions.
+
+### Gaussian conditioning for continuous traits
+
+If the observation variable is the leaf length, and the units and growth stages are clearly defined, then the relevant samples can be described using the Brownian motion baseline. Let the time between the child node $c$ and the parent node $v$ be $t$, and let the diffusion variance be $\sigma^2$. 
+
+$$
+X_c\mid X_v=x \sim \mathcal N(x,\sigma^2t).
+$$
+
+ The unit is $\sigma^2$ per square length/time. The increments of each descendant branch are independent, given the state at the given node. The covariance between the two current tips arises from the paths shared between their common ancestors. If the root state is fixed, the $(i,j)$ element of the covariance matrix equals $\sigma^2$ multiplied by the shared duration. If the root also has a prior variance, that term will be added to all covariances. Using tip values as independent estimates of ancestors means that shared branches will be counted multiple times.
+
+### Example 3.7 Replacing leaf serration with length in millimeters
+
+Assume that the root state is precisely defined as $10$ millimeters, with a duration of $2$ for $r\to v$. The observed values at the two tips are $12,16$ millimeters for $A,B$, and $v\to A,v\to B$, with durations of $1,3$ and $\sigma^2=2$ respectively. The root state is given as $X_v\sim\mathcal N(10,4)$. The two offspring branches yield observations with means of $X_v$, and variances of 2 and 6 respectively. Ignoring the normalization constant, the posterior density of $X_v=x$ is proportional to 
+
+$$
+\exp\!\left[-\frac12 \left\{\frac{(x-10)^2}{4}+\frac{(12-x)^2}{2} +\frac{(16-x)^2}{6}\right\}\right].
+$$
+
+ The sum of precisions obtained from the formula (inverse of variance) is $1/4+1/2+1/6=11/12$. The mean and variance are respectively 
+
+$$
+m=\frac{10/4+12/2+16/6}{11/12}=\frac{134}{11}=12.18, \qquad V=\frac{12}{11}=1.091 .
+$$
+
+ Under the aforementioned model and precise input conditions, the interval for $95\%$ is $12.18\pm1.96\sqrt{1.091}$, which approximately corresponds to $[10.13,14.23]$ millimeters. If there is no information available regarding the root node, and we only make inferences based on two subsequent branches, the mean value is $13$, while the variance is $1.5$. This indicates that the observation weights for shorter branches are relatively high. If the leaf length of $A$ also has an independent measurement error variance of $s_A^2$, then the denominator 2 in that observation term should be replaced with $2+s_A^2$. The above intervals do not include errors related to tree and diffusion parameters.
+
+#### Unidentifiable trends without fossil anchors
+
+In contemporary samples, an empirical regression model based on “traits versus node depth” can be used. By substituting time into this model, the covariance associated with branches shared by the target ancestor, along with historical observations, can be omitted. To derive the conditional distribution of the ancestor, the target node can be arranged in blocks within a joint Gaussian model. If the mean and covariance blocks are known, and $C_{YY}$ is invertible, then 
+
+$$
+\begin{aligned} \mathrm E[X_v\mid Y]&=m_v+C_{vY}C_{YY}^{-1}(Y-m_Y),\\ \operatorname{Var}(X_v\mid Y)&=C_{vv}-C_{vY}C_{YY}^{-1}C_{Yv}. \end{aligned}
+$$
+
+ Solve linear systems numerically instead of forming the matrix inverse. The conditional expectation smooths observations under a specified tree process. Estimating $Q$, $\sigma^2$ or trend parameters is a separate problem. Treating reconstructed ancestral nodes as independent measurements in a regression reuses the tip information (Schluter et al., 1997).
+
+#### OU attraction and ancestral means
+
+Let $W_t$ be standard Brownian motion, 
+
+$$
+\mathrm dX_t=-\gamma(X_t-\theta)\,\mathrm dt+\sigma\,\mathrm dW_t,\qquad\gamma>0.
+$$
+
+ $\theta$ represents the central point over the long term for this model; $\gamma$ indicates the strength of the regression. On the branch with length $t$, the conditional mean and variance given by the parent state $x$ are as follows: 
+
+$$
+\begin{aligned} \mathrm E[X_t\mid x]&=\theta+(x-\theta)e^{-\gamma t},\\ \operatorname{Var}(X_t\mid x)&=\frac{\sigma^2}{2\gamma}(1-e^{-2\gamma t}). \end{aligned}
+$$
+
+ At $\gamma\to0$ the model reduces to Brownian motion. As $\gamma t$ grows, the influence of deep ancestors fades. For $\gamma=\log2$ per unit time, the expected deviation from $\theta$ halves in one time unit. Fitted mean reversion alone cannot establish a specific mechanism of selection. One trait, few species, the root prior and measurement error can combine to impede identification (Hansen, 1997).
+
+### Integrating over posterior trees
+
+The complete target can be written as $\Pr(X_v=i\mid Y)=\int\Pr(X_v=i\mid Y,T,\eta)\,p(T,\eta\mid Y)\,\mathrm dT\,\mathrm d\eta$, where $\eta$ contains the process parameters and the root distribution. This representation implies a certain condition: the elements in $v$ within each rooted tree must have a consistent definition. If the goal is to determine “the MRCA of A and B”, then every rooted tree will contain nodes of these types. However, some trees may also contain nodes of type C. If the goal is to identify those branches whose occurrence probability is exactly one, then it is necessary to specify this probability and analyze the state of such branches within the trees involved. The file numbers at each node will result in a mix of different ancestors across the trees.
+
+#### Effects of topology and the outgroup
+
+Keep the branches and traits of the plant instances unchanged. Change the root prior to $\rho_1=0.8$. The upward message remains as $(0.033125,0.039375)$. The posterior probability for a root of 1 becomes 
+
+$$
+\frac{0.8(0.039375)}{0.2(0.033125)+0.8(0.039375)}=0.8262 \quad\text{(about)}.
+$$
+
+ The displayed values with four decimal places certainly cannot be considered as having the same precision as the original data with four decimal places. It is important to report both the settings used and the corresponding probabilities, so that readers can understand how much information the data provides. If the tree is determined solely based on a single trait, and the tree is considered to be error-free and independent of that trait, it’s easy to reach overly simplistic conclusions. When analyzing the evolution of traits, it’s necessary to specify which independent or common evidence the tree is based on, the unit of branch length, the position of the root, the error at the tips, as well as any handling of missing values.
+
+##
+
+# R · Distance between two tips
+
+```{r demo-ch03, echo=TRUE}
+depth <- c(B=6, D=6, x=1)
+sum(depth[c("B","D")]) - 2*unname(depth["x"])
+# 10
+```
+
+# Exercises with solutions
+
+1.  In the case of leaf margins, if the state of $C$ cannot be determined, then assuming all other conditions remain unchanged, we need to find the posterior probability that $v$ equals 0. Explain why the result is consistent with that obtained when only $U_v$ is normalized.
+
+2.  In the original leaf-margin example with complete data, compute the conditional probability of $v=0$ given $r=1$. How does it differ from the marginal probability of $v$?
+
+3.  In the two-state bridge, $\lambda t=0.2$, the two ends are different. Find the probability that there is exactly one transition. What are the other possible values of the count?
+
+4.  In the continuous leaf length example, reduce the duration of $v\to A$ to $0.25$. Keep all other parameters unchanged. Now, calculate the conditional mean and variance of $X_v$.
+
+#### Solution 1
+
+The message indicating the absence of a leaf has a value of 1 for both roots. Since the roots are evenly distributed and the transition matrix is symmetric, the posterior probability when $O_v=(0.5,0.5)$ and $v$ are both 0 is $0.1425/(0.1425+0.0425)=0.7703$. If the root distribution changes, this coincidence generally no longer occurs.
+
+#### Solution 2
+
+The normalization is performed using the $r=1$ row group of the joint table. The probability is $0.00534375/(0.00534375+0.01434375)=0.2714$. The edge probability $0.5897$ encompasses $r=0$ possibilities, thus they are distinct from each other.
+
+#### Solution 3
+
+$x/\sinh x=0.2/\sinh(0.2)=0.9934$. It’s also possible to have odd-number of changes, such as three or five times. The endpoints are only constrained based on parity considerations.
+
+#### Solution 4
+
+The variance of branch A decreases from 2 to 0.5. The overall accuracy is $1/4+2+1/6=29/12$, so the variance becomes $12/29$, with a mean value of $(10/4+24+16/6)(12/29)=350/29=12.07$ millimeters. The information associated with A is closer to the node, resulting in a mean value that approaches 12.
+
+# 3.5 Reporting a tree
+
+High-quality phylogenetics charts must possess clarity and auditability in terms of scale units, criteria for determining roots, time range of sampling, types of support, and coverage of incomplete taxonomic units. This section outlines a list of essential elements for creating publication-quality phylogenetic tree diagrams. It also identifies common logical errors in tree diagrams encountered in empirical studies, such as misinterpreting non-hybrid species as time-based axes, misunderstanding low-support branching as simultaneous evolution, and incorrect interpretation of conditional age reversals. Additionally, this section summarizes the strategies for determining root locations and the criteria for selecting appropriate tree types throughout the chapter.
+
+## Tree legends and reporting
+
+A useful legend should at least help readers who have no knowledge of the project’s background to understand three things: 1) the quantitative differences between the elements in the diagram; 2) the type of repetition or conditional probabilities involved; 3) the range represented by each sample. Below are two examples of how this can be done, along with the conditions under which they are applicable. The first method is used for trees with undetermined root substitutions: “The branch lengths at both ends of the tree are calculated based on the expected number of substitutions per site. The root nodes are used to indicate where substitutions occur. The values next to the nodes represent the percentage of times that substitution occurs in the absence of root splits.” The second method is used for posterior time trees: “The tip coordinates represent the sampling time, with the horizontal axis indicating time in millions of years since the present. Next to each node is the posterior probability that a given tip belongs to a particular lineage. The horizontal lines indicate the range of node ages under certain conditions.” These descriptions only apply when the author actually uses the corresponding methods. If one panel represents likelihood scales, and the other panel represents calendar time, then both panels should be accompanied by scales and textual descriptions.
+
+#### Revising a figure caption
+
+“The leaf at the bottommost position is considered an ancestor.” This can be revised to “This specimen is located on the side corresponding to the root division; the other side contains the remaining specimens that have been collected.” Additionally, it is necessary to provide a basis for reporting the root structure. “This branch undergoes nine changes.” If this refers to the expected number of substitutions when multiplying the branch length by the corresponding length, then it can be rephrased as “Under the given model, this branch is expected to undergo approximately nine substitutions.” It is also important to indicate whether the discrete events were reconstructed using the ancestral state. “Three lines intersecting at one point indicates simultaneous differentiation” can be revised to “This node is a multi-fork structure; the current data does not provide information about the order in which these three lines have branched out.” If the model indeed allows for simultaneous multipleiations, then additional evidence is required. The common approach to this revision is to replace visual descriptions with propositions that can be paired computationally.
+
+#### Checking tree files across programs
+
+Select any two neighboring specimens from the diagram, mark their MRCA, and record the distances from that point to earlier parent nodes. Then, select another pair of distant nodes and check the unit of measurement used in the legend. If the “genetic distance” is used as the legend, ask the method developer whether it refers to the original difference ratio, the distance between nodes after model correction, or the branch length between common ancestors. If the tree is redrawn from a right-angled shape to a circular shape, repeat the above process of checking the paths twice, to see if the conclusions change. A diagram that uses circular angles to indicate time typically requires concentric circles or equivalent notations on the scale for the reader to understand. Topological diagrams without scales are better suited for indicating relationships between entities.
+
+## Diagnosing apparent conflicts
+
+#### Case 1 Confusing two scales
+
+Both panels display the same tip labels and topologies. In the left figure, the branch length per site is replaced with $0.018$ per site. The corresponding duration in the right figure is 3 million years. Can we conclude that the average rate of growth for the entire tree is $0.006$ per site per million years? If two quantities on the same label and the same edge indeed correspond to each other, then this ratio can be used as an estimate of the average rate of growth for that branch. To generalize this result to the entire tree, we need to make assumptions about common rates of growth. If the right figure comes from another species tree, or if the set of leaves corresponding to that edge is different, then the ratio of that branch cannot be calculated directly. It’s important to specify the data and root structure used for each tree, rather than simply comparing the numbers immediately.
+
+#### Case 2 Poor local support
+
+On a rooted five-tip tree, the posterior probability that $AB$ are sisters is $0.55$, while $ABC$ has monophyly probability $0.98$. Must the deeper $ABC$ also be uncertain? Low support for $AB$ can reflect competing resolutions $AC$ and $BC$. All three retain $ABC$. Nesting constrains compatibility on each tree, but uncertainty about a particular split need not propagate to every ancestor. A consensus permitting internal polytomies directly answers whether $ABC$ forms a clade. To infer which two-tip subgroup first acquired the trait, uncertainty about internal resolution matters.
+
+#### Case 3 Sampling and depth
+
+One specimen was collected in 2024, while the other was collected in 2001. If the lineages of these two specimens diverged by the year 1980, then the former specimen would have a longer observation period up to 2024. Whether it belongs to a particular lineage depends on its common ancestors. Therefore, the claim that a “later-collected specimen” implies a “later-formed lineage” is not valid. In the tree with the specimen dates, the ancestor nodes must follow a chronological order in terms of parent-child relationships. Between those two branches that have no direct connection through ancestry, there is no clear order of kinship determined by the order in which they were sampled. If we say that a certain lineage “first appeared in 2024,” it refers to the age of the ancestor that was first observed and inferred, as well as the time at which it was named.
+
+#### Case 4 Misassigned dates
+
+The genetic inference regarding the tree structure is completely accurate. However, the annotation table has swapped the names of samples belonging to two different geographical categories. Any topological or branch length estimates that do not utilize labels can remain unchanged. On the other hand, the monophyly of labels, regional frequencies, and trait mappings will change. If geographical information was used in the fitting of the tree or in the selection of sub-samples, the error could even indirectly affect the structure of the tree itself. Therefore, it is necessary to verify the identities at the tips by comparing the names on the tree with the names recorded in the metadata. Additionally, records of any substitutions should be documented. Compare versions using an order-independent hash of the tip set or a complete list of labels. Vertical order in the drawing can change.
+
+#### Case 5 Negative durations on a summary tree
+
+The posterior summary diagram indicates that the parent group dates back to 7, while the child group dates back to 8. One possible explanation is a mistake in labeling directions or units. Another explanation is that the conditional mean values of groups are calculated separately for different tree subsets. The testing method involves extracting the MRCA age of both sets of leaves from several original posterior trees. If both parents satisfy the condition that the parent precedes the child, then the summary rules need to be re-evaluated. If the original tree itself violates the constraints, it is necessary to determine whether the tree file indicates the year of creation or the current age, as well as what kind of root structure was used and any necessary unit conversions. Setting the negative branches to zero will eliminate this diagnostic signal.
+
+#### Case 6 Color and migration direction
+
+In some studies, all end states are initially colored according to their locations. Then, adjacent colors are merged together, and arrows are used to indicate the transfer of states from one location to another. If only end states are shown in the diagram, then the model lacks information about ancestral states, unsampled regions along the path, and the uncertainty associated with root locations. Given a root node, branch length, and a continuous time transfer process, different end states indicate that there is at least one transfer along the path. In a two-state model, the number of transfers is odd. It is also possible for endpoints to undergo return transfers. Determining group relationships through end-to-end geographical aggregation, as well as identifying the direction, timing, and frequency of individual events, are three distinct tasks. If we only have a colored graph, we can describe it as “the location labels are clustered together in the tree structure.” However, it’s necessary to specify which reference distribution was used to measure this clustering. It’s not possible to determine the migration path solely based on the order of colors used for coloring the nodes.
+
+## Rooting and tree summaries
+
+The rigorous conversion between rooted and unrooted trees, as well as the statistical aggregation of Bayesian/bootstrapping tree sets, is a crucial step in phylogenetic empirical analysis \[Felsenstein, 2004; Heled and Bouckaert, 2013; Drummond and Bouckaert, 2015\]. Table 3.1 compares the mathematical criteria and potential pitfalls associated with various rooting strategies and tree set summarization methods.
+
+Phylogenetic Tree Rooting Methods and Multi-Tree Collection Strategies: A Comprehensive Comparison Table
+
+| Method                                      | Criterion and input                                            | Key assumption                                                  | Strengths and limitations                                                                                                                                |
+|:--------------------------------------------|:---------------------------------------------------------------|:----------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Outgroup rooting                            | Root on the edge separating ingroup and outgroup               | The ingroup is monophyletic relative to the outgroup            | Widely used. A distant outgroup risks long-branch attraction and misleading placement \[Felsenstein, 2004\]                                              |
+| Midpoint rooting                            | Midpoint of the longest tip-to-tip path                        | Comparable mean rates on both sides                             | Requires no external taxon. Rate differences and ancient samples can displace the root                                                                   |
+| Clock rooting and tip dating                | Maximize dated-tip likelihood or $R^2$                         | Sampling spans measurable evolution with temporal signal        | Useful with ancient DNA and rapidly evolving lineages \[Rambaut et al., 2016\]. Structure correlated with dates may mimic signal \[Murray et al., 2016\] |
+| Nonreversible rooting and Rootstrap         | Fit an asymmetric twelve-rate generator                        | Departure from detailed balance $\pi_i q_{ij}\neq \pi_j q_{ji}$ | Uses sequences alone. Weak signal gives broad root confidence sets \[Cherlin et al., 2018; Minh et al., 2020b\]                                          |
+| Strict or majority-rule consensus (MRC)     | Keep compatible splits at frequency $p=1$ or $p>0.5$           | Marginal split frequencies summarize agreement                  | Extended MRC adds compatible splits greedily. Soft polytomies can remain \[Felsenstein, 2004\]                                                           |
+| Maximum clade credibility (MCC)             | Choose the sampled tree maximizing $\prod_{C\in T} P(C\mid Y)$ | Sampled trees contain a representative topology                 | Common output of `BEAST TreeAnnotator`. Common ancestor heights avoid negative lengths from conditional means \[Heled and Bouckaert, 2013\]              |
+| Conditional clade distributions (CCD0/CCD1) | Use a directed acyclic graph of subsplits to obtain a MAP tree | First-order conditional independence of subsplits               | Can assign mass to plausible topologies absent from a finite chain \[Drummond and Bouckaert, 2015\]                                                      |
+
+# Chapter summary
+
+1\. Counting identities for binary trees. A fully resolved rooted binary tree with $n$ tips has $n-1$ internal nodes, $2n-2$ directed edges and $n-2$ nontrivial proper clades. Its unrooted counterpart has $n-2$ internal nodes of degree three, $2n-3$ undirected edges and $n-3$ nontrivial internal splits \[Semple and Steel, 2003\].
+
+2\. Tree-Thinking principle: The relative distance between relatives is determined solely by the depth of the order of common ancestors on the rooted tree. This has nothing to do with the vertical or circular arrangement of leaves on the diagram. Any extant sister lineages have undergone exactly the same amount of physical evolution since their common ancestor \[Baum et al., 2005\].
+
+3\. Crown age, stem age, and summary node heights: The crown age refers to the most recent common ancestor age of all extant (or sampled) members within a particular lineage. The stem age represents the age at which this lineage diverged from its extant sister lineages (must have $t_{\mathrm{stem}} > t_{\mathrm{crown}}$). When aggregating the posterior time trees, the CA heights are evaluated unconditionally across the entire set of posterior trees $\mathrm{MRCA}(C)$. This ensures that the age relationships between ancestors and descendants are strictly maintained \[Heled and Bouckaert, 2013\].
+
+# Exercises and worked solutions
+
+### Q1
+
+Using node names in Figure 3.1 and ignoring tip order, compare the relatedness of B and D with that of B and O. How do A and C compare with A and D?
+
+<details>
+<summary>Show solution</summary>
+
+We have $\mathrm{MRCA}(B,D)=x$ and $\mathrm{MRCA}(B,O)=r$. Since $x$ descends from $r$, B and D are closer. A and C and A and D both meet at $x$, so the two pairs are equally close by this criterion.
+
+</details>
+
+### Q2
+
+A reader interprets `(A:3,B:3)u:2` as showing that A and B diverged two years ago. What does the 2 actually measure? What information would date their common ancestor?
+
+<details>
+<summary>Show solution</summary>
+
+The 2 is the length of the branch from $u$ to its parent. Dating requires time units and a temporal anchor or evidence from a calibrated clock. Here the tips date to 2020 and the path from A to $u$ spans three years, placing $u$ in 2017.
+
+</details>
+
+### Q3
+
+Use Equation (3.1) to calculate $d(B,D)$. Then sum the edges on the path from B to D and check the distance matrix.
+
+<details>
+<summary>Show solution</summary>
+
+$h(B)=h(D)=6,h(x)=1$, giving $6+6-2=10$. The individual branch lengths are $3+2+3+2=10$.
+
+</details>
+
+### Q4
+
+Display the tips as O, D, C, B, A without changing labels, groups or lengths. What happens to the root, clades, pairwise distances and positions of tips on the page?
+
+<details>
+<summary>Show solution</summary>
+
+Rotating nodes preserves the root, every clade and all pairwise path lengths. Only the vertical order of tips changes.
+
+</details>
+
+### Q5
+
+Add tip E outside the descendants of $u$ but among the descendants of $x$. Can the MRCA of A, B and E be younger than $u$? Can its calendar date precede $x$?
+
+<details>
+<summary>Show solution</summary>
+
+It cannot be younger. The MRCA of A, B and E is either a strict ancestor of $u$ or $x$ itself. It is also $x$ or a descendant of that node, so it cannot be older than $x$. If E could lie anywhere in the tree, the upper bound would need reconsideration.
+
+</details>
+
+### Q6
+
+A report gives posterior support 0.99, node date 2017 and a $95\%$ HPD interval of 2010–2019. Why might a strongly supported clade have such an uncertain age?
+
+<details>
+<summary>Show solution</summary>
+
+The value 0.99 measures support for the descendants forming a clade. The age interval concerns its position in time. Strong grouping evidence can coexist with imprecise calibration and uncertain clock rates.
+
+</details>
+
+### Q7
+
+Two contemporaneous sequences have distance $0.030$ with no known rate or calibration. Give two different pairs $(r,t)$ producing this distance.
+
+<details>
+<summary>Show solution</summary>
+
+Both $r=0.003,t=5$ and $r=0.0015,t=10$ satisfy $2rt=0.030$. Rates are measured in substitutions per site per year, and $t$ counts years from the common ancestor to sampling.
+
+</details>
+
+# Further reading
+
+- Chapters 2–3 of \[Semple and Steel, 2003\] develop $X$-trees, split systems and Buneman’s theorem. For common tree-reading errors see \[Baum et al., 2005\] and \[Gregory, 2008\]. Chapter 3 of \[Yang, 2014\] and Chapters 2 and 6 of \[Drummond and Bouckaert, 2015\] discuss counting trees and representing time trees.
+
+- Gene tree – Relationships between species trees, fossil calibration, and posterior summaries: \[Maddison, 1997\] A systematic analysis was conducted to identify the sources of inconsistencies within the gene tree nested within the species tree. \[Parham et al., 2012\] International standards were established for defining the lower boundaries of the calibration range for paleontological fossils. \[Heled and Bouckaert, 2013\] The methods for calculating negative branch origins and CA heights in posterior time tree summaries were rigorously proven to be valid. \[Cherlin et al., 2018\] The recognizability of the root direction of the tree under the irreversible substitution model was also discussed.

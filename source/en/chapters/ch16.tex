@@ -1,0 +1,168 @@
+\chapter{Historical evidence and molecular clocks}
+\runhead{Historical evidence and molecular clocks}
+\section{Three clocks in influenza history}
+
+\subsection*{Epidemic records, lineages and antigenic clusters}
+
+In literature on seasonal influenza, there are typically three dates associated with the emergence of certain groups of viruses. The first date refers to the time when the surveillance system first reported samples from these groups. The second date represents the estimated time when these groups share a common ancestor, based on genetic analysis. The third date marks the time when a particular antigenic phenotype was first observed. The evidence required for each of these dates involves different types of data: sampling records, phylogenetic models, and phenotypic observations. There is no reason to expect these three dates to coincide perfectly. Influenza A virus has a segmented genome. When discussing the history of pandemics in 1918, 1957, 1968, and 2009, the dates of these outbreaks are based on public health records. However, the actual origins of these events may have varied over time, with different segments having different dates and host-related histories. The various models proposed for explaining the origin of the 1918 influenza outbreak illustrate how sparse historical data and host-related factors can affect our understanding of these events [Worobey et al., 2014]. The origins of each segment are earlier than the dates recorded in any given sample, and it is not possible to determine with precision the time when each combination of events first occurred.
+
+\subsection*{Seasonal tree shape and source–sink hypotheses}
+
+Some seasonal H3N2 samples exhibit a structure with a long-lasting main trunk and numerous short branches. Readers can directly determine which branches have produced offspring at later times based on the diagram. As for whether these disappeared branches truly became extinct, or whether they served as sources in certain geographical regions over time, as well as the reasons behind genetic mutations, these questions still require comparison with sampling data and epidemiological records [Russell et al., 2008]. The main trunk is defined based on samples from later periods. Therefore, it is not appropriate to use this path determined by future offspring to evaluate historical predictions at earlier times.
+
+\subsubsection*{Example 16.1. Retrospective selection of a trunk}
+
+In the 2010 cross-section, there were five abstract lineages that coexisted at the same time. Researchers first examined the samples from 2020, then selected those lineages that still had descendants. They then returned to the 2010 situation to analyze the characteristics of these lineages. Such diagrams are useful for understanding the history of successful lineages. If it is claimed that these characteristics can predict future continuation, then it is necessary to provide information about the characteristics of the other four lineages, as well as the available classifications from that year, and any information related to the unknown outcomes.
+
+\section{Historical HIV specimens}
+
+\subsection*{Time constraints from historical samples}
+
+[Worobey et al., 2008] Various early historical documents from Kinshasa were compared, including records from the years 1959 and 1960. These documents were collected at approximately the same time, yet the genetic differentiation between them is quite significant. This indicates that diversity already existed in samples from earlier periods, thereby providing constraints on the rate and time scale of evolution, independent of modern samples. The data supports a divergence history that predates clinical identification, but it fails to provide details regarding the individuals, locations, and exact dates of the initial events.
+
+\subsection*{Historical specimens and model parameters}
+
+If the old material is located at a deeper branch of the tree, its inclusion may alter both the root position and the sampling range, as well as the corresponding nearest common ancestor. If it only affects a nearby branch, its contribution may be related to independent date information. Historical materials may also have shorter comparable intervals and larger measurement errors. Therefore, extending the interval boundaries doesn’t necessarily mean that the model becomes worse; it might actually reveal uncertainties that were previously underestimated in the original model.
+
+\section{Hosts and geography in veterinary examples}
+
+\subsection*{Geographic spread and landscape genetics}
+
+[Biek et al., 2007] Research on the spatial genetic patterns associated with raccoon rabies. “Distance” can refer to the straight-line distance between points, the length along traversable paths, or the length of tree paths between two samples. These three measures do not have the same unit of measurement. If samples are clustered along roads, there may be a correlation between straight-line distance and genetic distance, but this correlation could be influenced by sampling accessibility. It is also not valid to consider all pairs of distances as independent samples, as each location could appear in multiple pairs.
+
+\subsubsection*{Example 16.2. From map coordinates to distances}
+
+Ten locations provide $\binom{10}{2}=45$ unordered distances. If only the coordinates of the first location are incorrect, then all nine distances will be shifted together. The errors are calculated based on 45 separate records, ignoring locations that share common features. If we want to determine the exchangeability of labels, it’s important to clarify whether the substitutions refer to specific locations, regions, or independent samples.
+
+\subsection*{Host labels and ancestral hosts}
+
+The hosts of leaves are recorded in the sampling data. The hosts of internal nodes are typically estimated using discrete trait models. Taking canine parvovirus or other polyhosted arboviruses as examples, there are three important questions that need to be addressed: in which animals were the samples observed, what kind of hosts did the pathogens originally belong to, and whether different hosts maintain independent cycles over time. It’s possible that some host categories may not even be present in the model’s state space, thereby making it impossible for the model to assign probabilities to those categories.
+
+\section{Unusual branch lengths}
+
+\subsection*{Long branches in coronavirus studies}
+
+[Markov et al., 2023] Various evolutionary patterns during the pandemic were discussed. A prominent long branch was identified, and the unit of branch length was determined. The long branches on the tree may have arisen due to long periods of time, high rates of evolution, or both. If certain lineages were not sampled, there would be fewer nodes on the graph that could separate these long branches. The history of a particular host species may only be one possible explanation. There is no record of exactly how many hosts a long branch actually passed through.
+
+\subsection*{Unusual counts under a Poisson model}
+
+It is assumed that a purely teaching model operates at a normal rate. Within the specified interval, 8 independent changes were expected to occur. However, in reality, only 2 such changes occurred. When the expectation is fixed, the probability of low-probability events is 
+\eqline{P(K\le2)=e^{-8}(1+8+8^2/2)\simeq0.01375.}
+ It measures the degree of compatibility between the observation and a given model with a specific rate. If the rate is estimated based on a small number of samples, or if the branch is chosen after considering all branches, then using this probability would be too optimistic. If the expected value itself has a posterior distribution, it should be calculated by taking the average, rather than using a point estimate alone.
+
+\section{Substitution spectra and clock assumptions in mpox}
+
+The average rate for individual changes encompasses various types of alterations. If certain types of alterations are influenced by specific cellular processes, their distribution over time may differ. Studies related to host APOBEC3-related editing mechanisms indicate that, in addition to comparing the total number of alterations, it is also necessary to distinguish between the types of alterations and the number of sites that can be altered [O’Toole et al., 2023]. These editing mechanisms provide support for the underlying processes, but it cannot be assumed that each individual change corresponds to a specific contact event.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig101.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 16.1} Schematic diagram of substitution spectrum and segmented clocks. Changes from different sources may result in varying time distributions. The segmented fitting in the diagram does not impose a fixed number of substitutions per host during transmission.\end{minipage}\par\medskip
+
+\subsubsection*{Example 16.3. The opportunity denominator}
+
+In category A, there are 100 observable locations, of which 8 have changed. In category B, there are 900 locations, with 18 locations changing. The total number of events in category A is smaller, but the proportion per location is 0.08, compared to 0.02 in category B. If the comparable sets of locations change between the two periods, this can lead to differences in the overall count.
+
+\section{Ebola in Guinea and historical continuity}
+
+[Keita et al., 2021] The reports on the outbreak in Guinea in 2021 reveal a close genetic connection between this outbreak and previous outbreaks in West Africa. There are two key pieces of evidence. First, it is important to determine which historical samples the virus has been associated with over time. Second, the cumulative differences observed are less than what would be expected if the virus had continued to evolve at the same rate as before over time. Both pieces of evidence support the idea that the virus has been present for a long time before reappearing. However, the tree structure alone does not provide information about the specific individuals or the entire process of transmission.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig102.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 16.2} Morphological and molecular clock data provide answers to different questions. The figure on the right illustrates that the observed differences over a certain historical period are less than what would be expected if we simply extrapolated based on previous clock predictions. For a more detailed explanation, please refer to the epidemiological data in [Keita et al., 2021].\end{minipage}\par\medskip
+
+\subsection*{Combining evidence across studies}
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-6\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.23841\tabwidth}>{\raggedright\arraybackslash}p{0.39120\tabwidth}>{\raggedright\arraybackslash}p{0.37039\tabwidth}}
+\toprule
+\color{teal}\bfseries Case & \color{teal}\bfseries Additional evidence & \color{teal}\bfseries Remaining uncertainty \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Influenza & Segment histories across seasons & Exact first appearance of a combination \\[2pt]
+HIV & Independently dated historical specimens & First event or earliest case \\[2pt]
+Rabies & Geography and genetic structure & Routes in unsampled regions \\[2pt]
+Coronaviruses & Many changes on some branches & History within a long branch \\[2pt]
+Monkeypox virus & Types of change and background opportunities & Number of host transitions \\[2pt]
+Ebola virus & Historical links and short genetic paths & Identity of a source individual \\[2pt]
+\end{longtable}
+\endgroup
+
+\section{Comparing historical explanations}
+
+\subsection*{Defining comparable hypotheses}
+
+If both explanations lead to a branch that is exceptionally short, then it is necessary to determine the respective probabilities of producing such differences. Suppose there are two simplified models $H_1,H_2$, where the expected number of independent changes over a certain period of time is 2 for one model, and 8 for the other. Both models are described using the Poisson distribution. Taking observations $K=2$, then 
+\eqline{\frac{P(K=2\mid H_1)}{P(K=2\mid H_2)} =\frac{e^{-2}2^2/2!}{e^{-8}8^2/2!}=\frac{e^6}{16}\simeq25.21.}
+ This ratio only takes into account the probabilities of two simple models occurring at the same observation point. Compared to the low-probability calculations mentioned earlier in this chapter $P(K\le2\mid H_2)$, it requires the identification of a competing model, and utilizes the probability of exactly observing 2 models. Mixing these two concepts together can lead to confusion between model testing and comparisons between models.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-6\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31286\tabwidth}>{\raggedright\arraybackslash}p{0.38586\tabwidth}>{\raggedright\arraybackslash}p{0.30128\tabwidth}}
+\toprule
+\color{teal}\bfseries Prior for \cellmath{H_1} & \color{teal}\bfseries Posterior odds \cellmath{H_1:H_2} & \color{teal}\bfseries \cellmath{P(H_1\mid K=2)} \\
+\midrule
+\endhead
+\bottomrule\endfoot
+0.50 & \cellmath{25.21:1} & 0.962 \\[2pt]
+0.10 & \cellmath{2.80:1} & 0.737 \\[2pt]
+0.01 & \cellmath{0.255:1} & 0.203 \\[2pt]
+\end{longtable}
+\endgroup
+
+The table above assumes the existence of only these two mutually exclusive, exhaustive simple models. If the rate is not predetermined, but rather chosen through observations and fitting, then the proportions in the table cannot be directly interpreted as evidence ratios. For models with unknown parameters, Bayesian comparisons require appropriate prior distributions to be considered.
+
+\subsection*{Reporting uncertainty in historical inference}
+
+If the node date $T$ corresponds to the year 2007 in one set of posterior samples, and approximately 2011 in another reliable calibration set, then the 95\% confidence interval obtained from the first analysis only reflects the posterior uncertainty under the conditions of the first set of samples. The shift that occurs after changing the calibration method is due to model sensitivity. Combining the minimum and maximum endpoints of these two intervals can provide a range description, but it does not automatically result in a new 95\% confidence interval.
+
+\subsubsection*{Example 16.4. Total variance for dates}
+
+Both models have equal weights. The posterior standard deviations of their nodes over time are both 1 year, with mean values of 2007 and 2011 respectively. The average value of the models is 2009, while the average condition variance is 1. The variance between the conditional means is $[(2007-2009)^2+(2011-2009)^2]/2=4$. The total variance is 5, and the standard deviation is $\sqrt5\simeq2.24$ years. Even though the mean value is quite central, the posterior distribution may still have a very low density around 2009. The equal weights used here are merely for illustrative purposes.
+
+\section*{Chapter summary}
+
+Both time, branching, and spatial inferences are based on the scope of the samples and the model itself. Valuable historical evidence often imposes constraints on multiple interpretations simultaneously, yet it still retains elements that are not easily identifiable.
+
+\section*{Exercises and worked solutions}
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 16.1}\quad\ignorespaces
+
+If adding future samples makes the inferred common ancestor older, must the earlier estimate have been wrong?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Not necessarily. Adding a deeply divergent lineage can change both the target tip set and its common ancestor.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 16.2}\quad\ignorespaces
+
+Can geographic separation between closely related samples establish a direct route of movement?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Multiple routes, intermediate locations and event orders may fit the same data. Reconstruction of ancestral states depends on sampling coverage and the transition model.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 16.3}\quad\ignorespaces
+
+The two historical examples depart from their clocks in opposite directions. Is this a contradiction?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+They use different reference clocks, observation periods and biological processes. Identify each reference model before comparing the sources of deviation.
+
+\par\smallskip
+
+\section*{Further reading}
+
+For [Worobey et al., 2008] and [Keita et al., 2021], write down one conclusion based on direct observation and one conclusion that relies on models.

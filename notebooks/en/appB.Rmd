@@ -1,0 +1,98 @@
+---
+title: "Glossary and notation"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+# Population genetics and coalescent theory
+
+Standard Definitions of Key Terms in Population Genetics and Coalescent Processes
+
+| Topic                  | English term                        | Definition                                                                                                                                                                                                    |     |
+|:-----------------------|:------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----|
+| Effective size         | Effective population size ( $N_e$ ) | Size of an ideal Wright–Fisher population matching the drift variance, inbreeding rate or coalescent rate of the population studied \[Wright, 1931; Ewens, 2004\].                                            |     |
+| Phase                  | Haplotype & gametic phase           | Alleles at linked sites on one chromosome form a haplotype. Phasing assigns alleles at heterozygous sites to homologous chromosomes.                                                                          |     |
+| The Kingman coalescent | Kingman coalescent                  | In the large diploid population limit with fixed sample size, $k$ lineages coalesce at rate $1/(2N_e)$ per pair and $\binom{k}{2}/(2N_e)$ overall \[Kingman, 1982\].                                          |     |
+| Infinite sites         | Infinite-sites model                | Each new mutation falls at a previously unchanged site. With very many sites and a very low per-site rate, reversals and parallel changes are excluded \[Watterson, 1975\].                                   |     |
+| Frequency spectrum     | Site frequency spectrum (SFS)       | Counts of segregating sites by derived copy count $i\in\{1,\dots,n-1\}$. The unfolded spectrum requires polarization, whereas folding combines classes by minor count $\min(i,n-i)$.                          |     |
+| Linkage                | Linkage disequilibrium (LD)         | Nonrandom association between alleles, measured by covariance $D_{AB}=p_{AB}-p_A p_B$ or squared correlation $r^2$. Under recombination it decays as $(1-r)^t$.                                               |     |
+| Lineage sorting        | Incomplete lineage sorting (ILS)    | Polymorphism persists across successive population splits. Gene copies may coalesce in a deeper ancestor and yield a topology different from the species tree \[Maddison, 1997; Degnan and Rosenberg, 2009\]. |     |
+| Ancestry graphs        | ARG and tree sequence               | An ancestral recombination graph describes shared descent and exchange. A tree sequence stores local trees and variants compactly. Simplification may discard event history \[Kelleher et al., 2016\].        |     |
+
+# Molecular evolution and substitution models
+
+Standard Definitions of Professional Terms in Molecular Sequence Evolution and Continuous-Time Markov Models
+
+| Topic              | English term                                             | Definition                                                                                                                                                                                                                         |     |
+|:-------------------|:---------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----|
+| Homology           | Orthologs & paralogs                                     | Orthologs diverged through speciation, paralogs through duplication and xenologs through horizontal transfer \[Fitch, 1970\].                                                                                                      |     |
+| Saturation         | Substitution saturation                                  | Multiple and reverse changes drive observable differences toward a composition-dependent limit, eroding information about deep branch lengths and topology.                                                                        |     |
+| Generator          | Instantaneous rate matrix ( $Q$ )                        | Infinitesimal transition rates $Q=(q_{ij})$ of a continuous-time chain have off-diagonal entries $q_{ij}\ge 0$, diagonal entries $q_{ii}=-\sum_{j\neq i}q_{ij}$ and transition probabilities $P(t)=\exp(Qt)$.                      |     |
+| Reversibility      | Time reversibility & detailed balance                    | Equilibrium $\boldsymbol{\pi}$ satisfies $\pi_i q_{ij}=\pi_j q_{ji}$. Forward and reverse fluxes match. Under a stationary reversible model without clock constraints, likelihood is invariant to rerooting \[Felsenstein, 1981\]. |     |
+| Site rates         | Among-site rate variation (ASRV)                         | Sites with different constraints may evolve at different rates. Models include a mean-normalized discrete gamma ($+\Gamma_k$) and FreeRate mixtures $+R_k$ \[Yang, 1994\].                                                         |     |
+| Heterotachy        | Heterotachy & covarion                                   | Rates at a homologous site change across branches or periods as constraints shift. Covarion models allow transitions between rate classes \[Tuffley and Steel, 1998; Kolaczkowski and Thornton, 2004\].                            |     |
+| Ascertainment      | Ascertainment bias correction                            | When only variable sites are observed, divide each column likelihood by the probability of being variable to correct the upward bias in lengths \[Lewis, 2001\].                                                                   |     |
+| Rate ratio         | Nonsynonymous/synonymous rate ratio ( $\omega=d_N/d_S$ ) | Nonsynonymous and synonymous rates are normalized by their respective opportunities. $\omega<1$ suggests purifying selection, $\omega=1$ is neutral and $\omega>1$ suggests diversifying selection \[Goldman and Yang, 1994\].     |     |
+| Episodic selection | Episodic positive selection                              | Positive selection at particular sites on a subset of historical branches, potentially followed by renewed constraint \[Zhang et al., 2005; Murrell et al., 2012\].                                                                |     |
+
+# Phylogenetic trees and comparative methods
+
+Phylogenetic Tree: Graph Theory, Molecular Clocks, Comparative Statistics, and Standards for Defining Phylodynamics Concepts
+
+| Topic                  | English term                                     | Definition                                                                                                                                                                                                                     |     |
+|:-----------------------|:-------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----|
+| Groups                 | Monophyletic, paraphyletic & polyphyletic groups | A clade contains an ancestor and all its descendants. A paraphyletic group omits some descendants. A polyphyletic grouping excludes the most recent common ancestor of its members.                                            |     |
+| Splits                 | Split (bipartition) & four-point condition       | Removing an edge partitions tips into two nonempty sets $A\mid B$. A metric admits a tree with nonnegative lengths exactly when every quartet satisfies $d_{ij}+d_{kl}\le\max(d_{ik}+d_{jl},d_{il}+d_{jk})$ \[Buneman, 1971\]. |     |
+| Crown and stem ages    | Crown age & stem age                             | Crown age dates the most recent common ancestor of sampled or living members. Stem age dates the split from the nearest extant sister group, with $t_{\mathrm{stem}}>t_{\mathrm{crown}}$.                                      |     |
+| Long branches          | Long-branch attraction (LBA)                     | In the Felsenstein zone two long nonsister edges flank a short internal edge. Convergence may outweigh shared history and mislead parsimony or misspecified likelihood \[Felsenstein, 1978a\].                                 |     |
+| Effective prior        | Effective (induced) calibration prior            | The realized distribution of node times after combining calibrations, the tree prior and temporal ordering. Inspect it in a prior-only run \[Heled and Drummond, 2012\].                                                       |     |
+| Reconstruction         | Reconstructed birth–death process                | The branching process restricted to sampled tips and their ancestors, after unsampled and extinct side branches are removed \[Nee et al., 1994; Louca and Pennell, 2020\].                                                     |     |
+| Comparative regression | Phylogenetic independent contrasts (PIC) & PGLS  | Independent contrasts whiten observations. Generalized least squares uses covariance induced by ancestry to account for correlated errors \[Felsenstein, 1985b; Martins and Hansen, 1997\].                                    |     |
+| Concordance            | Gene & site concordance factors (gCF, sCF)       | The proportion supporting an internal edge among decisive gene trees (gCF) or informative quartet sites under parsimony or likelihood (sCF/uSCF) \[Minh et al., 2020a; Mo et al., 2023\].                                      |     |
+| Sampling bias          | Preferential sampling                            | Sampling effort varies with incidence, violating independence of sampling times and population size in the conventional conditional coalescent and potentially biasing effective size \[Karcher et al., 2016\].                |     |
+
+# Pathogen evolution, bacterial typing and viromes
+
+**Intrinsic mutation rate vs. evolutionary substitution rate (Mutation Rate $\mu$ vs. Substitution Rate $r$)** The former is the probability of a biochemical mismatch or an insertion or deletion per base per genome replication cycle (units $\mathrm{s/n/c}$). It depends on polymerase fidelity, exonucleolytic proofreading such as that of coronavirus nsp14-ExoN, and host processes including mismatch repair and APOBEC3-mediated deamination. The latter counts substitutions accumulated or fixed at the population level per site per year. Generation time, effective population size, transmission bottlenecks and the strength of natural selection also influence this rate \[Holmes, 2009\].
+
+**Quasispecies and the error threshold** The quasispecies model describes how mutation and the contributions of different genetic states jointly determine the frequency distribution. In a single-peak approximation without back mutation, a boundary solution can assign zero frequency to the master sequence. This alone does not imply extinction of the population.
+
+**Clonal interference and solitary traveling wave solutions for fitness problems** In large populations with little recombination, beneficial mutations that arise on different genetic backgrounds compete. In the traveling-wave model, the rate of asexual adaptation varies slowly with $\ln N$ instead of scaling linearly with $N$. The fitness distribution has a Gaussian bulk of width satisfying $\mathrm{Var}[k]=V/s$. The establishment of new mutations at its stochastic leading edge determines the wave speed in this model \[Rouzine et al., 2003; Rouzine, 2021\].
+
+**Time dependence of rate estimates** Observation and calibration windows of different durations can produce systematically different rate estimates. A negative association across studies does not establish a strict universal power law across taxa \[Duchêne et al., 2014\].
+
+**Antigenic cartography** The Multidimensional Scaling method, with threshold-based deletion penalties, is used to map the HI or neutralizing titer matrices into low-dimensional Euclidean spaces. This approach ensures that each antigen unit corresponds to a doubling in dilution titer. This technique helps to visually highlight the inconsistency between genetic continuous variation and the hierarchical transitions between antigen clusters \[Smith et al., 2004\].
+
+**Ribosomal markers** Bacteria and archaea are often characterized by comparing 16S rRNA sequences. Eukaryotic cells, on the other hand, are typically characterized by comparing 18S rRNA sequences. For fungi, ribosomal ITS sequences are commonly used as barcodes. The actual resolution of these analyses depends on the species group and the reference materials used \[Schoch et al., 2012\].
+
+**Core genome multi-site sequencing (cgMLST)** Core genome MLST extends traditional seven-gene typing to standardized allele identifiers for thousands of single-copy core loci, such as the 2,891-locus scheme for the Mycobacterium tuberculosis complex. It combines portable naming across laboratories with fine resolution of outbreak clusters \[Maiden et al., 2013; Kohl et al., 2018\].
+
+**Metatranscriptomics** The observable set of RNAs in the mixed sample is determined by both the biological origin and the process of observation.
+
+**Segmental reassortment and ancestral reassortment graphs (ARG)** The process of generating chimeric organisms through the exchange of genomic segments between segmented genomes within co-infected cells is determined by the interactions between end RNA packaging signals and the functions of trans-segmental proteins. The ancestral reassortment graph is explicitly encoded as a directed acyclic time network, which includes nodes for reverse coalescence and nodes for reassortment events. This network visually represents the combined genealogical history of all segment trees \[Lowen, 2018; Müller et al., 2020; Barrat-Charlaix et al., 2022\].
+
+**Sign epistasis** The direction of one factor’s effect reverses with the state of another factor. When both effects reverse direction, the interaction is called reciprocal sign epistasis.
+
+**Protein phenotypes and representations** Experimental phenotypic measurements, linguistic model representations, and evolutionary outcomes in natural populations have different dimensions and underlying foundations. See Chapter 15 for more details.
+
+# Notation and overlapping terminology
+
+When reading the literature, if you encounter the same letter multiple times (especially $D$, $K$, $\lambda$, or “evolution rate”), it is necessary to verify the level of input data, the normalized denominator, and the null model. Table B.4 provides a quick reference guide for retrieving and interpreting these key statistical measures throughout the book.
+
+The entire book covers topics related to high-frequency evolution, comparisons, and phylogenetic statistics formulas. It also includes information on input levels and a comprehensive table of entries with the same names.
+
+| Statistic                                                       | Input and units                                                 | Definition or denominator                                                                           | Null and distinctions                                                                                                                          |
+|:----------------------------------------------------------------|:----------------------------------------------------------------|:----------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------|
+| Tajima $D$                                                      | $n$ homologous sequences from one population                    | $(\widehat{\theta}_\pi-\widehat{\theta}_W)/\sqrt{\widehat{\mathrm{Var}}}$                           | Mean near $0$ for neutral infinite sites at constant size. Tests the within-population spectrum \[Tajima, 1989\]                               |
+| Patterson $D$ (ABBA–BABA)                                       | Four taxa $((P_1,P_2),P_3),O$                                   | $(N_{\mathrm{ABBA}}-N_{\mathrm{BABA}})/(N_{\mathrm{ABBA}}+N_{\mathrm{BABA}})$                       | Expectation $0$ under a tree with symmetric ILS. Assesses asymmetric sharing \[Durand et al., 2011\]                                           |
+| Fritz–Purvis $D$                                                | Rooted tree with lengths and a binary trait                     | $\frac{\sum d_{\mathrm{obs}}-\bar{d}_{\mathrm{BM}}}{\bar{d}_{\mathrm{rand}}-\bar{d}_{\mathrm{BM}}}$ | $D=0$ for Brownian threshold clustering and $D=1$ for random allocation. Measures binary phylogenetic signal \[Fritz and Purvis, 2010\]        |
+| Likelihood ratio $D$ (LRT)                                      | Nested log likelihoods $\hat{\ell}_0,\hat{\ell}_1$              | $D = 2(\hat{\ell}_1 - \hat{\ell}_0)$                                                                | Regular interior limit $\chi^2_{\Delta\mathrm{df}}$ or boundary mixture $\chi^2$                                                               |
+| Hudson $F_{\mathrm{ST}}$ vs. $d_{XY}$                           | Multilocus frequencies in two groups                            | $F_{\mathrm{ST}}=1-\frac{\bar{h}_W}{\bar{h}_B}$ . $d_{XY}=\bar{h}_B/L$                              | Relative differentiation $F_{\mathrm{ST}}$ depends on within-group diversity. $d_{XY}$ is absolute per-site divergence \[Bhatia et al., 2013\] |
+| Blomberg $K$ vs. Pagel $\lambda$                                | Species tree with lengths and a continuous trait                | Variance ratio $K\in(0,\infty)$ and off-diagonal scaling $\lambda\in[0,1]$                          | $\lambda=0$ gives a star, $\lambda=1$ and $K=1$ give Brownian benchmarks \[Pagel, 1999a; Blomberg et al., 2003\]                               |
+| Pybus–Harvey $\gamma$                                           | Calibrated ultrametric tree of extant taxa                      | Standardized center of branching in lineage time                                                    | Under complete Yule sampling $\gamma\sim\mathcal{N}(0,1)$. $\gamma<0$ suggests early splits \[Pybus and Harvey, 2000\]                         |
+| Mutation $\mu$, substitution $r$, diversification $\lambda-\mu$ | Per site per generation, per site per year, per lineage per Myr | Replication errors, clock slopes and net lineage growth                                             | Molecular rate, diversification rate and the tip statistic DR measure distinct processes \[Title and Rabosky, 2019\]                           |
+| RF and gCF/sCF                                                  | Splits of two trees or sets of genes and sites                  | $|\Sigma_1\triangle\Sigma_2|$ or the fraction supporting one edge                                   | RF compares two topologies. Concordance measures heterogeneity behind an individual edge \[Minh et al., 2020a\]                                |

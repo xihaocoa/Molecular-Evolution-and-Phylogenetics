@@ -1,0 +1,180 @@
+---
+title: "Molecular phenotypes and measurement"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+# 15.1 Sequence, structure and phenotype
+
+The same amino acid sequence can exhibit different phenotypes under different conditions. Structural measurements, in vitro readings, results at the cellular level, and the proportions observed in populations all involve different units and sources of error. In population genetics, fitness refers to a particular organism’s relative contribution to the offspring within a given environment. Sometimes, a measurable phenotype is used as a proxy for fitness. When interpreting these measurements, it’s important to determine which proxy was used, in what context the measurements were taken, and whether there is independent evidence linking this proxy to the desired outcome.
+
+## Representing sequence space
+
+If there is $q$ possible state for each position, then there are $q^L$ different ordered strings of length $L$. This number represents the size of the Cartesian product, and should not be interpreted as a actual number of distinct types. The Hamming distance between two strings of the same length and identical structure is defined as 
+
+$$
+d_H(x,y)=\sum_{\ell=1}^{L}\mathbf 1\{x_\ell\ne y_\ell\}.
+$$
+
+ It only recognizes a few differences between various elements, without realizing which of these differences is more important for the phenotype. By assigning a measurement value to each string, we can define functions that operate on a discrete space. Two-dimensional or three-dimensional landscapes are typically just projections or slices within a defined context.
+
+## Additivity, magnitude epistasis and sign epistasis
+
+Fitted using the binary factor $A,B\in\{0,1\}$ to $y=\beta_0+\beta_A A+\beta_B B+\beta_{AB}AB$. Substituting values into the four-grid table one by one 
+
+$$
+\beta_0=y_{00},\quad \beta_A=y_{10}-y_{00},\quad \beta_B=y_{01}-y_{00},\quad \beta_{AB}=y_{11}-y_{10}-y_{01}+y_{00}.
+$$
+
+ If $\beta_{AB}\ne0$ holds, then the effect depends at least in terms of magnitude on the background. If $\beta_A(\beta_A+\beta_{AB})<0$ holds, then the direction of A’s effect flips depending on B. When conditions for B also apply, it constitutes an inverse symbolic dominance relationship. In cases where one of the values is exactly zero, it’s necessary to determine how to handle draws. A simple four-grid representation is insufficient to fully capture the patterns in higher-dimensional spaces.
+
+### Example 15.1. Four means and a saturated model
+
+By using the four-parameter model, it is possible to accurately pass through four points. The degree of freedom for the residuals is $4-4=0$. In this case, the goodness of fit is equal to 1, and it doesn’t have any independent validation value. To quantify noise, repeated measurements or error models provided by external sources are required. If the four readings share the same reference, then the covariance resulting from common disturbances must also be taken into account.
+
+# 15.2 Measurement scale and apparent interaction
+
+## From two state weights to a sigmoid
+
+Let the two-state equilibrium in the folded state F and the unfolded state U serve as an abstract example. Define the molar free energy difference $\Delta G=G_F-G_U$. The temperature $T$ is measured in Kelvin, with the molar gas constant $R$ being used as the constant. The weights associated with the two states are proportional to $e^{-G_F/(RT)}$ and $e^{-G_U/(RT)}$, respectively. Divide this by the total value, and then divide both the numerator and denominator by the weight of the folded state 
+
+$$
+P_F=\frac{e^{-G_F/(RT)}}{e^{-G_F/(RT)}+e^{-G_U/(RT)}}= \frac1{1+e^{\Delta G/(RT)}} .
+$$
+
+ If using single-molecule energy, then the denominator should be replaced with $k_BT$. Molar energy and single-molecule constants cannot be paired directly. $\Delta G=0$ is assigned to $P_F=1/2$. If the literature defines it as $G_U-G_F$, then the positive or negative sign before the exponent should be adjusted accordingly.
+
+![Molecular phenotypes and measurement · 100](../images/en-100.webp)
+
+**Figure 15.1** A dimensionless diagram showing equilibrium in two states. The horizontal axis represents $z=\Delta G/(RT)$. The same lateral movement can lead to different longitudinal changes depending on the context.
+
+## Specifying the measurement scale
+
+Using $g(z)=1/(1+e^z)$, there is $g'(z)=-g(z)[1-g(z)]$. Therefore, the absolute value of the slope at the steepest point is $1/4$. Near the boundaries, the slope approaches 0. If the two factors contributing to the latent variable sum up to $a,b$, and these values add up to zero, then the difference on the observed scale remains 
+
+$$
+\epsilon=g(z+a+b)-g(z+a)-g(z+b)+g(z).
+$$
+
+ In the second-order Taylor expansion, the constants cancel out, leaving only the quadratic terms $g''(z)ab$. Therefore, the presence of interactions between readings does not necessarily mean that there is direct interaction between the underlying energy terms. Global non-linearities and interactions between specific locations require additional evidence \[Otwinowski et al., 2018\].
+
+# 15.3 Agreement between measurements
+
+## Separating signal and noise
+
+In papers on Deep Mutant Scanning (DMS), numerous phenotypic measurements are often reported. When interpreting these data, it is necessary to distinguish between individual measurements, relative benchmarks, inter-individual differences, and statistical model inferences. Some measurements can be replicated under certain conditions, but it cannot be guaranteed that they will maintain the same size and direction after being placed in a different context. Experimental-informed codon models incorporate external preference information into evolutionary models, allowing us to determine whether this information can help explain the distribution of natural sequences \[Bloom, 2014\].
+
+### Example 15.2. Correlated errors from a shared reference
+
+Suppose readings $Y_1,Y_2$ and a common reference $C$ are mutually independent with variances 4, 4 and 1. Let $D_1=Y_1-C,D_2=Y_2-C$. Then $\operatorname{Var}(D_i)=5$ and $\operatorname{Cov}(D_1,D_2)=1$. The mean of the two differences has variance $(5+5+2)/4=3$, whereas an independence calculation gives only 2.5. For $D_1-D_2$ the reference cancels and the variance is 8. Ignoring dependence can bias uncertainty in either direction.
+
+## Correlation and agreement
+
+If one set of predictions is always twice the value of the other set, plus an additional 10, and these two sets of predictions are not identical, then the Pearson correlation coefficient will be exactly 1. This indicates a significant systematic error in the predictions. It’s recommended that when reading such articles, one should also consider the calibration lines, the magnitude of errors, the range of predictions, and the independence of the validation set. If a paper only reports results based on extreme subsets, it’s important to understand how those subsets were selected for analysis.
+
+# 15.4 Covariation, generative models and protein language models
+
+## Shared ancestry and phylogenetic correlation
+
+Suppose there are samples from two families, respectively. Within each family, the two binary features are conditionally independent of each other. In Family A, the probability of both features being present is 0.9, while in Family B, it’s 0.1. If the weights are equally divided between the two families, the probability of both features being present at the same time is $(0.81+0.01)/2=0.41$. The product of the probabilities for each individual feature is 0.25. Based solely on the frequency of their simultaneous occurrence, it would be misleading to assume a direct relationship between the two families.
+
+## Connecting model outputs to the question
+
+| Model or data                 | Direct target                                        | Independent validation                              |
+|:------------------------------|:-----------------------------------------------------|:----------------------------------------------------|
+| Phenotype data                | Relative measurements under specified conditions     | Compatibility of contexts, batches and scales       |
+| Potts models and DCA          | Statistical dependence across sequences              | Accounting for shared ancestry and indirect effects |
+| Variational generative models | Latent features or probabilities under training data | Coverage of families and periods                    |
+| Protein language models       | Statistical patterns of symbols in context           | Independence of labels from pretraining             |
+| Phenotype models              | Scores or probabilities for a defined outcome        | Independent, temporally valid calibration           |
+
+Language models learn about sequential patterns, while embedding refers to numerical vectors that describe context. The distance between two vectors depends on the model layer, representation, and scale. This distance cannot be directly used as the antigen unit mentioned in Chapter 12, nor does it equal the branch length. In the literature, terms like EVE, EVEscape, and ESM correspond to different modeling objectives. Therefore, it’s not appropriate to interpret a set of scores based solely on the name of the model \[Hie et al., 2021; Thadani et al., 2023\].
+
+#### Two challenges of extrapolation
+
+The extrapolation of time requires ensuring that the validation samples are available in both the training data and label formats. Additionally, it is necessary to ensure that the validation targets do not appear in the training data due to their similarity to related samples. Both conditions can occur simultaneously, or only one of them needs to be met. If the test set used in the retrospective study was already involved in the pre-training process, then it is necessary to discuss the extent to which the results can be transferred to new situations, even if the downstream labels have never been seen by the model.
+
+# 15.5 Prediction error
+
+## Attenuation by measurement error
+
+If we are interested in the relationship between a real continuous variable $X$ and the outcome $Y$, with actual observations being $W=X+U$. Here, $U$ and $X,Y$ are independent variables, both having a mean of zero. Thus, $\operatorname{Cov}(W,Y)=\operatorname{Cov}(X,Y)$ becomes true, and $\operatorname{Var}(W)=\operatorname{Var}(X)+\operatorname{Var}(U)$ also holds true. Treating $W$ as a non-error explanatory variable, the slope of the linear regression will become 
+
+$$
+\beta_W=\frac{\operatorname{Cov}(W,Y)}{\operatorname{Var}(W)} =\beta_X\frac{\operatorname{Var}(X)}{\operatorname{Var}(X)+\operatorname{Var}(U)}.
+$$
+
+ If the variance of the true differences is 4, and the variance of measurement errors is 1, then the decay factor is $4/5$. This represents the classic additive error model for explanatory variables. If errors occur in the response variables, or if the errors are related to the true values, the deviations don’t necessarily follow the same pattern. When comparing results across experiments, it’s useful to mark the sources of error on both the x-axis and y-axis using graphs.
+
+## Mean error and group-specific bias
+
+Let the model prediction be $\hat y_i$, the actual measurement be $y_i$, and let $e_i=\hat y_i-y_i$ represent the difference between the predicted value and the actual value. Express the error as the sum of the deviation from the relative average value and the overall shift. Square expand the expression. The cross-term disappears due to $\sum_i(e_i-\bar e)=0$ 
+
+$$
+\frac1n\sum_i e_i^2=\bar e^2+\frac1n\sum_i(e_i-\bar e)^2.
+$$
+
+ If the error is $(-2,-2,2,2)$, the average signed error is zero, but the mean squared error is still 4. If the error is $(2,2,2,2)$, the mean squared error remains 4. However, the problem stems entirely from overall offsets. Whether these two types of errors occur again under different sample contexts is an important question to consider when evaluating the ability of extrapolation.
+
+## Paired comparisons of correlated models
+
+If models A and B are evaluated on the same set of samples, then the loss difference $D_i=L_{i,A}-L_{i,B}$ must be defined for each sample individually. When the samples are independent of each other, the standard error of $\bar D$ can be estimated by dividing the sample standard deviation of $D_i$ by $\sqrt n$. However, if the samples belong to the same population and are highly similar, and thus not independent of each other, then factors related to the group level need to be taken into consideration.
+
+### Example 15.3. Weighting individuals and families
+
+Family A has 90 records, and the average difference in losses between Model A and Model B is $-0.02$. Family B has 10 records, with a difference of $+0.10$. When calculated on average across all records, the result is $-0.008$. When calculated using equal weights for both families, the result is $+0.04$. The former approach considers the expected performance based on another sample drawn from the existing records, while the latter approach assigns equal weights to each family. Changing the objective can significantly affect the ranking of the models.
+
+# Chapter summary
+
+Before engaging in any reporting activities, it is essential to clarify the scales and references involved. Reading data, representing models, establishing structural relationships, and understanding the natural history all belong to different levels of evidence.
+
+# R · Interaction and scale
+
+```{r demo-ch15, echo=TRUE}
+y <- c(2,4,6,12)
+contrast <- function(x) sum(x*c(1,-1,-1,1))
+c(raw=contrast(y), log_scale=contrast(log(y)))
+```
+
+# Exercises and worked solutions
+
+### Q1
+
+The four cell means are 2, 4, 6 and 12. Find the interaction on the original and log scales.
+
+<details>
+<summary>Show solution</summary>
+
+On the original scale the interaction is $12-4-6+2=4$. On the log scale it is $\ln(24/24)=0$.
+
+</details>
+
+### Q2
+
+Given $z=\Delta G/(RT)$, why is $z$ in the exponent dimensionless?
+
+<details>
+<summary>Show solution</summary>
+
+Both numerator and denominator have units of energy per mole. Convert kilojoules and joules to a common unit first.
+
+</details>
+
+### Q3
+
+Two sets of readings have correlation one. Can they be used interchangeably?
+
+<details>
+<summary>Show solution</summary>
+
+Correlation may suffice for ranking. For absolute agreement also examine the slope, offset, scale and measurement error.
+
+</details>
+
+# Further reading
+
+\[Otwinowski et al., 2018\] Can be read in conjunction with the second-order expansion described in this chapter. \[Bloom, 2014\] Can be understood in relation to the codon models discussed in Chapter 6.

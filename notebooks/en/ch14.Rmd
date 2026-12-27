@@ -1,0 +1,197 @@
+---
+title: "Recombination and reassortment"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+# 14.1 Histories of different genomic regions
+
+## Two units of inheritance
+
+Homologous recombination can produce different genealogies across intervals of one continuous nucleic acid molecule. Reassortment concerns changes in the ancestry of whole genomic segments. In either case, a sample may have different closest relatives in different regions. The local trees and ancestral recombination graphs of Chapter 1 accommodate multiple histories.
+
+#### Physical and statistical origins
+
+In the observed data, it is common to find lineages that closely resemble a certain segment of genetic history. However, it is not always possible to determine the true origin of these lineages. To consider a sampled sequence as a direct ancestor, additional evidence is required. Different segments share hosts, geographical locations, and temporal structures, which can lead to uneven distributions of genetic combinations. The observed preferences in combinations cannot be solely attributed to common exposure, selection, or sampling methods.
+
+## Concatenated bootstrap support and agreement between regions
+
+Let the two possible topologies be $T_A,T_B$. When optimizing parameters for each independent segment separately, the total log-likelihood for the same topology remains constant, and this value is equal to the sum of the log-likelihoods for each individual segment. Denote this as $\Delta_g=\ell_g(T_A)-\ell_g(T_B)$.
+
+| Region                | $\ell_g(T_A)$ | $\ell_g(T_B)$ | $\Delta_g$ |
+|:----------------------|:--------------|:--------------|:-----------|
+| I                     | $-100$        | $-122$        | $+22$      |
+| II                    | $-85$         | $-77$         | $-8$       |
+| Common topology total | $-185$        | $-199$        | $+14$      |
+
+The overall preference is for $T_A$, but the second segment prefers $T_B$. If both segments are allowed to use the optimal topology, then the total value would be $-177$. Increasing the degree of freedom can improve the maximum likelihood, but it’s not appropriate to simply declare that a certain event has occurred based on this improvement alone. When using the same branch length parameter across different segments, the individual optimal values for each segment cannot be directly added together.
+
+# 14.2 Interpreting local differences
+
+## Distance, similarity and topology
+
+Sliding window diagrams can show how the similarity between different ranges changes over time. Neighboring windows share many columns, so the points on adjacent curves are highly correlated. Changes in local rates, composition, or missing values can cause the similarity curves to intersect, but this does not necessarily change the optimal topology. Conversely, truly different histories may go unnoticed in the tree structure due to insufficient information available in the signal columns. Parallelograms in network diagrams do not represent signals; they do not indicate any specific direction of events \[Huson and Bryant, 2006; Lole et al., 1999\].
+
+## Parameters and degrees of freedom in segmented models
+
+If $\ell_k$ represents the log-likelihood for the $k$ nd interval, then $p_K$ represents the number of free parameters included in the model. $S$ represents an approximate sample size used in the analysis. A common criterion for small-sample adjustments is 
+
+$$
+\mathrm{AIC}_c(K) = -2\sum_{k=1}^{K}\ell_k(\hat{\tau}_k,\hat{\mathbf{l}}_k) + \frac{2 p_K S}{S - p_K - 1}, \qquad (14.1)
+$$
+
+Here, $2p_K S/(S-p_K-1)=2p_K+2p_K(p_K+1)/(S-p_K-1)$ refers to the complexity penalty associated with the standard AIC method, along with adjustments for limited sample sizes. The use of this approach requires $S>p_K+1$. The determination of the optimal breakpoint location, site-related factors, and boundary parameters complicates the definition of effective degrees of freedom. The information criterion provides a relative ranking of the candidate models, but it does not represent the probability of events. When different mechanisms share certain fitting characteristics, it is necessary to consider the issue of recognizability separately.
+
+### Example 14.1. The scale of a penalty term
+
+Suppose $S=100$, with $\ell=-120,p=5$ for the simple model and $\ell=-115,p=9$ for the complex model. Their AIC values are 250 and 248. Adding $60/94$ and $180/90$ gives AIC $_c$ values of about 250.64 and 250. The difference is small. One more parameter without improved fit would eliminate the slight advantage of the complex model.
+
+# 14.3 Incompatible splits and tree operations
+
+## Compatibility of splits
+
+For two rooted branches $A\mid A^c$ and $B\mid B^c$ on the same tip set, if at least one of the four intersections $A\cap B,A\cap B^c,A^c\cap B,A^c\cap B^c$ is empty, then it is possible to place the two edges on the same tree. When all four intersections contain leaves, choosing any one of them results in a conflicting quad. Consider cases $12\mid34$ and $13\mid24$: the four intersections contain exactly 1, 2, 3, and 4 respectively.
+
+## Rotation, pruning and regrafting
+
+Rotating nodes in a tanglegram can remove crossings without changing splits. Subtree pruning and regrafting (SPR) changes connectivity. For a given root and move definition, the rSPR distance is the minimum number of moves that transforms one rooted tree into another. This is a graph optimization result. History may alter the same relationship repeatedly or change branch lengths alone, so there is no universal correspondence between the minimum number of moves and the number of events.
+
+## Two meanings of MCC
+
+In Bayesian tree summaries, “maximum clade credibility” refers to the credibility of the most significant branching structure. In comparing historical documents, a “maximally compatible clade” refers to groups of species that cannot be further divided under defined compatibility rules. When reading a paper, it’s important to understand the full term used. The former term describes a group of trees as a whole, while the latter describes the parts that can be jointly explained among multiple input trees \[Barrat-Charlaix et al., 2022\].
+
+![Recombination and reassortment · 99](../images/en-099.webp)
+
+**Figure 14.1** There are two ways of representing network models and tree-based conflicts. When looking back in time, a sample can have different ancestral paths in different regions. It’s important to distinguish between the inferred objects in the graph and the actual characters observed in the samples.
+
+# 14.4 A joint coalescent and reassortment model (`BEAST 2 CoalRe`)
+
+If we use an ancestral network $\mathcal G$ to represent the history of multiple segments, then by tracing back along the inheritance paths of the specified segments, we can obtain the tree structure that represents those segments. Different segments are not inherently independent of each other; some paths can share common origins. Below is a hypothetical model discussed by \[Müller et al., 2020\]. In calendar terms, $N_e(t)$ should be understood as a unified time scale. The specific scale factor and time units must be consistent with the definitions given in the model.
+
+## Backward-time hazards in a coalescent with reassortment
+
+The segmented virus consists of $M$ independent segments. At time step $t$ (counting from the present to the past), the set of surviving ancestral networks is $\mathcal{L}(t)$. Among these networks, the $l \in \mathcal{L}(t)$ th network possesses a non-empty subset of active gene segments $\mathcal{S}_l \subseteq \{1,\dots,M\}$. This indicates that only those segments belonging to $\mathcal{S}_l$ have survived into the final sample. The other segments, which have no descendants, do not contribute to the likelihood of the observations. Therefore, they can be ignored during further analysis. Within the infinitesimal inverse time interval $[t, t+\mathrm{d}t)$, the state of the network is determined by two competing continuous-time Markov point processes (Figure 14.1a).
+
+1.  Pairwise coalescence. There are currently $k(t) = |\mathcal{L}(t)|$ active lineages in the network. Any pair $l_1, l_2$ can coalesce at the standard Kingman rate for a time-varying effective population size. The ancestral lineage carries the union of their segment sets $\mathcal{S}_{\mathrm{new}} = \mathcal{S}_{l_1} \cup \mathcal{S}_{l_2}$. For any segment satisfying $g \in \mathcal{S}_{l_1} \cap \mathcal{S}_{l_2}$, the same event is also an internal coalescent node of the embedded segment tree $\mathcal{T}_g$. The total coalescence rate is 
+
+$$
+\lambda_{\mathrm{coal}}(t) = \frac{\binom{k(t)}{2}}{N_e(t)}. \qquad (14.2)
+$$
+
+2.  The event of division is recorded in the ancestral network. Let $\rho$ represent the base rate of events per unit time for each lineage in the model. A simplified symmetric model distributes the currently inherited $m=|\mathcal S_l|$ ancestral segments equally among two sources, with each segment having an equal probability of being assigned to either side. There are $2^m$ possible distributions, where exactly two of them result in all segments being assigned to the same side, thereby preventing the creation of two ancestral paths that carry both types of information. Therefore, the retention ratio in this model is $1-2/2^m$. 
+
+$$
+\lambda_{\mathrm{reassort}, l} = \rho \left(1 - 2^{1 - |\mathcal{S}_l|}\right), \qquad \Lambda_{\mathrm{reassort}}(t) = \rho \sum_{l \in \mathcal{L}(t)} \left(1 - 2^{1 - |\mathcal{S}_l|}\right). \qquad (14.3)
+$$
+
+Let $P\bigl(\mathcal{G} \mid N_e(t), \rho\bigr)$ be the network prior density defined by Equations (14.2)–(14.3). The complete network $\mathcal{G}$ determines the embedded rooted time tree $\mathcal{T}_g(\mathcal{G})$ for every segment $g \in \{1,\dots,M\}$. The joint posterior for the segment alignments $\{\mathbf{X}_1,\dots,\mathbf{X}_M\}$ therefore involves a product of standard Felsenstein pruning likelihoods 
+
+$$
+P\bigl(\mathcal{G}, \rho, N_e, \boldsymbol{\theta} \mid \mathbf{X}_{1:M}\bigr) \propto \left[\prod_{g=1}^{M} P\bigl(\mathbf{X}_g \mid \mathcal{T}_g(\mathcal{G}), \boldsymbol{\theta}_g\bigr)\right] P\bigl(\mathcal{G} \mid N_e, \rho\bigr) P(\rho, N_e, \boldsymbol{\theta}). \qquad (14.4)
+$$
+
+#### Terms of the network posterior
+
+Each term in the product represents the likelihood of the data for that segment, given the underlying network, the corresponding segment tree, and the substitution parameters. The network prior describes how mergers and splits occur randomly. The last term represents the joint prior of the process and substitution parameters. Conditional independence allows for multiplication, but when combined with common networks, segments tend to be correlated. The probability terms in the formula describe whether events can cause branching in the ancestral lineages within the model. These probabilities cannot be directly equated with the detection rates obtained from finite-data analysis.
+
+# 14.5 What each type of evidence establishes
+
+| Published approach | Evidence                                | Remaining uncertainty                             |
+|:-------------------|:----------------------------------------|:--------------------------------------------------|
+| Neighbor-Net,PHI   | Conflicting splits or compatibility     | Complete directed history                         |
+| 3SEQ,RDP5          | Local departures from a common history  | Whether sampled references are the actual parents |
+| GARD               | Improved fit of separate trees          | Whether rate variation has been excluded          |
+| GiRaF,TreeKnit     | Discordant and compatible subtrees      | Whether one mechanism explains all conflict       |
+| TreeSort           | Dates and distances against a reference | Validity of the reference tree or clock           |
+| CoalRe             | Model-based posterior over networks     | Exact recovery of unsampled history               |
+
+Various methods, when using the same alignment method, the same reference tree, or the same missing pattern, tend to yield correlated results. Treating the number of analysis methods as an independent number can exaggerate the significance of the results. Compared to simply averaging the values, a more explanatory approach would be to determine which assumptions have changed, and how that affects the conclusions drawn from the analysis.
+
+# 14.6 Dependence in multi-tree comparisons
+
+## Dependence from shared objects
+
+When there are $m$ trees in total, the distance matrix consists of $m(m-1)/2$ unordered pairs of trees. If the overall resolution of one tree is lower than that of the other trees, then it will affect $m-1$ trees simultaneously. Treating each number as a separate entity doesn’t eliminate the error caused by this tree. To distinguish between the overall deviation of a particular object and the closeness of certain pairs of trees, Exercise 07 provides an algebraic method for eliminating row effects.
+
+### Example 14.2. One difference counted three times
+
+Suppose there are four rooted four-leaf plants. The first three of them support the value $AB\mid CD$, while the fourth supports the value $AC\mid BD$. The six RF distances are arranged in the order $12,13,14,23,24,34$, and the resulting sequence is $0,0,2,0,2,2$. All three non-zero values are related to the fourth plant. Even if these plants are all observed accurately, these three comparisons still do not reveal any three independent historical events.
+
+## Pooling before or after comparison
+
+Consider three topologies $T_1,T_2,T_3$. The frequencies of each of the two groups of trees are both $(0.6,0.4,0)$. If we only consider the most common topology, their distances are zero. By randomly selecting one tree from each group, the expected RF distance would be 
+
+$$
+E(d_{\mathrm{RF}})=0(0.6^2+0.4^2)+2[2(0.6)(0.4)]=0.96.
+$$
+
+ A non-zero “inter-group average distance” can even occur when two distributions are identical. This reminds us that we must also consider the average distance within each group. If each group follows the same distribution and is independent of each other, then the average distance within each group will be the same, which is 0.96. Reporting only the absolute values across groups reveals how the width of the distributions themselves and the differences between them interact.
+
+## Adjusting for within-group variation
+
+With only three possible resolved quartets, let the two probability vectors be $p,q$. The distance between different trees is 2 and between identical trees is 0. Independent draws from the two groups have expected distance $D_{pq}=2(1-\sum_i p_iq_i)$. Similarly we obtain $D_{pp},D_{qq}$, so 
+
+$$
+D_{pq}-\tfrac12(D_{pp}+D_{qq})=\sum_i(p_i-q_i)^2.
+$$
+
+ This example uses a special type of equidistant three-point space. It cannot be simply applied to any complex tree distance measurement. It also cannot be equated with the probability of certain biological processes occurring. Finite sample estimation also requires consideration of whether the same tree is excluded within the group, as well as how the correlation between posterior chains affects the error estimation.
+
+## Matching tip sets
+
+Suppose the first tree has labels from A to E, while the second tree only has labels from A to D. If the common parts between the two trees are identical, then the RF for the common-tip sets will be 0. This result does not take into account the position of label E. If different intersections are used for each pair of trees, some comparisons may involve only three labels, while others may involve hundreds of labels. Even if each pair of trees is normalized, it’s still impossible to capture all the relationships that haven’t been observed. Reporting the number of common leaves, resolution, and any agreed-upon splitting methods can help make these differences more transparent.
+
+# Chapter summary
+
+Inter-tree conflicts provide evidence related to genetic history. Division, distance, local models, network nodes, and historical events all have different units of measurement and analysis.
+
+# R · Agreement between independent tree draws
+
+```{r demo-ch14, echo=TRUE}
+p <- c(0.8,0.1,0.1)
+q <- c(0.6,0.3,0.1)
+c(agree=sum(p*q), disagree=1-sum(p*q))
+```
+
+# Exercises and worked solutions
+
+### Q1
+
+How does an incorrectly matched tip label affect a comparison of trees?
+
+<details>
+<summary>Show solution</summary>
+
+A mismatch can make identical topologies appear to conflict. Reproducing the conflict with methods that share the same label error cannot eliminate this explanation.
+
+</details>
+
+### Q2
+
+Can identical topologies with different branch lengths rule out recombination?
+
+<details>
+<summary>Show solution</summary>
+
+No. Local rate heterogeneity can explain the differences in length. Distinct histories may also produce no detectable change in topology if sources are closely related or the data contain little information.
+
+</details>
+
+### Q3
+
+Can the probability of drawing different trees from two distributions be interpreted as a reassortment rate?
+
+<details>
+<summary>Show solution</summary>
+
+No. The probability is dimensionless. A rate generally has units of events per lineage per unit time and depends on a process model.
+
+</details>
+
+# Further reading
+
+For explanations regarding segmentation models and methods, please refer to \[Kosakovsky Pond et al., 2006b; Lam et al., 2018; Martin et al., 2021\]. Information on tree comparisons and network models can be found in \[Nagarajan and Kingsford, 2011; Barrat-Charlaix et al., 2022; Müller et al., 2020; Markin et al., 2025\].

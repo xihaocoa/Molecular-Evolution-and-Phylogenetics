@@ -1,0 +1,416 @@
+\begingroup
+\setcounter{fchapsection}{0}
+\foundationtitle{数学基础}
+\fsection{一}{集合、求和与组合计数}
+\fintro{分子演化分析中的计数对象包括样本、序列、比对位点、样本对和树的分支。确定统计量的取值范围与分母，首先需要明确所用的集合及其索引。}
+\fhead{集合与指示函数}
+若 $A$ 和 $B$ 为有限集合，$A\cup B$ 表示至少属于二者之一的元素构成的集合，$A\cap B$ 表示二者共有的元素构成的集合。记集合 $A$ 的元素个数为 $|A|$。交集中的元素被重复计数一次，因此
+\[
+|A\cup B|=|A|+|B|-|A\cap B|.
+\]
+条件 $E$ 的指示函数 $\mathbf 1\{E\}$ 在条件成立时取 1，否则取 0。设 $x_{i\ell}$ 表示样本 $i$ 在比对第 $\ell$ 列的状态。若两个样本在全部 $L$ 列均有确定的状态，则成对差异数为
+\[
+K_{ij}=\sum_{\ell=1}^{L}\mathbf 1\{x_{i\ell}\ne x_{j\ell}\}.
+\]
+求和号下、上方分别指定索引的起点和终点。对任意数列 $a_1,\dots,a_L$，有 $\sum_{\ell=1}^La_\ell=a_1+\cdots+a_L$，$\prod_{\ell=1}^La_\ell=a_1\cdots a_L$。空和定义为 0，空积定义为 1。
+
+\fhead{排列与组合}
+从 $n$ 个不同元素中无放回地选取 $k$ 个元素，有序结果数为 $n(n-1)\cdots(n-k+1)$。每个包含 $k$ 个元素的子集可按 $k!$ 种次序排列。消除次序造成的重复计数后，组合数为
+\[
+\binom nk=\frac{n!}{k!(n-k)!},\qquad
+n!=\prod_{j=1}^n j,\qquad 0!=1 .
+\]
+令 $k=2$ 可得 $\binom n2=n(n-1)/2$。若距离满足 $d_{ij}=d_{ji}$，则求和范围 $i<j$ 恰好覆盖全部无序样本对各一次。
+
+\fexample{II-1}{核苷酸多样性的两种等价计算}
+图 I-2 中的 4 份标本共有 $\binom42=6$ 个无序对。按 AB、AC、AD、BC、BD、CD 排列，成对差异数依次为 2、6、6、6、6、2。在每对均有 $L=40$ 个有效位点时，平均成对差异数 $\bar K$ 及每位点核苷酸多样性 $\hat\pi$ 为
+\[
+\bar K=\frac{\sum_{i<j}K_{ij}}{\binom n2}=\frac{28}{6}=\frac{14}{3},
+\qquad
+\hat\pi=\frac{\bar K}{L}=\frac{28}{240}=\frac7{60}\approx0.1167.
+\]
+按列计数可得到相同结果。对于两种状态的拷贝数分别为 $k$ 和 $n-k$ 的列，异状态样本对共有 $k(n-k)$ 个。4 个简约信息位点各贡献 $2\times2$ 对，4 个单例位点各贡献 $1\times3$ 对，合计 $4\times4+4\times3=28$。这种等价性源于有限求和次序的交换。
+\fnote{符号约定}{$=$ 表示相等，$\approx$ 表示近似相等，$\propto$ 表示相差一个与所考察变量无关的比例因子。通常以 $\theta$ 表示总体参数，以 $\hat\theta$ 表示由样本构造的估计量或其观测值。}
+
+\fsection{二}{指数函数、对数函数与微积分}
+\fhead{指数与对数}
+设 $a>0$ 且 $a\ne1$。若 $a^y=x$，则 $y=\log_a x$。以自然常数 $e$ 为底的对数称为自然对数，记作 $\ln x$。当 $x,y>0$ 时，由指数运算法则可得
+\[
+\ln(xy)=\ln x+\ln y,\qquad
+\ln(x/y)=\ln x-\ln y,\qquad
+\ln(x^r)=r\ln x.
+\]
+上述恒等式使概率的连乘可以转化为对数的累加。在似然计算中，取自然对数既能保持正数间的大小关系，又可减轻大量小概率连乘引起的数值下溢。
+
+\fexample{II-2}{几何衰减与半衰期}
+设每个单位时间结束时某一数量保留原值的 $90\%$，则 $t$ 个单位时间后保留比例为 $0.9^t$。当 $t=40$ 时，保留比例约为 0.01478。令保留比例为 $1/2$，得
+\[
+0.9^t=\frac12\quad\Longrightarrow\quad
+t\ln 0.9=\ln(1/2)\quad\Longrightarrow\quad t=\frac{\ln(1/2)}{\ln0.9}\approx6.58 .
+\]
+若过程仅在整数时刻更新，则保留比例首次不超过一半的时刻为第 7 个单位时间末。
+
+\fhead{导数、链式法则与局部近似}
+函数 $f$ 在 $x$ 处的导数为差商在增量 $h$ 趋于零时的极限。以 $f(x)=x^2$ 为例，
+\[
+f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}{h}
+=\lim_{h\to0}\frac{2xh+h^2}{h}=2x .
+\]
+当 $h$ 足够小时，$f(x+h)\approx f(x)+f'(x)h$。在 $x=3$ 处取 $h=0.01$，平方值的变化量近似为 $6\times0.01=0.06$，精确变化量为 $0.0601$。二者之差为二阶项 $h^2$。
+\[
+\frac{d}{dx}\ln x=\frac1x,\qquad \frac{d}{dx}e^x=e^x,\qquad
+\frac{d}{dx}f(g(x))=f'(g(x))g'(x).
+\]
+最后一个等式为链式法则。以 $\ln(1-p)$ 为例，外层对数函数在 $1-p$ 处的导数为 $1/(1-p)$，内层函数的导数为 $-1$，故复合函数的导数为 $-1/(1-p)$。
+
+\fhead{定积分与速率的时间累积}
+将时间区间 $[0,T]$ 分为若干小段。用第 $j$ 段内一点 $t_j^*$ 的速率 $r(t_j^*)$ 乘以时长 $\Delta t_j$，得到该段累积量的近似值。对可积速率函数，分割趋于精细时的和为
+\[
+b=\lim_{\max_j\Delta t_j\to0}\sum_j r(t_j^*)\Delta t_j=\int_0^T r(t)\,dt .
+\]
+若前 2 年和后 3 年的速率分别为每位点每年 0.003 和 0.001 次替换，则每位点期望替换数为 $b=0.003\times2+0.001\times3=0.009$。时段平均速率为每位点每年 $b/T=0.0018$ 次替换。该平均数以各段持续时间为权重。
+
+\fsection{三}{条件概率、全概率公式与贝叶斯公式}
+\fhead{事件的联合概率与条件概率}
+设 $\Omega$ 为随机试验的样本空间，事件 $A$、$B$ 为其中的可测子集。若 $P(B)>0$，则在 $B$ 已发生条件下 $A$ 的概率定义为
+\[
+P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+\]
+据此得到乘法公式 $P(A\cap B)=P(A\mid B)P(B)$。若 $P(A\cap B)=P(A)P(B)$，称 $A$ 与 $B$ 相互独立。互斥事件则满足 $A\cap B=\varnothing$，此时 $P(A\cup B)=P(A)+P(B)$。两个概率均大于零的互斥事件不独立。
+
+\fhead{全概率分解与条件概率的反演}
+设 $H_1,\ldots,H_m$ 为样本空间的一个划分，各事件两两互斥、并集为 $\Omega$，且 $P(H_i)>0$。由于 $E$ 可分解成互斥的 $E\cap H_i$，对 $P(E)>0$ 有
+\[
+P(E)=\sum_{i=1}^m P(E\mid H_i)P(H_i),\qquad
+P(H_j\mid E)=\frac{P(E\mid H_j)P(H_j)}{\sum_{i=1}^m P(E\mid H_i)P(H_i)}.
+\]
+第二式为贝叶斯公式。$P(H_j)$ 是先验概率，$P(E\mid H_j)$ 是给定假设时观测到证据的概率，$P(H_j\mid E)$ 是结合观测证据后的后验概率。
+
+\fexample{II-3}{分类器的灵敏度与阳性预测值}
+在 1,000 个模拟样本中，50 个含有目标信号。记 $H$ 为含有目标信号，$+$ 为判定阳性。分类结果见表 II-1。
+\ftable{表 II-1}{目标信号状态与判定结果的交叉分布}
+{\centering\begin{tabular*}{.79\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+实际状态 & 判定阳性 & 判定阴性 & 合计\\\midrule
+存在信号 $H$ &40&10&50\\
+无信号 $\bar H$ &95&855&950\\\midrule
+合计 &135&865&1,000\\\bottomrule\end{tabular*}\par}
+灵敏度为 $P(+\mid H)=40/50=0.8$，假阳性率为 $P(+\mid\bar H)=95/950=0.1$。以样本比例估计基率 $P(H)=0.05$，阳性预测值为
+\[
+P(H\mid +)=\frac{0.05\times0.8}{0.05\times0.8+0.95\times0.1}
+=\frac{40}{135}\approx0.2963.
+\]
+灵敏度以存在信号的样本为分母，阳性预测值以判定阳性的样本为分母。当灵敏度和假阳性率固定时，基率下降会降低阳性预测值。
+
+\fhead{条件独立与共同祖先}
+设祖先状态 $Z$ 等概率取 0 或 1。给定 $Z$，两个后代的状态相互独立，且各自以 0.9 的概率保留祖先状态。两后代均为 0 的概率为 $0.5(0.9)^2+0.5(0.1)^2=0.41$，而两个边缘概率的乘积为 $0.5^2=0.25$。给定共同祖先状态时的独立性不保证边缘独立性。若两后代均为 0，则祖先为 0 的后验概率为 $0.405/0.41\approx0.9878$。
+
+\fsection{四}{随机变量、期望和方差}
+\fhead{概率质量函数与概率密度}
+随机变量 $X$ 将随机试验的结果映射为实数。离散型随机变量通过概率质量函数 $p(x)=P(X=x)$ 描述，满足 $p(x)\ge0$ 且 $\sum_xp(x)=1$。连续型随机变量若有密度 $f(x)$，则
+\[
+P(a<X\le b)=\int_a^b f(x)\,dx,\qquad
+\int_{-\infty}^{+\infty} f(x)\,dx=1 .
+\]
+累积分布函数定义为 $F(x)=P(X\le x)$。在密度连续处，$F'(x)=f(x)$。连续分布在单点的概率为零。密度值可大于 1，区间概率由密度在该区间上的积分给出。
+
+\fhead{期望、方差与标准差}
+设下列期望均存在。离散情形下，$E(X)=\sum_x xp(x)$，连续情形下，$E(X)=\int_{-\infty}^{+\infty}xf(x)\,dx$。记总体均值为 $\mu=E(X)$，方差为
+\[
+\begin{aligned}
+\operatorname{Var}(X)&=E[(X-\mu)^2]\\
+&=E(X^2)-2\mu E(X)+\mu^2=E(X^2)-[E(X)]^2 .
+\end{aligned}
+\]
+标准差 $\sigma=\sqrt{\operatorname{Var}(X)}$ 与原变量具有相同的量纲。若 $Y=a+bX$，则 $E(Y)=a+b\mu$，并且 $Y-E(Y)=b(X-\mu)$。由此得到 $\operatorname{Var}(Y)=b^2\operatorname{Var}(X)$，$\operatorname{SD}(Y)=|b|\sigma$。
+
+\fhead{协方差与样本均值的抽样方差}
+协方差定义为 $\operatorname{Cov}(X,Y)=E[(X-E(X))(Y-E(Y))]$。若两变量独立且二阶矩有限，则协方差为零。对样本均值 $\bar X=n^{-1}\sum_iX_i$，展开离均差平方可得
+\[
+\operatorname{Var}(\bar X)=\frac{1}{n^2}
+\left[\sum_{i=1}^n\operatorname{Var}(X_i)+2\sum_{i<j}\operatorname{Cov}(X_i,X_j)\right].
+\]
+若各观测具有相同方差 $\sigma^2$ 且两两不相关，则 $\operatorname{Var}(\bar X)=\sigma^2/n$。估计量抽样分布的标准差称为标准误（standard error，SE），在上述条件下 $\mathrm{SE}(\bar X)=\sigma/\sqrt n$。若每个观测被重复抄录多次，重复项间的协方差使均值的标准误保持不变。
+
+\fhead{样本方差的自由度}
+对于 $n>1$ 个独立同分布观测，未知均值通常用 $\bar X$ 估计。由 $\sum_i(X_i-\bar X)=0$ 可知，离均差中仅有 $n-1$ 个可自由变化。利用恒等式
+\[
+\sum_i(X_i-\bar X)^2=\sum_i(X_i-\mu)^2-n(\bar X-\mu)^2
+\]
+对两边取期望，右侧为 $n\sigma^2-n(\sigma^2/n)=(n-1)\sigma^2$。因此 $s^2=\sum_i(X_i-\bar X)^2/(n-1)$ 是总体方差的无偏估计。均值标准误可用 $s/\sqrt n$ 估计。
+
+\fsection{五}{伯努利分布、二项分布与多项分布}
+\fhead{伯努利试验与指示变量}
+若随机试验只有两类互斥结果，可将目标结果的出现记为 $X=1$，其余结果记为 $X=0$。令 $P(X=1)=p$，则 $P(X=0)=1-p$，称 $X$ 服从参数为 $p$ 的伯努利分布。由于 $X^2=X$，
+\[
+E(X)=1\cdot p+0\cdot(1-p)=p,\qquad
+\operatorname{Var}(X)=E(X^2)-[E(X)]^2=p(1-p).
+\]
+
+\fhead{二项计数的概率质量函数}
+设 $X_1,\ldots,X_n$ 相互独立，且均服从参数为 $p$ 的伯努利分布。令 $K=\sum_iX_i$。恰有 $k$ 次目标事件发生的一种指定排列，其概率为 $p^k(1-p)^{n-k}$。符合条件的排列共有 $\binom nk$ 种，彼此互斥，因此
+\[
+K\sim\operatorname{Bin}(n,p),\qquad
+P(K=k)=\binom nk p^k(1-p)^{n-k},\qquad k=0,\ldots,n.
+\]
+当 $n=3$、$k=2$ 时，可能序列为 110、101、011。若 $p=0.2$，则总概率为 $3(0.2)^2(0.8)=0.096$。由期望的线性性和变量间的独立性分别得到 $E(K)=np$ 和 $\operatorname{Var}(K)=np(1-p)$。
+
+\fhead{样本比例及其标准误}
+将计数除以固定样本量 $n$ 得样本比例 $\hat p=K/n$，其期望、方差与估计标准误为
+\[
+E(\hat p)=p,\qquad \operatorname{Var}(\hat p)=\frac{np(1-p)}{n^2}=\frac{p(1-p)}n,\qquad
+\widehat{\mathrm{SE}}(\hat p)=\sqrt{\frac{\hat p(1-\hat p)}{n}}.
+\]
+\fexample{II-4}{样本量对比例估计精度的影响}
+两组独立试验的观测比例分别为 $2/10$ 和 $200/1000$。二者的点估计均为 0.2，代入公式得到的标准误分别为 0.1265 和 0.01265。在比例相同的条件下，样本量增加至 100 倍，标准误减至原来的十分之一。若观测之间具有正相关性，应根据协方差结构重新计算方差。
+
+\fhead{多项分布与类别计数}
+将每次试验的结果扩展至 $m$ 个互斥且完备的类别。设各类概率依次为 $p_1,\ldots,p_m$，满足 $\sum_jp_j=1$。令 $N_j$ 为第 $j$ 类出现的次数。在各次试验独立且类别概率固定的条件下，
+\[
+P(N_1=n_1,\ldots,N_m=n_m)
+=\frac{n!}{\prod_{j=1}^m n_j!}\prod_{j=1}^m p_j^{n_j},\qquad \sum_j n_j=n .
+\]
+三类等概率时，3 次试验中每类各出现一次的概率为 $3!/3^3=2/9$。由于所有类别的计数总和固定，类别计数之间通常存在相关性。对于 $i\ne j$，有 $\operatorname{Cov}(N_i,N_j)=-np_ip_j$。
+
+\fsection{六}{泊松过程、等待时间与风险函数}
+\fhead{单位时间内的事件数}
+齐次泊松过程以恒定速率 $\lambda>0$ 描述随机事件的发生。设 $N(t)$ 为区间 $(0,t]$ 内的事件数，$N(0)=0$。假设不相交区间的增量相互独立，在长度为 $h$ 的短区间内，发生一次事件的概率为 $\lambda h+o(h)$，发生两次或更多事件的概率为 $o(h)$。记号 $o(h)$ 表示其与 $h$ 的比值在 $h\to0$ 时趋于零。
+
+将长度为 $t$ 的区间等分成 $m$ 段，记 $\mu=\lambda t$。当 $m$ 足够大时，同一小段内的多次事件对总概率的贡献趋于零。固定非负整数 $k$，由二项分布的极限可得
+\[
+\begin{aligned}
+P(N(t)=k)
+&=\lim_{m\to\infty}\binom mk(\mu/m)^k(1-\mu/m)^{m-k}\\
+&=\frac{\mu^k}{k!}\lim_{m\to\infty}
+\left[\prod_{j=0}^{k-1}\left(1-\frac jm\right)\right]
+\left(1-\frac{\mu}m\right)^m\left(1-\frac{\mu}m\right)^{-k}\\
+&=e^{-\mu}\frac{\mu^k}{k!}.
+\end{aligned}
+\]
+第二行中，有限乘积和末项均趋于 1，中间项趋于 $e^{-\mu}$。因此 $N(t)$ 服从参数为 $\lambda t$ 的泊松分布，其均值与方差均为 $\lambda t$。
+
+\fhead{首次事件的等待时间}
+设 $T$ 为首次事件发生的时间。事件 $\{T>t\}$ 与 $\{N(t)=0\}$ 等价。由泊松分布的零计数概率，得到等待时间的生存函数 $S(t)$、累积分布函数 $F(t)$ 和概率密度 $f(t)$，
+\[
+S(t)=P(T>t)=e^{-\lambda t},\quad
+F(t)=1-e^{-\lambda t},\quad f(t)=F'(t)=\lambda e^{-\lambda t},\quad t\ge0.
+\]
+该分布称为指数分布。对非负等待时间，期望可表示为生存函数的积分。利用 $S(t_{0.5})=1/2$ 可求中位数，
+\[
+E(T)=\int_0^\infty e^{-\lambda t}\,dt=\lambda^{-1},\qquad t_{0.5}=\frac{\ln2}{\lambda}.
+\]
+若 $\lambda=2$ 次每年，则一年内无事件的概率为 $e^{-2}\approx0.1353$，平均等待时间为 0.5 年，中位等待时间约为 0.347 年。
+
+\fhead{瞬时风险与累积风险}
+在 $S(t)>0$ 且密度连续处，风险函数定义为尚未发生事件的条件下，单位时间内事件发生概率的极限，
+\[
+h(t)=\lim_{\Delta t\downarrow0}\frac{P(t<T\le t+\Delta t\mid T>t)}{\Delta t}
+=\frac{f(t)}{S(t)}=-\frac{d}{dt}\ln S(t).
+\]
+若 $S(0)=1$，则 $S(t)=\exp[-\int_0^t h(u)\,du]$。例如，前一年和后一年风险率分别为每年 2 和 0.5，两年内未发生事件的概率为 $e^{-2.5}\approx0.0821$。在溯祖模型中，事件可定义为任意两条祖先谱系的合并 \citep{wakeley2009coalescent}。
+
+\fsection{七}{矩阵运算与马尔可夫过程}
+\fhead{矩阵与向量的乘法}
+矩阵 $A=(a_{ij})_{m\times n}$ 含 $m$ 行、$n$ 列。若 $B=(b_{jk})_{n\times r}$，则乘积 $C=AB$ 为 $m\times r$ 矩阵，其第 $i$ 行、第 $k$ 列元素为 $c_{ik}=\sum_{j=1}^{n}a_{ij}b_{jk}$。该运算以 $A$ 的列数等于 $B$ 的行数为前提。单位矩阵 $I$ 的主对角元素为 1，其余元素为 0。
+
+以行向量 $\boldsymbol p$ 表示各状态的概率。若转移矩阵为 $P$，其元素 $P_{ij}$ 表示由状态 $i$ 转移至状态 $j$ 的条件概率，则各行元素非负且和为 1。一次转移后的分布为 $\boldsymbol pP$。
+
+\fhead{离散时间马尔可夫链}
+马尔可夫性指在给定当前状态后，下一时刻状态的条件分布与更早的历史无关。对于时间齐次的马尔可夫链，
+\[
+P(X_{t+1}=j\mid X_t=i,X_{t-1},\ldots,X_0)=P(X_{t+1}=j\mid X_t=i)=P_{ij}.
+\]
+对两步之间的中间状态 $k$ 使用全概率公式，得到 $(P^2)_{ij}=\sum_kP_{ik}P_{kj}$。由此可推广至任意正整数步的转移矩阵 $P^n$。
+
+\fexample{II-5}{二状态转移与平稳分布}
+设状态顺序为 0、1，初始分布为 $(1,0)$。取
+\[
+P=\begin{pmatrix}0.9&0.1\\0.2&0.8\end{pmatrix},\qquad
+P^2=\begin{pmatrix}0.83&0.17\\0.34&0.66\end{pmatrix}.
+\]
+两步后处于状态 1 的概率为 $0.9\times0.1+0.1\times0.8=0.17$。两步后处于状态 0 的概率为 $0.9^2+0.1\times0.2=0.83$，其中包括经状态 1 返回状态 0 的概率 0.02。
+
+满足 $\boldsymbol\pi P=\boldsymbol\pi$ 的概率向量称为平稳分布。设 $\boldsymbol\pi=(x,1-x)$，由第一列可得 $0.9x+0.2(1-x)=x$，故 $\boldsymbol\pi=(2/3,1/3)$。平稳性表示分布在转移前后保持不变，单条轨迹仍可发生状态改变。
+
+\fhead{连续时间过程与速率矩阵}
+设两个方向的瞬时转移率分别为 $a,b>0$。在长度为 $h$ 的短时间内，转移矩阵满足
+\[
+Q=\begin{pmatrix}-a&a\\ b&-b\end{pmatrix},\qquad P(h)=I+hQ+o(h).
+\]
+速率矩阵 $Q$ 的各行和为 0，非对角元素的量纲为时间的倒数。若 $a=2$，则在 $h=0.001$ 时，$P_{01}(h)\approx0.002$。由时间齐次性，长度为 $t$ 的转移矩阵为
+\[
+P(t)=\lim_{m\to\infty}\left(I+\frac{Qt}{m}\right)^m
+=e^{Qt}=\sum_{k=0}^\infty\frac{(Qt)^k}{k!}.
+\]
+级数中的幂表示矩阵乘法。矩阵指数的各元素综合了所有可能的中间状态及转移路径。
+
+\fsection{八}{似然函数与最大似然估计}
+\fhead{观测数据与参数}
+设随机变量 $X$ 的概率质量函数或密度为 $f(x\mid\theta)$，其中 $\theta$ 为未知参数。对给定的 $\theta$，函数 $f$ 描述观测结果的概率分布。对已知观测值 $x$，令参数在允许范围内变化，定义似然函数 $L(\theta;x)=f(x\mid\theta)$。最大似然估计量由使似然达到最大值的参数给出 \citep{felsenstein2004inferring,yang2014molecular}。
+\[
+\hat\theta_{\mathrm{ML}}=\underset{\theta\in\Theta}{\arg\max}\,L(\theta;x)
+=\underset{\theta\in\Theta}{\arg\max}\,\ell(\theta;x),\qquad \ell(\theta;x)=\ln L(\theta;x).
+\]
+在似然为正的区域，第二个等号来自对数函数的严格单调性。若观测在给定参数后独立，则联合似然等于各观测似然的乘积，对数似然相应为各项的和。
+
+\fhead{二项模型的参数估计}
+设 $n$ 个独立位点均以概率 $p$ 表现出差异，观测到差异数 $k$。二项模型的似然与对数似然分别为
+\[
+L(p)=\binom nk p^k(1-p)^{n-k},\qquad
+\ell(p)=\ln\binom nk+k\ln p+(n-k)\ln(1-p).
+\]
+对 $0<k<n$，在区间 $0<p<1$ 内求导，得到
+\[
+\ell'(p)=\frac{k}{p}-\frac{n-k}{1-p}
+=\frac{k(1-p)-(n-k)p}{p(1-p)}=\frac{k-np}{p(1-p)}.
+\]
+令 $\ell'(p)=0$ 得 $\hat p=k/n$。由于 $\ell''(p)=-k/p^2-(n-k)/(1-p)^2<0$，上述驻点为唯一极大点。若 $k=0$，似然 $(1-p)^n$ 随 $p$ 单调下降，最大值位于边界 $p=0$。同理，$k=n$ 时最大值位于 $p=1$。
+
+\fexample{II-6}{相对似然函数}
+图 I-2 中，标本 A 与 B 有 $n=40$ 个可比位点，$k=2$。代入上式，得 $L(p)=780p^2(1-p)^{38}$，$\hat p=0.05$。定义相对似然为 $R(p)=L(p)/L(\hat p)$。
+\begin{center}
+\begin{tikzpicture}[x=51cm,y=2.55cm]
+\draw[->,Muted] (0,0)--(.232,0) node[right]{$p$};
+\draw[->,Muted] (0,0)--(0,1.17) node[above]{\small $R(p)$};
+\foreach \u in {0.05,0.10,0.15,0.20}{\draw[Muted](\u,0)--(\u,-.035) node[below]{\small \u};}
+\draw[very thick,Teal,domain=.0005:.22,samples=125] plot (\x,{(\x/.05)^2*exp(38*ln((1-\x)/.95))});
+\draw[dashed,Copper](.05,0)--(.05,1)--(0,1) node[left]{1};
+\fill[Copper](.05,1) circle(2pt);\node[anchor=west,Ink] at (.064,1){$\hat p=0.05$};
+\end{tikzpicture}
+\end{center}
+\fcaption{图 II-1}{二项模型中差异概率的相对似然曲线（$n=40$，$k=2$）}
+相对似然的最大值为 1，曲线下的面积一般不等于 1。计算参数落在某一区间内的后验概率，需要引入先验分布并对后验密度进行归一化。
+
+\fsection{九}{连续概率分布与贝叶斯参数估计}
+\fhead{正态分布}
+若随机变量 $X$ 的密度为
+\[
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\left[-\frac{(x-\mu)^2}{2\sigma^2}\right],\quad
+x\in\mathbb R,\quad\sigma>0,
+\]
+则记 $X\sim\mathcal N(\mu,\sigma^2)$。其中 $\mu$ 是均值，$\sigma^2$ 是方差。经线性变换 $Z=(X-\mu)/\sigma$ 后，$Z\sim\mathcal N(0,1)$。对一般具有有限非零方差的变量，标准化可使均值为零、方差为一，但不能保证其分布为正态。
+
+\fhead{Gamma 分布及参数化方式}
+Gamma 分布用于描述连续正值变量。令 $\alpha>0$ 为形状参数，$\beta>0$ 为速率参数，其密度与前两阶矩满足
+\[
+f(r)=\frac{\beta^\alpha}{\Gamma(\alpha)}r^{\alpha-1}e^{-\beta r},\quad r>0,\qquad
+E(R)=\frac{\alpha}{\beta},\quad \operatorname{Var}(R)=\frac{\alpha}{\beta^2}.
+\]
+归一化常数中的 Gamma 函数定义为 $\Gamma(\alpha)=\int_0^\infty u^{\alpha-1}e^{-u}\,du$。若以尺度参数 $\theta$ 表示同一分布，则 $\theta=1/\beta$，均值为 $\alpha\theta$。在位点间相对速率模型中，令 $\beta=\alpha$ 可使均值为 1，方差为 $1/\alpha$。例如形状参数为 0.5 时，对应的速率参数为 0.5，尺度参数为 2。
+
+\fhead{Beta 分布与比例参数}
+当未知参数 $p$ 取值于 $(0,1)$ 时，可用 Beta 分布描述其先验不确定性。设形状参数 $a,b>0$，则
+\[
+\pi(p)=\frac{p^{a-1}(1-p)^{b-1}}{\mathrm B(a,b)},\qquad
+\mathrm B(a,b)=\int_0^1u^{a-1}(1-u)^{b-1}\,du .
+\]
+均值为 $a/(a+b)$，方差为 $ab/[(a+b)^2(a+b+1)]$。其中 $\operatorname{Beta}(2,8)$ 与 $\operatorname{Beta}(20,80)$ 均值同为 0.2，后者方差较小。
+
+\fhead{二项抽样下的共轭后验}
+由连续参数的贝叶斯公式，后验密度为 $\pi(p\mid k)=L(p)\pi(p)/\int_0^1L(u)\pi(u)\,du$。将二项似然与 Beta 先验相乘，合并同底数的幂次，得到
+\[
+\begin{aligned}
+\pi(p\mid k)&\propto p^k(1-p)^{n-k}p^{a-1}(1-p)^{b-1}\\
+&=p^{a+k-1}(1-p)^{b+n-k-1}.
+\end{aligned}
+\]
+因此 $p\mid k\sim\operatorname{Beta}(a+k,b+n-k)$。先验与后验属于同一分布族，这一性质称为共轭性 \citep{gelman2013bayesian}。
+
+\fexample{II-7}{后验均值与后验众数}
+例 II-6 中若采用均匀先验 $\operatorname{Beta}(1,1)$，则后验为 $\operatorname{Beta}(3,39)$。后验均值为 $3/42\approx0.0714$，后验众数为 $(3-1)/(3+39-2)=0.05$。后验密度不对称时，均值和众数可以不同。
+
+\fsection{十}{区间估计与非线性变换的误差传播}
+\fhead{置信区间与贝叶斯可信区间}
+设 $D$ 表示重复抽样可能获得的数据，$\theta$ 为固定的未知参数。在给定模型下，若按同一规则构造的随机区间 $C(D)$ 满足 $P_\theta\{\theta\in C(D)\}=1-\alpha$，则其覆盖概率为 $1-\alpha$。在离散模型中，精确方法常保证覆盖概率至少为 $1-\alpha$。置信水平描述该区间构造方法在重复抽样中的性质。
+
+贝叶斯可信区间以已观测数据 $D$ 和所选先验为条件。若区间 $[a,b]$ 满足 $\int_a^b\pi(\theta\mid D)\,d\theta=1-\alpha$，则其后验概率为 $1-\alpha$。等尾区间将剩余概率等分于两端。最高后验密度区域优先包含密度较高的参数值，多峰分布下该区域可以不连续。
+
+\fhead{正态近似与边界情形}
+若标准化估计量近似服从标准正态分布，且标准误估计可靠，可利用 $P(-1.96\le Z\le1.96)\approx0.95$ 构造近似 95\% 置信区间，
+\[
+\hat\theta\ \pm\ 1.96\,\widehat{\mathrm{SE}}(\hat\theta).
+\]
+在二项模型中，当观测事件数为零时，直接代入 $\hat p=0$ 会得到零标准误。由二项分布精确反演可避免这一退化结果。若 40 次独立试验中未见目标事件，令零事件概率等于 0.05，得单侧 95\% 置信上限
+\[
+(1-p_U)^{40}=0.05,\qquad p_U=1-0.05^{1/40}\approx0.0722 .
+\]
+若构造双侧等尾 95\% 精确区间，上限计算中的尾概率应改为 0.025。零计数仍与一定范围内的非零事件概率相容。
+
+\fhead{一阶 Delta 方法}
+设 $\hat\theta$ 集中在参数真值 $\theta$ 附近，函数 $g$ 在该点可微。对 $g(\hat\theta)$ 作一阶泰勒展开，得
+\[
+g(\hat\theta)\approx g(\theta)+g'(\theta)(\hat\theta-\theta).
+\]
+常数项不改变方差，线性项使方差按斜率的平方缩放，故
+\[
+\operatorname{Var}\{g(\hat\theta)\}\approx[g'(\theta)]^2\operatorname{Var}(\hat\theta),\qquad
+\widehat{\mathrm{SE}}\{g(\hat\theta)\}\approx|g'(\hat\theta)|\,\widehat{\mathrm{SE}}(\hat\theta).
+\]
+\fexample{II-8}{差异比例经距离校正后的标准误}
+在 JC69 模型下，差异概率 $p$ 与每位点期望替换数的换算函数为 $g(p)=-\frac34\ln(1-4p/3)$，定义域为 $0\le p<3/4$ \citep{jukes1969evolution}。由链式法则，$g'(p)=1/(1-4p/3)$。若 1,000 个独立同分布位点中有 150 个不同，则
+\[
+\hat p=0.15,\qquad g(\hat p)\approx0.16736,\qquad
+\widehat{\mathrm{SE}}\{g(\hat p)\}\approx1.25\sqrt{\frac{0.15\times0.85}{1000}}\approx0.01411 .
+\]
+当 $p$ 接近 $3/4$ 时，导数迅速增大，局部线性近似的可靠性下降。若原始比例区间的上端达到或超过 $3/4$，该端点在上述公式下没有有限的实数反解。
+
+\fsection{十一}{假设检验与多重比较}
+\fhead{效应量与零假设}
+对于两个总体比例 $p_1,p_0$，常用的比较指标有比例差 $p_1-p_0$、比例比 $p_1/p_0$ 和优势比 $[p_1/(1-p_1)]/[p_0/(1-p_0)]$。取 $p_1=0.30$、$p_0=0.20$，三者依次为 0.10、1.50 和约 1.71。两组比例相等时，差值尺度上的零假设值为 0，比值尺度上的零假设值为 1。
+
+在零假设 $H_0$ 和抽样模型成立的条件下，$P$ 值定义为检验统计量取得至少与观测结果同样极端的值的概率。以统计量越大越偏离零假设的检验为例，若观测值为 $t_{\rm obs}$，则 $P$ 值为 $P_{H_0}(T\ge t_{\rm obs})$。该概率的条件中已经包含 $H_0$，因而不能将其解释为 $H_0$ 成立的后验概率。
+
+\fhead{两类错误与检验功效}
+零假设成立时错误地拒绝它，称为第一类错误。给定具体备择假设时，未能拒绝错误的零假设，称为第二类错误。若后一概率为 $\beta$，则检验功效为 $1-\beta$。未拒绝零假设可能源于估计精度不足，论证效应在可忽略范围内需预先规定等效界值。
+
+\fhead{家族错误率与错误发现率}
+若 $m$ 个真实零假设的检验彼此独立，且每项误拒概率恰为 $\alpha$，则至少误拒一次的概率为 $1-(1-\alpha)^m$。取 $m=20$、$\alpha=0.05$，该概率约为 0.642。一般地，记 $V$ 为错误拒绝数，$R$ 为拒绝总数，则
+\[
+\mathrm{FWER}=P(V\ge1),\qquad \mathrm{FDR}=E\left[\frac{V}{\max(R,1)}\right].
+\]
+前者为家族错误率，后者为错误发现率。若没有拒绝任何假设，错误发现比例按零计。Bonferroni 方法将每项检验的阈值设为 $\alpha/m$，由并集概率的上界可知，家族错误率不超过 $\alpha$。
+
+\fexample{II-9}{Benjamini--Hochberg 校正}
+将 $m$ 个 $P$ 值按升序排列为 $p_{(1)},\ldots,p_{(m)}$。给定目标水平 $q$，取满足 $p_{(i)}\le iq/m$ 的最大序号 $i$，拒绝前 $i$ 个假设。若不存在这样的序号，则不拒绝任何假设。相应的调整后 $P$ 值为
+\[
+\tilde p_{(i)}=\min\left\{1,\ \min_{j\ge i}\frac m j p_{(j)}\right\}.
+\]
+{\centering\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+秩 $i$ &1&2&3&4&5\\\midrule
+原始 $P$ 值 &0.012&0.019&0.041&0.120&0.400\\
+阈值 $iq/m$（$q=0.05$）&0.010&0.020&0.030&0.040&0.050\\
+调整后 $P$ 值 &0.0475&0.0475&0.0683&0.1500&0.4000\\\bottomrule\end{tabular*}\par}
+最大合格序号为 2，故前两项均被拒绝。该方法在独立及某些正依赖条件下可控制 FDR，存在复杂依赖时应核对其适用条件 \citep{benjamini1995controlling}。
+
+\fsection{十二}{似然比检验与模型选择}
+\fhead{嵌套模型与参数约束}
+设模型 $M_0$ 的参数空间 $\Theta_0$ 是模型 $M_1$ 参数空间 $\Theta_1$ 的子集。若对 $M_1$ 施加特定约束即可得到 $M_0$，则称 $M_0$ 嵌套于 $M_1$。对相同观测数据，在可比的似然定义下，完整模型的最大对数似然 $\hat\ell_1$ 至少与受限模型的 $\hat\ell_0$ 相等，因为前者的搜索范围包含后者的所有可行解。
+
+\fhead{似然比统计量及其零分布}
+设 $\hat L_0,\hat L_1$ 分别为两个模型的最大似然，似然比检验统计量定义为
+\[
+D=-2\ln\frac{\hat L_0}{\hat L_1}
+=2(\hat\ell_1-\hat\ell_0)\ge0.
+\]
+在满足参数可识别、真值位于适当的参数空间内部、信息矩阵非奇异等正则条件时，零假设下 $D$ 的渐近分布为 $\chi^2_r$，其中 $r$ 为独立约束数。若新增参数在零假设下不可识别或位于边界，通常需要另行确定参照分布。
+
+\fexample{II-10}{独立约束数与检验概率}
+模型甲含 3 个自由参数，最大对数似然为 $-102$。模型乙含 5 个自由参数，最大对数似然为 $-99$。若模型甲由模型乙施加两个独立的正则约束得到，则
+\[
+D=2[-99-(-102)]=6,\qquad P(\chi_2^2\ge6)=e^{-3}\approx0.0498 .
+\]
+两个不同的二叉树拓扑通常不构成这类正则嵌套关系。即使它们可通过令某条内部枝长度为零而退化为同一棵未解析树，零枝长也处于非负参数空间的边界。
+
+\fhead{赤池信息准则与贝叶斯信息准则}
+记 $k$ 为模型的自由参数数目，$n$ 为所用似然及渐近框架下的样本量。赤池信息准则（AIC）以估计预期样本外信息损失为依据。贝叶斯信息准则（BIC）在一定正则条件下与对数边际似然的渐近近似有关 \citep{yang2014molecular}。
+\[
+\mathrm{AIC}=-2\hat\ell+2k,\qquad
+\mathrm{BIC}=-2\hat\ell+k\ln n .
+\]
+\ftable{表 II-2}{例 II-10 中两种候选模型的信息准则（$n=100$）}
+{\centering\begin{tabular*}{.78\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+模型 & $-2\hat\ell$ & $k$ & AIC & BIC\\\midrule
+甲 &204&3&210&217.82\\
+乙 &198&5&208&221.03\\\bottomrule\end{tabular*}\par}
+两项准则均以数值较小者为优。增加两个参数使 $-2\hat\ell$ 减少 6，AIC 的惩罚项增加 4，BIC 的惩罚项增加 $2\ln100\approx9.21$。因此 AIC 倾向模型乙，BIC 倾向模型甲。比较前需确认数据范围及似然尺度一致。候选模型间的相对排序本身无法检验模型能否充分描述数据。
+\clearpage
+\endgroup

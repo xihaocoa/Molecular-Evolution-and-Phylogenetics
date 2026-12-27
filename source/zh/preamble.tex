@@ -1,0 +1,376 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper,oneside,openany]{book}
+
+% ============================================================================
+% XeLaTeX 中英文字体配置
+% ============================================================================
+\usepackage{iftex}
+\ifXeTeX\else\errmessage{Use XeLaTeX}\fi
+\usepackage{fontspec}
+\IfFontExistsTF{Noto Serif CJK SC}{
+\setmainfont[BoldFont={Noto Serif CJK SC Bold},ItalicFont={Noto Serif CJK SC},ItalicFeatures={FakeSlant=.14},BoldItalicFont={Noto Serif CJK SC Bold}]{Noto Serif CJK SC}
+\setsansfont[BoldFont={Noto Sans CJK SC Bold},ItalicFont={Noto Sans CJK SC},ItalicFeatures={FakeSlant=.14}]{Noto Sans CJK SC}
+\setmonofont[BoldFont={Noto Sans Mono CJK SC Bold}]{Noto Sans Mono CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt minus 0.15pt
+}{
+\usepackage[fontset=fandol,scheme=plain]{ctex}
+}
+\usepackage[
+  a4paper,
+  left=16.5mm,
+  right=16.5mm,
+  top=18.5mm,
+  bottom=18.5mm,
+  headheight=19.5pt,
+  headsep=5mm,
+  footskip=8mm
+]{geometry}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm,mathrsfs}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{graphicx,xcolor,fancyhdr,float,caption}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows,arrows.meta,positioning,calc,shapes.geometric,fit,matrix,patterns,decorations.pathreplacing,decorations.pathmorphing,backgrounds,trees,angles,quotes}
+\usepgfplotslibrary{groupplots,fillbetween}
+\pgfplotsset{compat=1.18}
+\usepackage{etoolbox,multicol,url,textcomp}
+\usepackage[round,authoryear,sort&compress]{natbib}
+
+\definecolor{Ink}{HTML}{13293D}
+\definecolor{Teal}{HTML}{0B5D5B}
+\definecolor{Copper}{HTML}{9E472A}
+\definecolor{Mist}{HTML}{EEF4F3}
+\definecolor{WarmMist}{HTML}{F8F3EF}
+\definecolor{BorderTeal}{HTML}{6CA6A4}
+\definecolor{Muted}{HTML}{4A5D63}
+
+\usepackage[unicode,pdfencoding=auto,colorlinks=true,linkcolor=Teal,urlcolor=Teal,citecolor=Teal,bookmarksnumbered=true]{hyperref}
+\hypersetup{
+  pdftitle={病原体分子流行病学：基于演化生物学方法（第一版）},
+  pdfauthor={Xihao Cao, Gemini},
+  pdfsubject={生物学基础、数学基础、分子演化理论与系统发育方法},
+  pdflang={zh-CN}
+}
+\urlstyle{same}
+
+\AtBeginDocument{%
+  \renewcommand{\contentsname}{目\quad 录}%
+  \renewcommand{\listfigurename}{插图目录}%
+  \renewcommand{\listtablename}{表格目录}%
+  \renewcommand{\bibname}{参考文献}%
+  \renewcommand{\indexname}{索\quad 引}%
+  \renewcommand{\figurename}{图}%
+  \renewcommand{\tablename}{表}%
+  \renewcommand{\partname}{篇}%
+  \renewcommand{\chaptername}{章}%
+  \renewcommand{\appendixname}{附录}%
+  \renewcommand{\proofname}{证明与推导}%
+  \fontsize{10.5pt}{16.0pt}\selectfont
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt plus 0.8pt minus 0.5pt}
+\setlength{\emergencystretch}{10em}\tolerance=5000\hfuzz=0.4pt
+\setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\abovedisplayshortskip}{3pt plus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 1pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.14}
+\allowdisplaybreaks[2]
+
+% 列表紧凑间距
+\makeatletter
+\def\@listi{\leftmargin\leftmargini
+            \parsep 1pt plus 0.5pt minus 0.5pt
+            \topsep 3pt plus 1pt minus 1pt
+            \itemsep 1.5pt plus 0.5pt minus 0.5pt}
+\let\@listI\@listi
+\@listi
+\def\@listii{\leftmargin\leftmarginii
+             \labelwidth\leftmarginii \advance\labelwidth-\labelsep
+             \topsep 2pt plus 1pt minus 0.5pt
+             \parsep 0.5pt plus 0.5pt
+             \itemsep 1pt plus 0.5pt}
+\makeatother
+
+\captionsetup{
+  font={footnotesize},
+  labelfont={bf,color=Teal},
+  labelsep=quad,
+  justification=justified,
+  singlelinecheck=true,
+  skip=4pt
+}
+
+% TikZ 自动防溢出盒
+\newsavebox{\textbookAutoBox}
+\BeforeBeginEnvironment{tikzpicture}{\begin{lrbox}{\textbookAutoBox}}
+\AfterEndEnvironment{tikzpicture}{%
+  \end{lrbox}%
+  \ifdim\wd\textbookAutoBox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\textbookAutoBox}}%
+  \else
+    \usebox{\textbookAutoBox}%
+  \fi
+}
+
+% ============================================================================
+% 清晰易读的目录层级（tocdepth=1：仅展示篇、章、节，单行清爽不拥挤）与标题版式
+% ============================================================================
+\setcounter{tocdepth}{1}\hypersetup{bookmarksdepth=2}
+\setcounter{secnumdepth}{3}
+\newif\ifisinappendix
+\isinappendixfalse
+
+\makeatletter
+% 优化目录篇、章、节行距与序号宽度，确保双栏目录每一条均单行清晰呈现
+\renewcommand*\l@part[2]{%
+  \ifnum \c@tocdepth >-2\relax
+    \addpenalty{-\@highpenalty}%
+    \addvspace{8pt \@plus 2pt}%
+    \setlength\@tempdima{3em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      {\leavevmode
+       \normalsize\sffamily\bfseries\color{Teal}#1\hfil
+       \hb@xt@\@pnumwidth{\hss #2}}\par
+       \vspace{2pt}
+       \nobreak
+         \global\@nobreaktrue
+         \everypar{\global\@nobreakfalse\everypar{}}%
+    \endgroup
+  \fi}
+
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 5pt \@plus 1pt
+    \setlength\@tempdima{4.2em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode \sffamily\bfseries\color{Ink}%
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil
+      \nobreak\hb@xt@\@pnumwidth{\hss #2%
+                                 \kern-\p@\kern\p@}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi}
+
+\renewcommand*\l@section{\@dottedtocline{1}{1.6em}{2.8em}}
+
+% 篇标题 (Part)
+\def\@part[#1]#2{%
+  \ifnum \c@secnumdepth >-2\relax
+    \refstepcounter{part}%
+    \addcontentsline{toc}{part}{\ifnum\value{part}=1 上篇\else 下篇\fi\hspace{0.6em}#1}%
+  \else
+    \addcontentsline{toc}{part}{#1}%
+  \fi
+  \markboth{}{}%
+  {\centering
+   \interlinepenalty \@M
+   \normalfont
+   \vspace*{18mm}
+   \ifnum \c@secnumdepth >-2\relax
+     {\large\sffamily\bfseries\color{Copper} PART \Roman{part}\quad \ifnum\value{part}=1 上\hspace{0.5em}篇（第一部分）\else 下\hspace{0.5em}篇（第二部分）\fi}\par
+     \vspace{4mm}
+   \fi
+   {\huge\sffamily\bfseries\color{Ink} #2}\par
+   \vspace{4mm}
+   {\color{Teal}\rule{0.38\linewidth}{1.2pt}}\par}%
+  \@endpart}
+
+% 章标题
+\def\@makechapterhead#1{%
+  \vspace*{4pt}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \ifisinappendix
+        {\normalsize\sffamily\bfseries\color{Copper} APPENDIX \thechapter \quad 附 录 \thechapter}\par\nobreak
+        \addcontentsline{toc}{chapter}{附录 \thechapter\hspace{0.6em}#1}%
+      \else
+        {\normalsize\sffamily\bfseries\color{Teal} CHAPTER \thechapter \quad 第 \thechapter 章}\par\nobreak
+      \fi
+      \vskip 3pt
+    \fi
+    {\LARGE\sffamily\bfseries\color{Ink} #1\par\nobreak}%
+    \vskip 4pt
+    {\color{Teal}\hrule height 1.1pt}\par\nobreak
+    \vskip 10pt
+  }}
+
+% 防止附录被重复写入目录：重定义 \@chapter 在附录模式下使用统一干净格式
+\def\@chapter[#1]#2{\ifnum \c@secnumdepth >\m@ne
+                       \if@mainmatter
+                         \refstepcounter{chapter}%
+                         \typeout{\@chapapp\space\thechapter.}%
+                         \ifisinappendix
+                           \addcontentsline{toc}{chapter}{附录 \thechapter\hspace{0.6em}#1}%
+                         \else
+                           \addcontentsline{toc}{chapter}{第\thechapter 章\hspace{0.6em}#1}%
+                         \fi
+                       \else
+                         \addcontentsline{toc}{chapter}{#1}%
+                       \fi
+                    \else
+                      \addcontentsline{toc}{chapter}{#1}%
+                    \fi
+                    \chaptermark{#1}%
+                    \addtocontents{lof}{\protect\addvspace{10\p@}}%
+                    \addtocontents{lot}{\protect\addvspace{10\p@}}%
+                    \if@twocolumn
+                      \@topnewpage[\@makechapterhead{#2}]%
+                    \else
+                      \@makechapterhead{#2}%
+                      \@afterheading
+                    \fi}
+
+% 重写 \@makechapterhead 去掉其中的重复 addcontentsline
+\def\@makechapterhead#1{%
+  \vspace*{4pt}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \ifisinappendix
+        {\normalsize\sffamily\bfseries\color{Copper} APPENDIX \thechapter \quad 附 录 \thechapter}\par\nobreak
+      \else
+        {\normalsize\sffamily\bfseries\color{Teal} CHAPTER \thechapter \quad 第 \thechapter 章}\par\nobreak
+      \fi
+      \vskip 3pt
+    \fi
+    {\LARGE\sffamily\bfseries\color{Ink} #1\par\nobreak}%
+    \vskip 4pt
+    {\color{Teal}\hrule height 1.1pt}\par\nobreak
+    \vskip 10pt
+  }}
+
+\def\@makeschapterhead#1{%
+  \vspace*{4pt}%
+  {\parindent \z@ \raggedright
+    \normalfont
+    \interlinepenalty\@M
+    {\LARGE\sffamily\bfseries\color{Ink} #1\par\nobreak}%
+    \vskip 4pt
+    {\color{Teal}\hrule height 1.1pt}\par\nobreak
+    \vskip 10pt
+  }}
+
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+                                   {-10pt \@plus -2pt \@minus -1pt}%
+                                   {4pt \@plus 1pt}%
+                                   {\normalfont\large\sffamily\bfseries\color{Teal}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+                                     {-7pt \@plus -1.5pt \@minus -1pt}%
+                                     {3pt \@plus 0.8pt}%
+                                     {\normalfont\normalsize\sffamily\bfseries\color{Ink}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+                                     {-5pt \@plus -1pt \@minus -0.5pt}%
+                                     {2pt \@plus 0.5pt}%
+                                     {\normalfont\small\sffamily\bfseries\color{Copper}}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+                                    {3.5pt \@plus 1pt \@minus 0.5pt}%
+                                    {-0.6em}%
+                                    {\normalfont\normalsize\sffamily\bfseries\color{Ink}}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{Teal}病原体分子流行病学}
+\fancyhead[R]{\footnotesize\sffamily\color{Muted}\nouppercase{\leftmark}}
+\fancyfoot[C]{\footnotesize\sffamily\color{Muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{BorderTeal}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\chaptermark}[1]{%
+  \ifisinappendix
+    \markboth{附录 \thechapter\quad #1}{}%
+  \else
+    \markboth{第 \thechapter 章\quad #1}{}%
+  \fi
+}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\footnotesize\sffamily\color{Muted}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\newtheoremstyle{textbookthm}
+  {5pt}{5pt}{\normalfont}{0pt}{\sffamily\bfseries\color{Teal}}{.}{0.5em}{}
+\newtheoremstyle{textbookdef}
+  {5pt}{5pt}{\normalfont}{0pt}{\sffamily\bfseries\color{Ink}}{.}{0.5em}{}
+\newtheoremstyle{textbookex}
+  {5pt}{5pt}{\normalfont}{0pt}{\sffamily\bfseries\color{Copper}}{.}{0.5em}{}
+
+\theoremstyle{textbookthm}
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+
+\theoremstyle{textbookdef}
+\newtheorem{definition}{定义}[chapter]
+
+\theoremstyle{textbookex}
+\newtheorem{example}{例}[chapter]
+\newtheorem{exercise}{习题}[chapter]
+\newtheorem{remark}{注记}[chapter]
+
+\newcommand{\methodbox}[2]{%
+  \vspace{4pt}\noindent\fcolorbox{BorderTeal}{WarmMist}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{2.5pt}\footnotesize\setlength{\parskip}{2pt}%
+      {\sffamily\bfseries\color{Copper}■ 方法学专题：#1}\par\vspace{1.5pt}%
+      #2%
+      \vspace{2.5pt}%
+    }%
+  }\par\vspace{5pt}%
+}
+
+\newcommand{\chaptersummary}[1]{%
+  \vspace{5pt}\noindent\fcolorbox{Teal}{Mist}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{3pt}\footnotesize\setlength{\parskip}{2pt}%
+      {\sffamily\bfseries\color{Teal}■ 本章核心公式与要点小结}\par\vspace{2pt}%
+      #1%
+      \vspace{3pt}%
+    }%
+  }\par\vspace{5pt}%
+}
+
+% 高信息密度图文混排浮动体参数优化（防止多图章节浮动体堆积或大段留白）
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.76}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\raggedbottom
+
+
+\input{design}
+\newcommand{\pickbase}[2]{\expandafter\choosebase#1\relax{#2}}
+\def\choosebase#1#2#3#4#5#6#7#8\relax#9{\ifcase#9\or#1\or#2\or#3\or#4\or#5\or#6\or#7\or#8\fi}
+\makeatletter
+\def\@pnumwidth{2.9em}
+\def\@tocrmarg{3.4em}
+\makeatother
+\renewcommand{\arraystretch}{1.19}
+\setlength{\headheight}{20pt}
+\newcommand{\bibpages}{\clearpage\backmatter\isinappendixfalse
+\phantomsection\addcontentsline{toc}{chapter}{参考文献}
+\markboth{参考文献}{}
+\begingroup
+\small\setlength{\bibsep}{3pt plus 1pt}
+\renewcommand{\chaptermark}[1]{\markboth{参考文献}{}}
+\bibliographystyle{apalike}
+\bibliography{references}
+\endgroup}

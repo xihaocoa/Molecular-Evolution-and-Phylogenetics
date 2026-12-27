@@ -1,0 +1,676 @@
+\chapter{Molecular substitution models}
+\runhead{Molecular substitution models}
+When comparing two nucleic acid or protein sequences with a length of $1000$ units, if differences in state are observed between $120$ sequences, the actual number of nucleotide substitutions that have occurred is usually strictly greater than $120$. This refers to multiple hits, parallelism, and reversal during the evolutionary process of the same site As described in $\mathrm{A}\to\mathrm{G}\to\mathrm{A}$), this phenomenon can mask the effects of the same $880$ columns observed over time, or it may only result in a single apparent difference between sequences [Jukes and Cantor, 1969; Kimura, 1980; Yang, 2014]. As the divergence time increases, the proportion of apparent differences approaches the upper limit of random composition saturation. This leads to a significant underestimation of the true depth of branching structures in uncorrected sequence data. In addition, this phenomenon can even cause systematic topological biases during tree reconstruction [Felsenstein, 1978a]. Therefore, molecular evolution and phylogenetic inference require the use of continuous-time Markov chains to construct explicit probability substitution models. Observable differences in terminal characters can be transformed into evolutionary distances and branching likelihood functions, where the latter is measured in terms of the expected number of substitutions per site [Felsenstein, 1981; Tavaré, 1986].
+
+\section{Homology and units of change}
+
+All molecular evolution and phylogenetic inferences are based on the hypothesis that characters in the same column of the alignment matrix originate from a common ancestor at the same locus [Felsenstein, 2004; Yang, 2014]. This section clearly distinguishes between the evolutionary semantics of gene families that share a direct ancestry (orthology) and those that share a related ancestry (paralogy) [Fitch, 1970]. It analyzes the non-unique nature of global dynamic programming sequence alignments and the statistical inference framework for joint analysis. Additionally, it explains the dimensional transformation relationships between the rate of spontaneous mutations and the rate of population fixed substitutions, both in terms of physical time and genetic distance scales [Kimura, 1968].
+
+\subsection*{Sequence homology and the alignment hypothesis}
+
+Homology refers to the inheritance from a common ancestor. Similarity is a calculable observable quantity. Two proteins can be said to have “$72\%$ amino acids in common” in comparable regions. The determination of homology relies on evidence of a common origin. Gene copies that are separated by species divergence are considered orthologs, while copies that are separated by gene duplication are considered parologs. These terms refer to the event separating the two copies, which cannot be deduced from whether they occur in the same species [Fitch, 1970]. Suppose an ancestral duplication produces $X,Y$ and speciation then produces $A,B$. Copy $X$ of $A$ and copy $Y$ of $B$ are paralogs.
+
+\subsubsection*{Definition 2.1 Positional homology in a multiple sequence alignment}
+
+For each column of multiple-sequence alignment, the hypothesis that each state originates from the same ancestral position is proposed. Subsequent calculations of likelihood are based on this assumption. Fragment duplication means that two sequences of the same length can be equally reasonable. Taking \texttt{ACTTG} and \texttt{ACTG} as examples, the short sequences can be arranged in either \texttt{AC-TG} or \texttt{ACT-G} order. If the third sequence can distinguish the context of these two Ts, then additional information might be available. Ying Duan noticed that a blank space indicates that it’s impossible to determine the direction of insertion or deletion solely based on that space alone. Additional information from outgroups or ancestors is also necessary.
+
+\paragraph*{The dynamic programming recursion}
+
+Given two strings $x,y$, let the matching score be $+2$, the number of mismatches be $-1$, and the number of empty positions be $-2$. The optimal global alignment score is defined as $F(i,j)$. The last step can only be either pairing the strings, leaving empty positions in the second string, or leaving empty positions in the first string. Therefore 
+\eqline{F(i,j)=\max\bigl\{F(i-1,j-1)+s(x_i,y_j),\ F(i-1,j)-2,\ F(i,j-1)-2\bigr\}.}
+ Boundaries $F(0,0)=0,F(i,0)=-2i,F(0,j)=-2j$. For example, $x=\texttt{AG},y=\texttt{A}$ would result in $F(1,1)=2$ and $F(2,1)=\max\{-3,0,-6\}=0$. The optimal alignment would be \texttt{AG}/\texttt{A-}. If we consider the different costs associated with opening and extending empty spaces, then we need to introduce a separate state indicating whether the empty space should be continued or not. This derivation provides the basic idea for global alignment between two sequences. MAFFT’s multi-sequence algorithm utilizes a directed tree structure along with various approximation strategies. The directed tree serves to organize the alignment calculations. For applications in biological inference, it’s still necessary to perform thorough evolutionary analyses [Katoh and Standley, 2013].
+
+\paragraph*{Likelihood vectors for ambiguity and missing states}
+
+DNA units are often represented as $\{\mathrm A,\mathrm C,\mathrm G,\mathrm T\}$, while proteins consist of 20 standard amino acids. Under the standard genetic code, there are 61 codons that can encode these amino acids. Nucleotide ambiguity codes \texttt{R} indicate whether the nucleotide is A or G. When given a specific value $i$, if the observation process only records “compatible/incompatible” results, then the conditional likelihood vector can be arranged in the order of A, C, G, T $(1,0,1,0)$. This represents the complete unknown correspondence $(1,1,1,1)$. These are likelihood weights, and there’s no need to normalize them according to entries. Interpret base probabilities or genotype likelihoods under the corresponding observation error model. Models without indels often treat \texttt{-} as missing. To analyze indels as events, encode them separately and define which positions belong to each homologous event.
+
+As demonstrated in the example of the globin gene family in Figure 2.1, the sole criterion for determining whether two homologous sequences belong to direct or paraphylotic homology is the type of evolutionary events that occurred at the node representing their common ancestor along the gene family tree — whether it was species divergence or gene duplication. This criterion does not depend solely on the degree of sequence similarity or whether the sequences originate from the same species.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig015.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.1} The determination of orthologues and paralogues involves the interplay between gene duplication and species divergence. Taking the evolution of the vertebrate globin gene family as an example, early gene duplication events (represented by copper-colored stars) occurred before the species divergence events between humans and mice (represented by hollow circles). This led to the formation of two subfamilies: $\alpha$ globin and $\beta$ globin. The species divergence point corresponding to the common ancestor between humans $\alpha$ and mice $\alpha$ means that these genes are orthologues to each other. The nodes representing gene duplication events between humans $\alpha$ and humans $\beta$, as well as between humans $\alpha$ and mice $\beta$, belong to the category of out-paralogs. If these sequences are misused in constructing phylogenies that involve across-subfamily relationships, the resulting divergence nodes will reflect ancient periods of gene duplication rather than periods of species differentiation.\end{minipage}\par\medskip
+
+\subsection*{Units of mutation, substitution and evolutionary rates}
+
+A mutation refers to the emergence of a new genetic state. In the context of population genetics, “substitution” typically refers to the situation where a new state replaces an old state within a given population. The transitions between states on the phylogenetic tree represent changes in states that are not directly observable within a particular sample lineage. It is important to clearly define these concepts when distinguishing between intra-population and inter-population scales. A polymorphic site can occur between two sample sequences within the same population. However, this does not necessarily indicate that there is a fixed substitution process within the population. There are many generations along the path between the two roots and tips. The visible differences in text actually reflect only the endpoints of these generations.
+
+\subsubsection*{Proposition 2.1 Kimura’s neutral substitution rate $K_0 = \mu_0$}
+
+In an ideal diploid population, each site in each generation will have approximately $2N\mu_0$ new neutral copies, with a neutral mutation rate of $\mu_0$. The probability that each new copy will eventually become fixed is $1/(2N)$. Over a large number of generations, the total number of new mutations that will eventually become fixed is 
+\eqline{K_0=(2N\mu_0)\frac1{2N}=\mu_0 .}
+ This argument is directed at neutral mutations, and it correlates long-term inputs with fixed fluxes. Newly generated copies in the same generation typically take many generations to become stable. The same rate of change per site per generation can also result in different rates per year, depending on the length of the generations.
+
+\paragraph*{Units in sequence evolution}
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-6\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28960\tabwidth}>{\raggedright\arraybackslash}p{0.32699\tabwidth}>{\raggedright\arraybackslash}p{0.38341\tabwidth}}
+\toprule
+\color{teal}\bfseries Quantity & \color{teal}\bfseries Unit & \color{teal}\bfseries Derivation \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Mismatch fraction \cellmath{p} & Dimensionless & Discordant columns divided by comparable columns \\[2pt]
+Path length \cellmath{d} & Expected substitutions per site & Estimated under a model \\[2pt]
+Duration \cellmath{t} & Years or generations & Calibration or specified clock \\[2pt]
+Rate \cellmath{r} & Substitutions per site per unit time & Relates length to duration \\[2pt]
+Stationary frequencies \cellmath{\pi_i} & Dimensionless & Equilibrium distribution of the process \\[2pt]
+\end{longtable}
+\endgroup
+
+In the previous chapter, $\widehat\pi$ referred to nucleotide diversity. In this chapter, $\pi_i$ represents the stable frequency of bases. On the constant-speed path, $d=rt$ indicates a certain state. If a path includes two isochronic branches from a common ancestor to two contemporary samples, then the speed is $d=2rt_{\mathrm{split}}$. The distance between the root and the tip cannot be doubled.
+
+\subsection*{Joint inference of alignment and topology}
+
+To convert two lines of raw strings into multiple lines of homologous columns, it is necessary to make choices regarding substitutions, insertions, and omissions. If there are repeated characters in the data, a seemingly good alignment might lead to the situation where two adjacent characters A are assigned to different ancestors. After selecting an answer at the upstream level, the downstream tree will be conditioned based on that alignment result. If there is already ambiguity at the upstream level, giving the tree more decimal places won’t eliminate this uncertainty. Dynamic programming illustrates how an optimal alignment arises. A probabilistic recursion then shows what it means to average over several alignments.
+
+\subsubsection*{Example 2.1 Filling the Needleman–Wunsch matrix}
+
+Let $x=$ AC and $y=$ AGC. Define the dynamic programming table $F(i,j)$ as the best global score for prefixes of lengths $i$ and $j$. With score $+2$ for a match, $-1$ for a mismatch and $-2$ per gap character, we obtain 
+\eqline{F(i,j)=\max\{F(i-1,j-1)+s(x_i,y_j),\ F(i-1,j)-2,\ F(i,j-1)-2\}.}
+ The boundary is set to $F(i,0)=-2i,\ F(0,j)=-2j$, as the global alignment forces the consumption of two characters per line. Enter the data either by line or by column:
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-10\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.20000\tabwidth}>{\raggedright\arraybackslash}p{0.20000\tabwidth}>{\raggedright\arraybackslash}p{0.20000\tabwidth}>{\raggedright\arraybackslash}p{0.20000\tabwidth}>{\raggedright\arraybackslash}p{0.20000\tabwidth}}
+\toprule
+\color{teal}\bfseries  & \color{teal}\bfseries Empty & \color{teal}\bfseries A & \color{teal}\bfseries G & \color{teal}\bfseries C \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Empty & 0 & \cellmath{-2} & \cellmath{-4} & \cellmath{-6} \\[2pt]
+A & \cellmath{-2} & 2 & 0 & \cellmath{-2} \\[2pt]
+C & \cellmath{-4} & 0 & 1 & 2 \\[2pt]
+\end{longtable}
+\endgroup
+
+Backtracking from the right-bottom corner. The last pair of C’s matches with C, originating from $F(1,2)=0$. This item comes from $F(1,1)-2$, indicating that an empty space was inserted between A and C in the first row. As a result, the first row is arranged as A–C (with a gap in the middle), while the second row is arranged as AGC. The score is $2-2+2=2$. In a table, if there are two parallel paths for an internal cell, then only the ambiguity that falls on the optimal backtracking path at the end determines the overall optimal arrangement. If there are obvious gaps, it is often necessary to use an affine gap. The cost associated with creating a gap of length $k$ is $g_o+(k-1)g_e$. In this case, it is important to distinguish between different states, such as matching the gap along the first row, or extending the gap along the second row. A single $F$ cannot determine whether to create a new gap or simply extend the existing gap.
+
+\paragraph*{Optimal alignments and partition functions}
+
+If we interpret matching, insertion, and deletion as states in a hidden Markov process, then there is a probability of transitioning between states and emitting characters. The Viterbi algorithm is used to find the maximum posterior path. The forward algorithm calculates the marginal probabilities for two sequences by summing over all valid predecessors in that state. For example, if there are three candidate alignments with unnormalized joint weights of $0.045,0.025,0.020$, then the maximum path would be the first one, with a posterior probability of $0.045/0.09=0.5$. If a pair of characters is aligned in the same column only in the first and third alignment, then the probability of them being in the same column is $(0.045+0.020)/0.090=0.722$. Multiple columns can have a high degree of consistency in their alignment, but the overall probability of optimal alignment remains low due to local combinatorial ambiguities. The maximum alignment relationships between different columns cannot be arbitrarily combined, otherwise it may violate the order of the characters.
+
+\paragraph*{Averaging over uncertain alignments}
+
+Let the two alignments that affect a small segment of the repetitive region be $A_1,A_2$. Their discrete prior weights in the joint generation model are each equal to $1/2$. Assign equal prior weights to the two candidate topologies $T_1,T_2$. In a simplified teaching model, the weights for the corresponding observational data are as follows: 
+\eqline{\begin{array}{c|cc} & A_1 & A_2\\ \hline T_1&0.20&0.02\\ T_2&0.09&0.10 \end{array}}
+ If $A_1$ is fixed, the posterior topological advantage will be $0.20/0.09=2.22$. After averaging two types of alignments, the result is $(0.20+0.02)/(0.09+0.10)\simeq1.16$. In contrast, using only $A_2$ supports $T_2$ more effectively. The realistic joint model is $p(Y,A,T,\theta)$. It is necessary to apply the latent history integration process on the same original sequence data $Y$. It is not appropriate to arbitrarily weight the likelihoods of two alignments with different lengths and filtering rules. If various prebuilt alignment algorithms are used for sensitivity analysis, then the tree differences can be determined individually. The votes assigned to these programs are typically not adjusted to align with the posterior weights. Redelings and Suchard described a method for estimating ratios and trees by using explicit interpolation and substitution models together [Redelings and Suchard, 2005].
+
+\paragraph*{Coding indels and missing observations}
+
+In a fixed alignment and given tree structure, if a certain terminal base is completely unknown, the four-state pruning vector becomes $(1,1,1,1)$. When a branch reaches such a terminal, the sum yields $\sum_jP_{ij}=1$. Therefore, this terminal does not impose any direct constraints on the base state of that site. If the IUPAC fuzzy state R represents either A or G, then, assuming no sequencing errors or preferences, the components of A and G can be considered equal to one, while the rest can be considered zero. If there is data related to the quality of read segments, then the four components can be replaced by the likelihoods of the observed segments under each nucleotide condition. By multiplying all components by a common constant, the relative weights of the ancestral states under the given model remain unchanged. However, when using different normalization methods in different models, it is necessary to account for this constant when comparing the overall marginal likelihoods. Treating gaps as unknown does not mean that the gaping events have been modeled. If the phenomenon in question involves homologous gaps, they can be treated as independent characters or modeled using specialized models, provided that there are clear coding rules governing them.
+
+Figure 2.2 illustrates, through the calculation of a complete Needleman-Wunsch dynamic programming matrix, that even under strict scoring parameters, adjacent homologous base sequences can still lead to multiple optimal search paths with different site locations. This supports the hypothesis of homologous sequences at different sites.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig016.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.2} The Needleman–Wunsch global sequence alignment uses a dynamic programming matrix and an equal division approach to find the optimal scoring path. The scoring scheme involves matching $+2$, correcting mismatches $-1$, and assigning penalties for linear gaps $-2$. Two short nucleotide sequences are compared using this method. The complete dynamic programming score matrix and the local transition arrows are shown in the left figure. The optimal total score is indicated in the lower-right corner $6$. Due to the presence of repeated base pairs like T, there are two optimal paths with equal scores during the backtracking process (represented by cyan solid lines and copper dashed lines). The figure on the right shows two equivalent phylogenetic hypotheses derived from this scenario. This illustrates that heuristic single-point alignments inevitably lead to inherent positional uncertainties when dealing with repeated sequence segments.\end{minipage}\par\medskip
+
+\section{Continuous-time Markov chains}
+
+Due to the fact that the same nucleotide or amino acid site can undergo multiple parallel substitutions and retrotransitions over the course of a long evolutionary process, directly calculating the apparent differences between extant sequences will systematically underestimate the actual evolutionary distance. Modern molecular phylogenetics employs the Continuous-Time Markov Chain (CTMC) to describe the random evolution of individual sites along phylogenetic trees [Felsenstein, 1981; Yang, 2006]. In this section, we derive the instantaneous generation matrix $\mathbf{Q}$, the matrix exponential transition probabilities $\mathbf{P}(t)=e^{\mathbf{Q}t}$, the stationary distribution, and the conditions for time-reversibility. We also introduce the spectral decomposition, the homogenization series expansion, the expectations for jump counts at endpoints, as well as the algorithms for estimating the complete path sufficient statistics, namely EM estimation algorithms [Hobolth and Stone, 2009].
+
+\subsection*{Continuous-time Markov chains}
+
+Given the initial state of the branch $i$, let $P_{ij}(t)$ represent the probability of being in state $j$ over a duration of $t$. Time homogeneity means that the same conversion rules apply to all durations. Markovicity indicates that, given a current state, the future conditional distribution no longer depends on previous states. The rate matrix $Q$ is defined over infinitesimal intervals: 
+\eqline{\begin{aligned} P_{ij}(h)&=q_{ij}h+o(h),\quad i\ne j,\qquad q_{ij}\ge0,\\ P_{ii}(h)&=1+q_{ii}h+o(h),\qquad q_{ii}=-\sum_{j\ne i}q_{ij}. \end{aligned}}
+ Here, $o(h)$ indicates that the residual term approaches zero faster than $h$. The rows of matrix $Q$ sum to zero, while the rows of transition probability matrix $P$ sum to one. $q_{ij}$ can be greater than one, as it has a “per unit time” dimension. The waiting time of state $i$ follows an exponential distribution with extinction rate $-q_{ii}$. The probability of transitioning to state $j$ upon extinction is $q_{ij}/(-q_{ii})$. If the extinction rate for a given state is zero, then that state is considered an absorbing state in the model.
+
+\paragraph*{Differential equations and the matrix exponential}
+
+Summation over the intermediate states $k$ over time $t$ yields $P_{ij}(t+h)=\sum_kP_{ik}(t)P_{kj}(h)$. This is due to $P(h)=I+hQ+o(h)$ 
+\eqline{\frac{P(t+h)-P(t)}{h}\longrightarrow P(t)Q,\qquad P(0)=I .}
+ Under the homogeneous model the solution is the matrix exponential 
+\eqline{P(t)=e^{Qt}=I+Qt+\frac{Q^2t^2}{2!}+\cdots . \qquad (2.6)}
+ The matrix exponential must account for matrix multiplication. Entry $(i,j)$ of the quadratic term includes $\sum_kq_{ik}q_{kj}$. Summing over intermediate states allows multiple changes on a branch and a return to the starting state. For adjacent intervals with different rate matrices the overall transition matrix is $e^{Q_1t_1}e^{Q_2t_2}$. In general, exponentiating the sum of the time-scaled matrices does not yield this product.
+
+\subsubsection*{Example 2.2 An asymmetric two-state chain at finite time and equilibrium}
+
+The two-state model rate is $q_{01}=a,q_{10}=b$. If the initial value is 0, and $z(t)=P_{01}(t)$ is set, then $\dot z=a(1-z)-bz$ and $z(0)=0$ will occur. Therefore, 
+\eqline{z(t)=\frac{a}{a+b}\bigl(1-e^{-(a+b)t}\bigr).}
+ Choose $a=2,b=1,t=0.5$, $P_{01}=0.518$, and $P_{10}=0.259$. As $t\to\infty$ progresses, the probability that the starting point is at 1 becomes closer to $2/3$. This simple limit is a good way to verify the four-state model formula.
+
+\subsection*{Stationarity and time reversibility}
+
+The stationary distribution is represented by the row vector $\boldsymbol\pi$. It satisfies conditions $\boldsymbol\pi Q=0$ and $\sum_i\pi_i=1$. This means that when the distribution starts at a certain point, the distribution remains unchanged for any $t$. If this holds true for any $i,j$, then 
+\eqline{\pi_iq_{ij}=\pi_jq_{ji}, \qquad (2.8)}
+ The process is said to satisfy detailed balance for $\boldsymbol\pi$, or to be time-reversible. This requires that the flows, after being weighted according to steady-state frequencies, are symmetric, allowing differences between $q_{ij}$ and $q_{ji}$. The aforementioned stationary distribution is $(1/3,2/3)$, and both directions of steady-state flows are $2/3$. Homogeneity, stationarity, and reversibility are three distinct conditions. Homogeneity allows the initial distribution to not be stationary. Stationarity requires that the total inflow into each state equals the total outflow from that state. Detailed balance further requires that all pairs of states satisfy equality.
+
+At stationarity, the mean number of departures from the current state per site per unit time is $\bar r=-\sum_i\pi_iq_{ii}$. Dividing $Q$ by $\bar r$ gives the normalization $-\sum_i\pi_iq_{ii}=1$. Equation (2.6) then becomes $e^{Qd}$, where $d$ is the expected number of substitutions per site. Without normalization, the product of $cQ$ and $t/c$ equals $Qt$. Transitions alone cannot identify absolute rate and time separately. These identifiability issues recur in the chapter on molecular clocks.
+
+\subsubsection*{Proposition 2.2 Felsenstein’s pulley principle}
+
+Detailed balancing is required for $\pi_iP_{ij}(t)=\pi_jP_{ji}(t)$. For a given branch, the joint probability should be written from $i$ to $j$, or from $j$ to $i$. Both approaches are consistent. Across the entire tree, when moving the root node to adjacent nodes, the conditional probabilities of the remaining branches remain unchanged. The effects of flipping the edges are compensated for by the equations above. Therefore, using the stationary homogeneous invertible substitution of likelihoods, moving the root node in a non-radical topology does not change the likelihood. Outgroups, time models, or irreversible models with identifiable directions can introduce additional information. The point displayed on the left side of the page indicates its origin; it is necessary to determine its direction of evolution in order to understand its significance.
+
+\subsection*{Spectral decomposition and uniformization}
+
+A branch marked as $0.3$ must be transformed into a transition matrix within the tree model in order to be considered for calculation. Below, we use a four-state nucleotide model and a manually calculable two-state model to explain the three computational paths from $Q$ to $P(t)$. These results should be consistent when applied to small tree examples. First, let’s fix the row vector convention: $q_{ij}$ represents the instantaneous rate from the starting point $i$ to the destination $j$. The transition probability is located in the $i$ th row and $j$ th column, and $Q\mathbf1=0$ represents the corresponding value. If the matrix exported from another software has columns with zero sums, it is necessary to verify this condition before performing any operations with it in your own program.
+
+\paragraph*{Products of short-time matrices}
+
+Divide the segment of length $t$ into $n$ equal parts. In the portion of length $\Delta=t/n$, the probability of changing from $i$ to $j$ is $q_{ij}\Delta+o(\Delta)$. The probability of not leaving $i$ is $1+q_{ii}\Delta+o(\Delta)$. After ignoring higher-order terms, the result becomes $I+Q\Delta$. By multiplying these parts together and increasing the number of parts, the final result is obtained. 
+\eqline{e^{Qt}=\lim_{n\to\infty}(I+tQ/n)^n.}
+ During coarse partitioning, if the diagonal elements are negative, the resulting matrix may no longer be a valid probability matrix. Even if all elements are non-negative, the cumulative error of the first-order truncation can still be significant. This method is suitable for interpreting the meaning of matrix exponents. In practice, it is often used through established matrix exponent routines or by performing symmetric decomposition on invertible models.
+
+\paragraph*{Symmetrization and real eigenvalues}
+
+If $\pi_iq_{ij}=\pi_jq_{ji}$ holds, and $D_\pi=\mathrm{diag}(\pi_i)$ is defined, then $S=D_\pi^{1/2}QD_\pi^{-1/2}$ can be determined. As long as all $\pi_i>0$ conditions are met, the matrix is indeed a real symmetric matrix, since its $ij$ elements are equal to $\sqrt{\pi_i/\pi_j}q_{ij}$. A suitable orthogonal matrix $U$ can be chosen to transform $S=U\Lambda U^\mathsf{T}$ into a real symmetric matrix. Thus 
+\eqline{P(t)=D_\pi^{-1/2}U\,e^{\Lambda t}U^\mathsf{T}D_\pi^{1/2}.}
+ On many of the branches in the same $Q$, it is sufficient to perform the characteristic decomposition once. Subsequently, the diagonal indices need to be updated for each $t$. One of the eigenvalues is zero. For irreducible finite-state chains, the remaining eigenvalues are real and negative. Numerically, eigenvalues that are close to each other may produce different basis of characteristic vectors. However, in the end, $P(t)$ should remain stable. Correctness checks involve checking for non-negativity, row sum, starting point $P(0)=I$, as well as semigroup properties $P(s+t)=P(s)P(t)$. If external tools use different $Q$ values before and after rate normalization, and still pass the checks for the first and second items, it is still possible for there to be overall deviations on the branch length scale.
+
+\paragraph*{The Poisson expansion}
+
+Select $\nu\ge \max_i(-q_{ii})$ and $\nu>0$, and set $R=I+Q/\nu$ equal to them. $R$ is a random matrix that represents the steps taken. Some steps can remain in their original state. Since $Q=\nu(R-I)$, it’s possible to do so. 
+\eqline{P(t)=e^{-\nu t}\sum_{k=0}^{\infty}\frac{(\nu t)^k}{k!}R^k.}
+ First draw a candidate step count $K$ from a Poisson distribution with mean $\nu t$. Then take $K$ steps with transition matrix $R$. Counting self-transitions as substitutions overstates the number of events. Truncation at $K_{\max}$ bounds the absolute error in each entry by $\Pr\{\mathrm{Poisson}(\nu t)>K_{\max}\}$, since each entry of $R^k$ lies between zero and one. This tail probability controls numerical error. Uncertainty about frequencies and branch lengths remains separate.
+
+\subsubsection*{Example 2.3 Comparing spectral and uniformization calculations}
+
+Take $Q=\bigl(\begin{smallmatrix}-2&2\\1&-1\end{smallmatrix}\bigr)$, with a steady probability of $(1/3,2/3)$. Using the original time as a unit, the average departure rate on the branch is $4/3$. At $t=(\log2)/3$, the non-stationary mode decays to half. This can be achieved through symmetry considerations or using the above formula. 
+\eqline{P(t)=\begin{pmatrix}2/3&1/3\\1/6&5/6\end{pmatrix},\qquad P(2t)=\begin{pmatrix}1/2&1/2\\1/4&3/4\end{pmatrix}.}
+ When using uniformization, choose $\nu=2$. In this case, the first row of $R$ becomes $(0,1)$, and the second row becomes $(1/2,1/2)$. This indicates that half of the candidate steps do not result in any actual substitutions in the second state. Multiplying by $P(t)^2$ directly allows us to verify the second matrix. If we want the input branch length to equal the expected number of substitutions at the steady-state starting point, then $Q$ needs to be divided by $4/3$. The new length $(4/3)t$ should be used in this process. Changing just one of these values will affect the transition probabilities.
+
+\subsection*{Conditional expectations of substitution counts}
+
+Consider a symmetric two-state chain with switching rate $r$ in either direction. Every event flips the state. On a path of length $t$, the true count $J$ is Poisson with mean $\lambda=rt$. Different endpoints imply an odd number of flips. Identical endpoints are consistent with every even count. Summing the odd and even terms separately, 
+\eqline{p_{\mathrm{same}}=\frac{1+e^{-2\lambda}}2,\qquad p_{\mathrm{diff}}=\frac{1-e^{-2\lambda}}2.}
+ This binary conclusion relies on a constant rate of departure and a requirement for a constant flip at each step. In general, the number of events in a nucleotide sequence doesn’t necessarily follow a Poisson distribution. Even in cases where the sequence ends after an even number of steps, the state of the sequence can still change.
+
+\paragraph*{Expected jumps given both endpoints}
+
+By applying $\sum_k k\lambda^k/k!=\lambda e^\lambda$ to both types of series, we can differentiate them respectively, resulting in 
+\eqline{\mathbb E[J\mid \mathrm{same}]=\lambda\tanh\lambda,\qquad \mathbb E[J\mid \mathrm{diff}]=\lambda\coth\lambda.}
+ If $\lambda=0.2$ is true, the conditional mean of the same endpoint is approximately 0.0395, while for different endpoints, it is 1.0133. If $\lambda=1$ is also true, then the corresponding values are approximately 0.7616 and 1.3130 respectively. Other calculations can also be performed. 
+\eqline{\Pr(J=0\mid \mathrm{same})=1/\cosh\lambda.}
+ Taking $\lambda=1$ gives $0.6481$, which means that approximately one-third of the paths with the same endpoints have undergone a reversal before returning to their original state. If we only consider the end sequences, we will miss these intermediate events. Calculating \cellmath{p_{\mathrm{same}}\mathbb E[J\mid \mathrm{same}]+p_{\mathrm{diff}}\mathbb E[J\mid \mathrm{diff}]} should result in $\lambda$. This is another way to verify the expected value formula.
+
+\paragraph*{Counting a subset of transitions}
+
+For a general CTMC with ancestral state $a$ and descendant state $b$, the instantaneous flow for transition $i\to j$ at time $s$ is $P_{ai}(s)q_{ij}$. The probability of reaching $b$ over the remaining path is $P_{jb}(t-s)$. Taking the limit of short time intervals gives 
+\eqline{\mathbb E[N_{ij}\mid a,b,t]= \frac{\int_0^t P_{ai}(s)\,q_{ij}\,P_{jb}(t-s)\,ds}{P_{ab}(t)},\qquad i\ne j.}
+ The denominator represents the probability of endpoint events. Only when this probability is positive does the conditional expectation become meaningful. When there are two identical events occurring along the path, they contribute separately to the integral. Therefore, this quantity can be greater than one. If we want to account for “at least one” event, we need to calculate the probability of that event as well. This distinction is particularly important when counting the number of state transitions within a tree. The internal endpoints of the tree are usually not directly observable, so it’s necessary to calculate the average of their joint posterior probability. Using two common endpoints instead of one would result in losing any correlation between the endpoints.
+
+\subsection*{Complete-path sufficient statistics and the EM algorithm}
+
+It is assumed that the moments of all character changes have been observed on multiple branches. Let $N_{ij}$ represent the number of times moving from $i$ to $j$, and $W_i$ represent the total time spent staying at $i$. The probability of a path maintaining state $i$ over a period of length $\delta$ is $\exp[-(\sum_{j\ne i}q_{ij})\delta]$. If the path switches to $j$ at the end of the period, then the probability is multiplied by $q_{ij}$. By multiplying all these probabilities together, given the starting point of the path, and ignoring quantities unrelated to $Q$, the final result is obtained. 
+\eqline{\ell(Q)=\sum_{i\ne j}N_{ij}\log q_{ij}-\sum_i W_i\sum_{j\ne i}q_{ij}.}
+ In the absence of reversible constraints, take the derivative with respect to each $q_{ij}$. If $W_i>0$ leads to $\widehat q_{ij}=N_{ij}/W_i$, then this represents the number of events occurring over each unit of time at the source state. If $N_{ij}=0$, then the likelihood reaches its maximum on the non-negative boundary. If $W_i=0$, then there is no information regarding the rate of leaving from $i$. If the stationary distribution of the root state is defined as a function of $Q$, then the joint likelihood also includes terms related to the root distribution. The above simplified expression corresponds to the case where the starting point is given.
+
+\paragraph*{Dwell times as denominators}
+
+The total number of paths involving two states is $N_{01}=12,N_{10}=8,W_0=30,W_1=70$. The estimated rates in both directions are $0.4$, with rates per time unit being approximately $0.1143$. If we only consider the number of occurrences in each direction, we get $12/8=1.5$. The actual rate is $3.5$. The long-term stability ratio determined by these two rates is $\pi_1=0.4/(0.4+8/70)\approx0.7778$, while the actual time spent in state 1 is $0.7$. The former represents the expected value under long-term equilibrium, while the latter represents the time fraction spent on the finite path. If we want to compare the rates at different times or in different branches, we should calculate the exposure time and the number of events separately. This way, we can avoid mistakenly assuming that a higher number of observations indicates a higher rate of change.
+
+\paragraph*{Conditional expectations with incomplete observations}
+
+The expected stay time for state $i$ when the given branch end $a,b$ is reached is 
+\eqline{\mathbb E[W_i\mid a,b,t]=\frac{\int_0^tP_{ai}(s)P_{ib}(t-s)\,ds}{P_{ab}(t)}.}
+ Sum the numerator over $i$. By the semigroup property this gives $\int_0^tP_{ab}(t)ds$, so expected residence times sum to the branch length. The earlier formula for conditional jump counts adds a factor $q_{ij}$ and changes the starting state of the second path. Averaging over the joint posterior of the endpoints recovers expected residence times and jump counts for each branch. EM methods compute these expectations at the current parameters, then update the parameters under the specified constraints. If only the most common ancestor characters are filled back into the nodes, and then the count is performed, the changes that occur at the same endpoints will disappear. Additionally, both the denominator and the numerator may be distorted to varying degrees.
+
+\paragraph*{Checking monotonicity in EM}
+
+For the same data, parameterization, and feasible sets, the precise EM update does not reduce the observed likelihood. However, it does not guarantee that local maxima are avoided. If GTR is required, it’s necessary to update each direction independently at each step, and then average them into a reversible matrix. This approach may not necessarily maximize the desired expected complete data likelihood. It’s important to compare the row sums, stability, normalization scale, and observed likelihood before and after the update. Additionally, it’s useful to compare multiple initial values. Short branches rarely exhibit significant jumps, so numerical stability does not necessarily indicate sufficient statistical information.
+
+\section{Nucleotide models and pairwise distance}
+
+Based on various parameter constraints related to preference for transition/transversion rates and the frequency of four-base transitions, the time-reversible nucleotide substitution model forms a hierarchical nested model family [Jukes and Cantor, 1969; Kimura, 1980; Hasegawa et al., 1985; Tavaré, 1986]. This section begins with the analysis of the substitution saturation curves for the simplest JC69 model. It then systematically examines the structure of free parameters and normalization conventions in models such as K80, F81, HKY85, TN93, and GTR. Additionally, it derives the maximum likelihood estimates of evolutionary distances between sequences, the asymptotic variance of Delta, as well as more robust confidence intervals for contour likelihood estimates in scenarios with small sample sizes or near saturation conditions [Yang, 2014].
+
+\subsection*{JC69 and the saturation curve}
+
+The symmetric four-state model of Jukes and Cantor (1969) assigns each base equilibrium frequency $1/4$ and equal instantaneous rates to each alternative base. On the scale of expected substitutions per site $d$, the off-diagonal entries are $1/3$ and the diagonal entries are $-1$. Let $u(d)=P_{AA}(d)$. Over a short interval the total rate of leaving A is 1, and each other state enters A at rate $1/3$. Thus 
+\eqline{\frac{\mathrm du}{\mathrm dd}=-u+\frac{1-u}{3},\qquad u(0)=1 .}
+ Let $v=u-1/4$. Then $v'=-(4/3)v,v(0)=3/4$, so 
+\eqline{\begin{aligned} P_{ii}(d)&=\tfrac14+\tfrac34e^{-4d/3},& P_{ij}(d)&=\tfrac14-\tfrac14e^{-4d/3}\quad (i\ne j),\\ p(d)&=\Pr(X_d\ne X_0)=\tfrac34(1-e^{-4d/3}). \end{aligned}}
+ For small $d$, $p(d)\approx d$. As $d$ becomes large, $p$ approaches $3/4$ because two independent bases at equilibrium still agree with probability $1/4$. In a stationary, reversible and homogeneous model, the two branches can be treated as one path $d=d_1+d_2$ for a pairwise comparison.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig012.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.3} Visible mismatches under JC69. The horizontal axis represents the cumulative expected substitutions along the entire path, while the vertical axis indicates whether the endpoints of the mismatches are different. When the path length is 1, there are approximately $55.2\%$ instances where the endpoints of the mismatches are different.\end{minipage}\par\medskip
+
+\subsubsection*{Example 2.4 Multiple-hit correction and a variance approximation under JC69}
+
+There are $L$ independent, identically distributed, and readable sites. The observed mismatch rate is $\hat p$. This occurs when $0\le\hat p<3/4$ 
+\eqline{\widehat d_{\mathrm{JC}}=-\tfrac34\log(1-4\hat p/3).}
+ For the initial value $120/1000=0.12$, the result is $\widehat d=0.1308$. There might be even more complex changes occurring at $880$ identical sites. In such cases, the model correction needs to account for these invisible historical factors. If $\hat p=0.75$ holds true, then the limited range of $d$ cannot achieve the desired model outcome. If $\hat p>0.75$ is true, then the logarithm of the independent variable is negative. Based on binomial likelihood, the maximum value of the observed data lies within the boundaries of $d\to\infty$. It is not appropriate to force a large finite distance or to take the absolute value of negative real numbers in this context.
+
+\paragraph*{Asymptotic variance of a distance}
+
+Let $g(p)=-3\log(1-4p/3)/4$, $g'(p)=(1-4p/3)^{-1}$. Using the binomial distribution and the first-order Delta method 
+\eqline{\operatorname{SE}(\widehat d)\approx \frac{\sqrt{\hat p(1-\hat p)/L}}{1-4\hat p/3}.}
+ The standard error for the initial example is $0.0122$. When $\hat p=0.70,L=1000$ occurs, the denominator becomes only $0.0667$, and the approximate standard error increases to approximately $0.217$. At the boundary, the linear and normal approximations become less accurate; it’s better to rely on the entire likelihood curve or the interval obtained from model simulations. The sequence’s linkage, inter-site structure, and alignment errors also affect this standard error.
+
+\subsection*{Families of nucleotide models}
+
+The exchange between purines A and G, and pyrimidines C and T is referred to as a “transition”. The exchange between purines and pyrimidines is called a “transversion”. According to the K80 model [Kimura, 1980], the rate of transitions in each direction is $\alpha$, while the rate of transversions in each direction is $\beta$. Each starting point has one transition direction and two transversion directions; therefore, the overall exit rate is $\alpha+2\beta$. The ratio of instantaneous rates $\alpha/\beta$ can be greater than 1, as can the observed number of conversions/turnovers. However, these values represent different quantities.
+
+Let $P$ and $V$ be the observed proportions of transitions and transversions. Movement between purines and pyrimidines is a symmetric two-state chain with total switching rate $2\beta$, giving $1-2V=e^{-4\beta t}$. A second decay component distinguishes the purines A and G and gives $1-2P-V=e^{-2(\alpha+\beta)t}$. Taking logarithms of the two exponential terms and combining them using the mean exit rate (Kimura, 1980) gives 
+\eqline{d_{\mathrm{K80}}=(\alpha+2\beta)t =-\tfrac12\log(1-2P-V)-\tfrac14\log(1-2V).}
+ For $L=1000$ with 100 transitions and 40 transversions, $P=0.10,V=0.04$. The two logarithm arguments are $0.76,0.92$, giving $d=0.1581$. The total mismatch fraction $0.14$ alone cannot identify the two parameter combinations. Both logarithm arguments must be positive. If either fails this condition, examine the data and model.
+
+\subsubsection*{Definition 2.2 Parameterization of GTR}
+
+Each non-diagonal element of GTR is expressed as $q_{ij}=c r_{ij}\pi_j$. Here, $r_{ij}=r_{ji}>0$ represents the exchange rate, $\pi_j$ represents the steady-state frequency of the target state, and $c$ represents the average rate normalization. Since both one-way steady-state fluxes are equal to $c\pi_i r_{ij}\pi_j$, the condition in equation (2.8) is satisfied. There are six different unordered base pairs in total, amounting to six $r$. Considering the overall scaling and branch length redundancy, there are five relative free parameters. Three of the four steady-state frequencies have three free parameters each. The number of parameters listed above does not include branch length, site rate, or any other partitioning parameters.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.18812\tabwidth}>{\raggedright\arraybackslash}p{0.27202\tabwidth}>{\raggedright\arraybackslash}p{0.31313\tabwidth}>{\raggedright\arraybackslash}p{0.22673\tabwidth}}
+\toprule
+\color{teal}\bfseries Model & \color{teal}\bfseries Stationary composition & \color{teal}\bfseries Exchangeabilities & \color{teal}\bfseries Free parameters \\
+\midrule
+\endhead
+\bottomrule\endfoot
+JC69 & Equal & All equal & 0 \\[2pt]
+F81 & Variable & All equal & 3 \\[2pt]
+K80 & Equal & Transitions and transversions & 1 \\[2pt]
+HKY85 & Variable & Transitions and transversions & 4 \\[2pt]
+GTR & Variable & Six distinct pairs allowed & 8 \\[2pt]
+\end{longtable}
+\endgroup
+
+Select $\boldsymbol\pi=(0.30,0.20,0.20,0.30)$, and sort it according to A, C, G, T. If the conversion rate of HKY is three times that of inversion, then $q_{AG}/q_{GA}=\pi_G/\pi_A=2/3$ is not normalized, while $q_{AG}/q_{AC}=3\pi_G/\pi_C=3$ is. These ratios answer different questions. It can be observed that the same empirical composition exists at the ends of each group, but this alone cannot prove that the entire process of the tree is stable.
+
+Figure 2.4 illustrates the decomposition of the instantaneous rate parameters in a time-reversible nucleotide substitution model, along with the nested degeneracy structure. It clearly indicates the base frequency constraints or the assumption of equal exchange rates that are applied at each step of the model simplification process. This provides a clear basis for constructing the degrees of freedom required for the nested likelihood ratio test (LRT).
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig017.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.4} The state transition diagram and parameter nesting hierarchy of the time-reversible nucleotide substitution model. (a) The four-base instant transition network of the general time-reversible model (GTR): The circular area is proportional to the steady-state frequency of each base $\pi_A,\pi_C,\pi_G,\pi_T$. Conversions between purines ($A\leftrightarrow G$) and pyrimidines ($C\leftrightarrow T$) are indicated with thick cyan arrows. The four types of transitions are denoted by thin gray arrows. The instantaneous rates satisfy detailed balance constraints $q_{ij}=s_{ij}\pi_j$. (b) After normalization based on the average substitution rate, the relationship between submodels can be visualized using the simplest frequency-equality model JC69 (with 0 free model parameters), followed by K80, F81, HKY85, TN93, and ultimately GTR (with 8 free model parameters).\end{minipage}\par\medskip
+
+\subsection*{Maximum likelihood for a pairwise distance}
+
+Simplify each readable site into “same/different”. In the JC69 model [Jukes and Cantor, 1969], given the path length $d$, it becomes $K\sim\mathrm{Binomial}(L,p(d))$. For the log-likelihood of $K=k$, remove the constants that have nothing to do with $d$ 
+\eqline{\ell(d)=k\log p(d)+(L-k)\log[1-p(d)] .}
+ Deriving the derivative of $p$ gives $k/p-(L-k)/(1-p)=0$, and the interior point solution is $p=k/L$. Using the monotonic formula (2.11) to invert this yields the aforementioned JC distance. Therefore, the distance correction function can also be viewed as the maximum likelihood estimates of two sequences. If the complete four-state model is retained, under equilibrium conditions of JC69, there is no additional $d$ information regarding specific types after determining “same/different”. When relaxing to different frequencies and exchange rates, it becomes necessary to consider whether the specific type is A/G or A/C, thereby introducing parameter information.
+
+\paragraph*{Checking numerical convergence}
+
+The input consists of two strings of equal length, which have been compared with each other. In this example, the calculation is only performed on columns where both endpoints are unambiguous characters A, C, G, or T.
+
+\begin{enumerate}
+\item Initialize the comparable column count $L_*=0$ and mismatch count $k=0$. Skip columns with either endpoint outside the four-state alphabet. Otherwise increment $L_*$, and increment $k$ when the endpoints differ.
+\item If $L_*=0$ is true, return “No comparable sites found”. Otherwise, calculate $\widehat p=k/L_*$. If $\widehat p\ge0.75$ is true, return “The finite distance of JC cannot be estimated” along with the original $k,L_*$.
+\item Calculate $\widehat d=-0.75\log(1-4\widehat p/3)$ for the remaining data, and also return $k,L_*$. This can be done using the $\mathrm{log1p}$ function from the numerical library to compute logarithms that approach zero.
+\end{enumerate}
+
+The three assertions are as follows: When both sequences are identical and non-empty, the result is zero. The result remains unchanged when two sequences are swapped. For the same pair of sequences, repeating the concatenation does not change anything; $\widehat p$ and $\widehat d$ remain unchanged. Duplicating the same observation does not increase the amount of independent information. If different algorithms use edge-based or weight-based approaches to handle ambiguous codes, then the pseudocode involving “skipping entire columns” should not be considered as a valid solution.
+
+\subsection*{Profile likelihood intervals for distances}
+
+The standard error approximates a curved likelihood curve as a parabola. It’s also possible to directly determine which paths are most suitable for explaining $k$ mismatches. In the case of 120 mismatches among 1000 readable sites, ignoring the combinatorial factors, we can assume that 
+\eqline{\ell(p)=120\log p+880\log(1-p),\qquad R(p)=2\{\ell(0.12)-\ell(p)\}.}
+ Under the conditions of independent and identically distributed sequences, correct models, sufficient interior points, and ample samples, the parameter likelihood ratio statistic can be approximated using $\chi^2_1$. Take the quantile $95\%$ from $3.841$. Find the roots of $R(p)=3.841$ on both the left and right sides of $0.12$, thereby obtaining an approximate interval for $p$ $[0.10084,0.14111]$. The JC inversion function is monotonic within this range. Convert the two endpoints to distances, resulting in $[0.10829,0.15632]$ as the substitution value. The point estimate $0.13077$ lies slightly out of symmetry relative to the two endpoints.
+
+\paragraph*{Finding both limits}
+
+On the left side, $0.001,0.12$ is used as the initial boundary. $R$ decreases from a value greater than $3.841$ to zero. During the calculation, $R$ serves as the midpoint. If the value exceeds this point, the left endpoint is moved to the midpoint; otherwise, the right endpoint is moved there as well. The length of each interval is halved until the difference between the two endpoints becomes less than $10^{-6}$. On the right side, $0.12,0.30$ serves as the boundary. As $R$ increases, the boundary is updated in the opposite direction. In this way, the entire process can be carried out using only natural logarithms, addition, and comparison operations. If there are still parameters related to rate ratios, composition, or other unknown branch lengths, then it’s necessary to reoptimize the remaining parameters after setting the target $d$. Only in this way can we obtain a reliable estimate of the likelihood related to $d$. The slices obtained by fixing all other parameters tend to be quite narrow.
+
+\paragraph*{Divergence at the saturation boundary}
+
+If $L=100,k=74$ is true, and we observe a mismatch at $0.74$, then the point estimate is still limited. However, the likelihood at the upper bound $p=0.75$ is close to the optimal value. If the likelihood interval extends to $0.75$, then there is no finite bound when mapped to the upper limit of the path length. Increasing the number of decimal places used for printing does not solve this problem. On the other hand, if $k=0$ is true, and the maximum likelihood point is at $d=0$, then the conventional interior point likelihood ratio cannot be used as it is. For independent sites, given $p$, the probability of observing a match at all $100$ sites is $(1-p)^{100}$. The one-sided $95\%$ binomial upper bound therefore satisfies $(1-p)^{100}=0.05$, giving $p=0.02951$. Even a count of zero should be accompanied by a measure of precision.
+
+\subsection*{Checks on model parameterization}
+
+\paragraph*{Case 1 Rate normalization}
+
+The instantaneous rate of the two-state transition from 0 to 1 is 3; the reverse transition rate is 1. In one study, the duration units for each branch were halved, and the total instantaneous rate was also divided by two. In another study, only the time units were changed, while the transition probabilities remained unchanged for the same duration. Which of these implementations represents a pure change of units? If the original path length is $t=2$, and the new recorded time is $t^\prime=4$, to maintain the same duration of $Q^\prime t^\prime=Qt$, then $Q^\prime=Q/2$ should be set accordingly. If both the numerical duration and the rate are divided by two at the same time, the product will become one-fourth of its original value. It is expected that the distance will change accordingly. It’s important to clarify the difference between “the measurement unit becoming smaller” and “the values recorded becoming smaller”, so as to avoid any confusion regarding the direction of the change.
+
+\paragraph*{Case 2 Missing terminal observations}
+
+There is a column where the last element of the D is N. The values of A, B, and C are known. If this column is considered completely unknown, then the condition vector for D will be all ones. Therefore, it contributes one unit to the directly connected branches. The D values in this entire sequence still contribute to the topological constraints of the other columns, as well as to the estimation of the branch length. Treating D as unknown in this column is different from treating D as unknown throughout the entire tree and all its partitions. This generally leads to different results when fitting the parameters. If D is marked as N because certain types of bases are difficult to interpret, then the assumption of no information loss represented by the all-ones vector may not hold true. It is necessary to examine whether the absence of certain characters is related to their composition, sequencing sources, and other phylogenetic features.
+
+\paragraph*{Case 3 Additional sampling information}
+
+Both models can explain the overall difference rates among the four specimens at the tips. One model predicts that the proportion of GC in newly added intermediate-aged specimens is approximately $0.45$, while the other model predicts a value of approximately $0.65$. If this specimen can be obtained from legitimate public sources, but has not been used for fitting models before, then it can be considered as an additional check on the model predictions. If the accessible region of the sample only covers a portion of the area where special GC activities are prevalent, then it’s necessary to recalculate the predictions of both models using the same mask. Direct comparison between overall genome predictions and local data isn’t appropriate. If both models yield poor predictions, it indicates that some mechanisms were overlooked during the comparison process. Therefore, it’s not sufficient to claim that one of the models is sufficient simply because it performs slightly better than the other. The value of experimental supplementary information depends on whether it leads to differences in predictions between the candidate models, and whether the actual measurement errors can distinguish between these differences.
+
+\section{Rate mixtures and partitions}
+
+Due to the constraints imposed by the three-dimensional structure of proteins and the selective pressures associated with functional domain selection, the evolutionary rates of different sequences can vary by several orders of magnitude. Moreover, the rates of the same sequence can also undergo lineage-specific changes over time [Yang, 1994; Tuffley and Steel, 1998]. This section rigorously derives the models for cross-site gamma rate mixing ($+\Gamma$) and invariant sites ($+\mathrm{I}$). These models involve marginal likelihoods, where it is necessary to first calculate the weighted average of probabilities for each rate category at the site level, before taking the logarithm. Additionally, it covers the use of covariant functions (covarion) and heterotachy models. The section also discusses empirical amino acid substitution matrices (such as LG and WAG), as well as strategies for modeling multi-genetic partition ratios/non-connected branch lengths ([Le and Gascuel, 2008; Chernomor et al., 2016]).
+
+\subsection*{Rate variation across sites}
+
+Some positions in the sequence remain stable over time, while others change more quickly. Denote the relative rate of the $j$ st position as $R_j$. In the model, set $\mathrm E[R_j]=1$, so that the average branch length remains relatively constant. The commonly used distribution is 
+\eqline{R\sim\mathrm{Gamma}(\alpha,\mathrm{rate}=\alpha),\quad \mathrm E[R]=1,\qquad\operatorname{Var}(R)=1/\alpha.}
+ The second parameter here is a rate. For software that uses a scale parameter, set the scale to $1/\alpha$. At fixed mean, smaller $\alpha$ gives greater heterogeneity. The approximation in [Yang, 1994] divides the continuous distribution into $K$ intervals of equal probability and assigns a representative rate to each. A site’s latent rate class usually applies to every branch of its tree.
+
+\paragraph*{Downward bias from ignoring rate variation}
+
+In the JC model, the mismatch probability is $\tfrac34(1-e^{-4rd/3})$ when $R=r$ is given. This corresponds to a Gamma density integration 
+\eqline{\begin{aligned} \mathrm E[e^{-sR}] &=\int_0^\infty e^{-sr}\frac{\alpha^\alpha}{\Gamma(\alpha)} r^{\alpha-1}e^{-\alpha r}\,\mathrm dr =\left(1+\frac{s}{\alpha}\right)^{-\alpha},\\ p_\Gamma(d)&=\tfrac34\left[1- \left(1+\frac{4d}{3\alpha}\right)^{-\alpha}\right]. \end{aligned}}
+ When $\alpha\to\infty$, use $(1+x/\alpha)^\alpha\to e^x$ to immediately return to equation (2.11). Take $\alpha=1,d=1$ and $p_\Gamma=3/7=0.4286$; the constant-speed model is represented by $0.5523$. If the constant-speed model is used incorrectly for inversion, $\widehat d=-\tfrac34\log(3/7)=0.6355$ will underestimate the true mean value of 1. Intuitively, fast sites are already saturated, while slow sites remain largely similar. Some sites remain unchanged, while many sites are extremely slow. It may also be difficult to distinguish between them on a finite sequence of sites.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig013.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.5} Under the same average path length, the expected mismatch values are given by the two different site rates. The dashed line represents the result obtained using the Gamma rate integral method. Both curves have a slope of 1 at the origin.\end{minipage}\par\medskip
+
+\paragraph*{Integrating over rates at one site}
+
+The $\mathcal L_{jk}$ represents the integral likelihood for the $j$ th column under the $k$ th rate category. The sum of the probabilities for all categories is $w_k$. First, marginalize the invisible categories on the probability scale, resulting in 
+\eqline{\ell=\sum_{j=1}^{L}\log\!\left(\sum_{k=1}^Kw_k\mathcal L_{jk}\right).}
+ Consider a column with two categories of equal weights. The conditional likelihoods for each category are $0.01,0.09$. The correct result is $\log(0.05)=-2.996$, and the average log value is $\log(0.03)=-3.507$. After observing this column, the posterior weight assigned to the second category is $(0.5\times0.09)/0.05=0.9$. If we assign each column strictly to the category with the highest posterior weight, the classification uncertainty will be ignored.
+
+Figure 2.6 illustrates the continuous gamma rate density distributions under different shape parameters $\alpha$. It also shows the step-by-step procedure for constructing four-category equal-mass discrete gamma distributions using Yang’s method $+\Gamma_4$.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig018.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.6} The continuous gamma distribution of site-to-site rates exhibits heterogeneity, which can be approximated by a four-category discrete gamma distribution ($+\Gamma_4$). (a) The relative rate density curves for continuous $\mathrm{Gamma}(\alpha,\alpha)$ with a fixed mean of $1$ are as follows: The smaller the shape parameter $\alpha$ (e.g., $\alpha=0.25$), the steeper the L-shaped distribution becomes. This indicates that most sites are highly conservative, while a few hotspots are replaced rapidly at high rates. (b) Four equal-probability categories of a discrete gamma approximation for $\alpha=0.5$. The cumulative probability axis is partitioned into $[0,0.25),[0.25,0.50),[0.50,0.75),[0.75,1)$. Each representative rate is the conditional mean in its interval. The arithmetic mean of the four rates remains exactly $1$.\end{minipage}\par\medskip
+
+\subsection*{Rate mixtures and covarion models}
+
+Assume that the four tips are connected through the same topology. Each site can have different rates of operation. At least three models need to be distinguished. The first model requires all nodes to share a common rate of operation. The second model assigns a rate factor to each column, and then that factor is carried throughout the entire tree. The third model allows for differences in speed between columns as they evolve along different branches. If we consider the total number of differences at the ends, all three models can potentially fit into a common average value. Whether changes originating from two different branches occur simultaneously provides more information for distinguishing between the models.
+
+\paragraph*{Static site mixtures}
+
+Let the conditional probability of each column being located to the left or right of the tree be $a_k,b_k$, respectively. Given that both columns share the same common ancestor character and rate class $k$, they are independent of each other. If each column shares the same category within the tree, the correct average value is $\sum_k w_k a_k b_k$. If we multiply the averages of both sides together, we obtain $(\sum_k w_k a_k)(\sum_l w_l b_l)$, which corresponds to a model where both sides are independent categories. Assuming equal distribution between the two categories, with the slow category being $a_1=b_1=0.1$ and the fast category being $a_2=b_2=0.6$, the respective equations are $0.185$ and $0.1225$. This difference also occurs in short trees; it is not due to floating-point errors. When implementing the pruning algorithm [Felsenstein, 1981; Felsenstein, 2004], it is possible to assign independent conditional likelihood vectors for each category at each node. Only after obtaining the overall probability for each column should the weighted sum be calculated. If the rate category also affects the ancestral stationary probability, then the root weight must be retained within the corresponding category.
+
+\paragraph*{Posterior rate classes}
+
+Under these conditions, observing the event on both sides gives posterior probability $0.5(0.6)^2/0.185\simeq0.973$ for the fast class. Observing only the event on the left gives $0.6/(0.1+0.6)=0.857$. A prior probability of one half for the fast class need not carry over to the posterior at a particular site. Fast sites can produce constant columns when branches are short. Assigning zero rate to every constant column overlooks this possibility. Short datasets often cannot distinguish slowly varying sites from truly invariant ones. When reporting the fitted zero-rate proportions, it is necessary to provide information on the branch lengths, other rates in the model, as well as the estimated ranges.
+
+\paragraph*{Analytical integration over gamma rates}
+
+The rate for each column is $R\sim\mathrm{Gamma}(\alpha,\alpha)$. The shape and rate parameters are used accordingly, hence $\mathbb E R=1$ and $\mathrm{Var}(R)=1/\alpha$. For the JC69 distance $d$, the average of the exponential terms is given by the Laplace transform. 
+\eqline{\mathbb E[e^{-4Rd/3}]= \left(1+\frac{4d}{3\alpha}\right)^{-\alpha},\qquad p_{\mathrm{diff}}=\frac34\left[1-\left(1+\frac{4d}{3\alpha}\right)^{-\alpha}\right].}
+ Therefore, when $\alpha$ is known and $p_{\mathrm{diff}}<0.75$ holds true, 
+\eqline{d=\frac{3\alpha}{4}\left[\left(1-\frac{4p_{\mathrm{diff}}}3\right)^{-1/\alpha}-1\right].}
+ If the difference ratio is $0.3$, the inverse solution at normal speed would be $-0.75\log(0.6)\simeq0.3831$. Taking $\alpha=1$ gives $0.5$. Using $\alpha=0.5$ yields $2/3$. The same difference ratio can be explained by longer paths that exhibit stronger allometric relationships. It’s difficult to account for both $d$ and $\alpha$ in a single observation for a single leaf pair. If there are multiple paths of different lengths and multiple patterns, the same set of model parameters can be used across various branch lengths, as long as the curves remain consistent. The obtained information still depends on topology, missing data, and the number of samples.
+
+\paragraph*{Discretization by means or medians}
+
+The above formula involves continuous rate integration, and tree likelihood is typically approximated using several discrete categories. When equal probability intervals are used, each category corresponds to a segment of the interval, and the conditional mean can be taken within that interval. Another approach involves taking the median of the interval and re-ranking it to achieve an average value of one. It should be noted that even with the same number of categories, the two discrete approximations may not be equal for short sequences or in extremely low scenarios $\alpha$. Only when the comparison results include not only the name of the optimal model, but also information on the number of discrete categories used, the average branch length, and the parameters’ normalization conventions, can others use the second program for cross-verification. By increasing the number of categories and observing whether the main conclusions remain stable, it’s possible to distinguish between errors due to numerical discretization and errors caused by sampling.
+
+\paragraph*{The expanded covarion generator}
+
+Use a two-state character $0,1$ and a hidden rate category $S,F$. The symmetric transition rates for characters in the slow and fast categories are $r_S,r_F$, respectively. The hidden category transitions from slow to fast at rate $a$, and from fast to slow at rate $b$. Sort using $(0S,1S,0F,1F)$; the resulting matrix can be written as: 
+\eqline{Q_\star= \begin{pmatrix} -r_S-a&r_S&a&0\\ r_S&-r_S-a&0&a\\ b&0&-r_F-b&r_F\\ 0&b&r_F&-r_F-b \end{pmatrix}.}
+ To move from $0S$ to $1F$, it is necessary to change the characters or switch the hidden states. A zero instantaneous rate does not mean that the finite time transition probabilities are zero. When observing only the characters at the tips, the condition vector corresponding to observing 0 is $(1,0,1,0)$. By pruning this vector along with the four-state matrix exponent, the sums of hidden states at both the tips and inner nodes can be calculated automatically. Here, the switching of hidden states is considered as a non-observable character substitution. If the four-state generation matrix is renormalized based on the average rate of all transitions, then the tree structure will also include hidden transitions. If we want to measure this using the expected number of substitutions for each visible character, then it should be normalized according to the average rate of visible transitions [Tuffley and Steel, 1998].
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig014.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.7} The rate of hiding characters and the visibility of characters all enter the state space at the same time. Changing the horizontal direction changes the character, while changing the vertical direction changes the visibility of the character. The downward rate is $a$, and the upward rate is $b$. The state with value 0 at the tip corresponds to two states on the left side.\end{minipage}\par\medskip
+
+\paragraph*{Limits of slow and rapid switching}
+
+Keep $a/(a+b)$ unchanged. If $a+b$ approaches zero, switching between different states is almost non-existent within a finite tree. The rate at which elements are extracted from the root can generally remain constant throughout the entire column. If $a+b$ is extremely large, and the rate of flipping remains limited, then the hidden classes will be repeatedly mixed before any changes occur in the characters. This process approaches a steady, average rate of operation. It’s important to note that at intermediate scales, the same column may be active in one subtree, while remaining inactive in another subtree. In actual data, if a certain region contains a large number of missing values, then observational data will also show patterns with less variation on one side. To explain this phenomenon, it is advisable to use the same missing value distribution to simulate the data, and compare the left-right pattern distributions predicted by the model. The concept of “fast/slow switching” is essentially a hypothetical process; moreover, the categories used in the model do not necessarily correspond to any known biological structures.
+
+\subsection*{Protein substitution matrices and partitions}
+
+The protein model extends the state to 20 amino acids. There are $\binom{20}{2}=190$ reversible exchange rates. After accounting for overall scale factors, this results in 189 degrees of freedom. Additionally, there are 19 independent frequencies. Single short proteins often cannot be used to estimate such a large number of parameters. Taking WAG as an example, researchers estimated the shared exchange patterns across multiple protein families, which were then used for the new dataset. The exchange rate determined by fixed empirical models differs significantly from the situation where all parameters can be freely estimated based on target data (Whelan and Goldman, 2001). Protein alignment helps to alleviate the problems caused by the saturation of nucleotides in distant sequences, but the information related to post-translational synonymous substitutions is lost. The existence of multiple protein structures means that many combinations of states are rare in short alignments.
+
+The codon model treats a sense triplet as a state. In the standard genetic code, a transient model is considered, where only one nucleotide can be changed at a time. A codon’s neighbors are classified based on whether the encoded amino acid remains unchanged or changes. Codons that differ by just two bases can also be exchanged over a finite period of time, as the matrix indices include paths through intermediate codons. The one-step transient rate being zero does not equal the zero probability of transitions at finite time endpoints. This difference will be discussed again in the section on model selection $d_N/d_S$. To perform codon alignment, it is necessary to have correct genetic codes, reading frames, and homologous coding regions. If the entire sequence is derived from different codon positions, it is possible for the subsequent probability calculations to still be performed, but its biological interpretation will change.
+
+\subsubsection*{Example 2.5 Codon positions, rate differences and degrees of freedom}
+
+Under the standard code, $\mathrm{GAA}\to\mathrm{GAG}$ both encode glutamate, so the change is synonymous. The change $\mathrm{GAA}\to\mathrm{GAC}$ replaces glutamate with aspartate and is nonsynonymous. The endpoints of $\mathrm{GAA}\to\mathrm{GCC}$ differ at two positions. Shortest paths pass through either $\mathrm{GCA}$ or $\mathrm{GAC}$. Exchangeabilities and functional consequences can differ between paths. The likelihood sums over unobserved histories. A count of synonymous differences alone cannot determine a rate per synonymous opportunity.
+
+\paragraph*{Partitions and profile mixtures}
+
+If the positions of the 1st, 2nd, and 3rd codons are divided into three datasets according to established rules, then each column will have known partitions from the beginning. If we consider the “fast” and “slow” attributes of each column as unknown categories, and assign weights based on probabilities, then we have a mixed model. If the same column experiences different rates or compositions along different branches, then it involves processes that change along the tree structure. These conditions can coexist. If the partitions share a common topology, and the branch lengths are proportional to each other, then it can be expressed as $d_{be}=s_e d_b$, where $b$ represents the branches, and $e$ represents the partitions. If both $d_b$ are enlarged and all $s_e$ are reduced at the same time, the prediction remains unchanged. In such cases, it is necessary to fix the reference partition or use a weighted average $s_e=1$.
+
+\subsection*{Proportional branch lengths and heterotachy}
+
+The key aspects of simulating the process of generating diagrams involve three factors: the generation model, the fitting model, and the number of samples. The generation model determines what the true outcome will be; the fitting model determines what the algorithm is allowed to do; and the number of sites determines the level of random error. If two sets of sites in the generation model are accelerated along different branches, while the fitting method forces all sites to use the same relative branch length, then increasing the sequence length may not be enough to correct this mismatch. Kolaczkowski and Thornton compared the simplicity of the hierarchical evolution scenario with the likelihood-based approach. Their conclusions should be considered in relation to the specific procedures and fitting models used in the study. If the generation conditions are changed, or if the site model and tree-search strategy are incorporated into the model, the resulting performance may also change [Kolaczkowski and Thornton, 2004].
+
+\paragraph*{Heterotachy on four leaves}
+
+Select a rooted tree $AB\mid CD$. Assume that half of the sites are located on branches A and C, while the other half are located on branches B and D. All sites share the same interior edges and the same topology. The single rate multiple model requires that all branch lengths in the $j$ column be equal to the product of the common branch vector and $r_j$. The A/B branch length ratios for the first and second categories differ, and cannot be derived from the same vector’s scalar multiples. The gamma model that allows for varying speeds in each column solves the problem of having all columns move at the same speed or slow down together. However, it does not directly address the issue of two groups of columns accelerating alternately along different branches. The partitioning model enables two groups of sites to use different branch lengths. When the partitioning labels are unknown, the mixing model must infer the categories at the site level. As a result, the number of parameters, the level of recognition, and the computational costs also change.
+
+\paragraph*{Partition-by-branch interactions}
+
+Let’s consider two types of sites. The expected number of substitutions for branch A and branch B be denoted as $(0.8,0.1)$ and $(0.1,0.8)$, respectively. If we use the first-order separable model $\lambda_{ij}=r_i b_j$ to describe the relationship between “site-class effects” and “branch effects”, then the interaction ratio between any two types of sites and any two branches must equal one: $2\times2$. 
+\eqline{\frac{\lambda_{1A}\lambda_{2B}}{\lambda_{1B}\lambda_{2A}}=1.}
+ The given teaching table value is $0.8(0.8)/[0.1(0.1)]=64$, which indicates that the assumption of a common scalar is no longer valid. The expected number of substitutions in the actual tree is typically determined based on the inferred hidden states. Therefore, it’s not appropriate to use these four estimated values as error-free observations for chi-square tests. The above interaction can be considered as a summary of model diagnostics. Under the fitted model, replicated data is generated, and the same summary is estimated using the original process. Finally, the positions of the observed values are compared. If there are too many zeros in the count, it’s advisable to use other stability metrics or compare values within the model itself. Avoid adding arbitrary constants to the results, as this can lead to inaccurate calculations.
+
+\paragraph*{Cross-validation for partitioned models}
+
+For example, first identify the two regions where the rate of change is the greatest using the entire dataset. Then, compare the advantages of “fitting the two regions separately” using the same dataset. In this approach, the regions selected based on data-driven criteria will likely result in a higher surface gain. It’s possible to freeze the regions defined based on prior structures, or perform region selection within the training process. After that, evaluate the predicted log density for the columns that are not involved in the selection process, or for independent gene families. Different columns share a tree-like topology, with the linkage segments being related to the character structure. Therefore, analyzing each column individually may not provide a comprehensive understanding of the performance related to gene family-level migrations. The validation units should align with the level of generalization claimed in the paper. If the goal is to explain the relationships between remaining columns within the same alignment, then questions that differ from those based on individual genes should be addressed separately for each column.
+
+\paragraph*{Counting parameters in a fitted model}
+
+For each candidate analysis, information such as whether topologies are shared, whether branch lengths are proportional, whether equilibrium frequencies are shared across partitions, whether hidden rate class switching is allowed, the number of free parameters calculated, and evaluations of the model’s performance should be listed. A common misunderstanding arises when both configurations are described as “partitions”. In reality, one configuration only affects base frequencies, while the other configuration changes both branch lengths. Whether their topologies are similar or different requires interpretation in conjunction with these rules regarding parameter sharing. If the increase in model complexity leads to different local peaks in optimization results, it’s necessary to first examine the differences between multiple runs with the same configuration. Only then can we explain the differences between the two models.
+
+\section{Changing composition and ascertainment}
+
+When there are significant changes in GC content or preferences for chain asymmetry mutations between distant branches, the assumption of stability and reversibility is broken. This can lead to the formation of artificial clusters among lineages with similar compositions during tree construction [Lake, 1994; Lockhart et al., 1994]. Additionally, when using SNP chips, morphological character sets, or mutational matrices that exclude common sequences, ignoring the data filtering mechanism can result in severe expansion of the branch length scale [Lewis, 2001]. This section discusses the test for symmetry at the edges of the configuration, the distance between non-stationary LogDet/Paralinear determinants, the compression of site patterns, and the Lewis filtering correction likelihood, which is based on the condition that “site observable variation” exists ($+\mathrm{ASC}$).
+
+\subsection*{Joint counts and symmetry tests}
+
+Among columns readable in both sequences, let $n_{ij}$ count those with state $i$ in the first and $j$ in the second. Under stationarity, homogeneity and reversibility, paths from a stationary common ancestor give symmetric joint frequencies $\pi_iP_{ij}(d)=\pi_jP_{ji}(d)$. This implies $\mathrm E[n_{ij}]=\mathrm E[n_{ji}]$, a testable prediction. Passing the symmetry test cannot establish all three assumptions on every branch.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-14\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.16200\tabwidth}>{\raggedright\arraybackslash}p{0.13967\tabwidth}>{\raggedright\arraybackslash}p{0.13967\tabwidth}>{\raggedright\arraybackslash}p{0.13967\tabwidth}>{\raggedright\arraybackslash}p{0.13967\tabwidth}>{\raggedright\arraybackslash}p{0.13967\tabwidth}>{\raggedright\arraybackslash}p{0.13967\tabwidth}}
+\toprule
+\color{teal}\bfseries Base pair \cellmath{(i,j)} & \color{teal}\bfseries AC & \color{teal}\bfseries AG & \color{teal}\bfseries AT & \color{teal}\bfseries CG & \color{teal}\bfseries CT & \color{teal}\bfseries GT \\
+\midrule
+\endhead
+\bottomrule\endfoot
+\cellmath{n_{ij}} & 12 & 52 & 8 & 7 & 32 & 12 \\[2pt]
+\cellmath{n_{ji}} & 10 & 8 & 9 & 7 & 34 & 9 \\[2pt]
+\end{longtable}
+\endgroup
+
+The sum of the diagonal elements is set to 800. The total length of this sequence is 1000. The first row in the table, labeled AG, indicates that “the first sample is A, and the second sample is G”. However, the historical order is not specified. This condition relates to the unordered count for this pair $n_{ij}+n_{ji}$. The symmetric null model predicts that both directions occur equally frequently. By aggregating all non-empty pairs, we can obtain statistics related to pairing symmetry. 
+\eqline{X^2_{\mathrm{sym}}=\sum_{i<j:n_{ij}+n_{ji}>0} \frac{(n_{ij}-n_{ji})^2}{n_{ij}+n_{ji}} .}
+ AG contribution: $(52-8)^2/60=32.267$; total for the entire table: $32.996$. Under the assumption of independent columns and large sample sizes, six non-empty base pairs correspond to six degrees of freedom. The tail probability is approximately $1.05\times10^{-5}$. This example indicates a conflict between joint frequencies and symmetric predictions, especially in the case of AG. It does not specify which biological process or mechanism is responsible for this deviation. When the number of columns is too small, it is advisable to use simulation methods that are compatible with the sampling design. When comparing a large number of samples pair by pair, duplicate tests and dependencies may occur. It is necessary to choose a proper global test or design appropriate corrections. [Naser-Khdour et al., 2019] This type of test can be applied to the partitioning of phylogenetic data. (See \href{https://iqtree.github.io/doc/Assessing-Phylogenetic-Assumptions}{Software notes}).
+
+\paragraph*{Symmetry and marginal homogeneity}
+
+Both directions in the table with AG have been set to 30. The total number of mismatches remains 200. The values $\hat p$ and $\widehat d$ in JC remain unchanged. However, the symmetry statistics lose approximately $32.267$ of their contribution. This is the cost of compressing data: the average path length can be estimated using only the mismatch rate in the JC model. But after compression, it becomes difficult to detect whether the direction symmetry that was assumed in the model has been violated. Therefore, it’s better to keep data summaries at different levels for both model fitting and model verification purposes.
+
+\subsection*{Composition heterogeneity and rooting}
+
+In model formulation, the properties of time homogeneity, stationarity, and reversibility are often confused with each other. Time homogeneity requires that the same generation matrix is used along all temporal paths (if we talk about overall tree homogeneity, then this matrix must also be shared across all branches). Stationarity demands that the distribution at the starting point matches the evolution process, and that the marginal distribution remains unchanged at any given time. Reversibility requires that time reversal does not alter the corresponding process, even when weighted by stationary distributions. A fixed $Q$ can originate from non-stationary distributions. These processes are reversible at each stage. However, when switching between different stages, they may still be sensitive to the overall direction of the system.
+
+\paragraph*{Order effects for noncommuting matrices}
+
+Represent the two phases by the following two-state transition matrices 
+\eqline{P=\begin{pmatrix}0.9&0.1\\0.3&0.7\end{pmatrix},\qquad R=\begin{pmatrix}0.6&0.4\\0.1&0.9\end{pmatrix}.}
+ Under the row vector convention, first follow $P$, then $R$. The result is 
+\eqline{PR=\begin{pmatrix}0.55&0.45\\0.25&0.75\end{pmatrix},\qquad RP=\begin{pmatrix}0.66&0.34\\0.36&0.64\end{pmatrix}.}
+ Both starting points have a state of 0. The probability of transitioning to state 1 at the next moment is given by $0.45$ and $0.34$, respectively. Each segment has its own stationary distribution: $P$ corresponds to $(0.75,0.25)$, and $R$ corresponds to $(0.2,0.8)$. The order in which the segments are arranged determines which distribution they ultimately follow. Mathematically, the order of the segments can only be changed if the two matrices are exchangeable. In particular, if different branches use the same scalar multiple of $Q$, then they can be exchanged. In general, distributions with different exchange rates or frequencies typically do not possess this property.
+
+\paragraph*{Rerooting under reversibility}
+
+Given a edge with both ends in state $i,j$, when the root is located on the left side, the combined weight of this edge becomes $\pi_iP_{ij}(t)$. If moved to the right, it can be rewritten as $\pi_jP_{ji}(t)$. This process is reversible and stable, ensuring that both sides remain equal. By repeatedly moving the root along adjacent edges, the overall likelihood remains unchanged. However, if different composition values are set on different branches, or if an irreversible model is used, the above equation no longer holds automatically. In such cases, the sequence pattern may contain partial directional information. But at the same time, the number of parameters increases. If the actual data exhibits only a few meaningful changes, when the external populations are far away, or when the convergence of components is severe, the optimal roots calculated by the model may lack stable support. It’s possible to compare the posterior roots or likelihood profiles of different composition models, as well as those obtained after removing extreme samples from the components. Studies by Galtier and Gouy have demonstrated that non-homogeneous implementations are possible, allowing for different GC balance tendencies across different populations [Galtier and Gouy, 1998].
+
+\paragraph*{Instantaneous equilibrium and observed composition}
+
+In the two-state chain, the GCs are combined into one category, and their equilibrium proportion is denoted as $\pi$. If the process starts from the actual proportion $x_0$, and the sum of the two proportions is $k$, then the average value satisfies $x'(t)=k(\pi-x)$. The solution is $x(t)=\pi+(x_0-\pi)e^{-kt}$. Let $x_0=0.40,\pi=0.70$ be defined, and when $kt=\log2$ occurs, the end point reaches only $0.55$. Observing the observed end-point GC ratio and directly assigning it to “the equilibrium frequency of this branch” will ignore the fact that the process is still approaching the target. The ends of the two branches can be similar in appearance, but their respective ancestral compositions, rates of development, and durations are completely different. Only when there are external markers or additional internal samples can we establish a basis for distinguishing between these different situations.
+
+\subsection*{Nonstationarity and determinant distances}
+
+Many distances collapse 16 nucleotide-pair cells into matches and mismatches before applying a correction. When endpoint compositions differ, the full joint frequency matrix is informative. Allow $k$ character states and assume positive marginal frequencies. Write the joint probabilities for $X,Y$ as a matrix $F_{XY}$ with entry $\Pr(X=i,Y=j)$ in row $i$, column $j$. The marginal distribution results in a diagonal matrix of $D_X,D_Y$. If there is a parent node or intermediate node $Z$ in the middle, and conditions $X,Y$ are satisfied after giving $Z$, then 
+\eqline{F_{XY}=F_{XZ}D_Z^{-1}F_{ZY}.}
+ This is the matrix representation of the sum of individual elements $\sum_z\Pr(X=i,Z=z)\Pr(Y=j\mid Z=z)$. Note the order of the matrices: the left-to-right order of the matrices is important. If $F_{XZ}$ is used as a transpose, it will confuse the column indices of ancestors and descendants.
+
+\paragraph*{Additivity of the log determinant}
+
+Taking the determinant gives $\det F_{XY}=(\det F_{XZ})(\det F_{ZY})/\det D_Z$. Therefore, the quantity is 
+\eqline{g(X,Y)=\frac{\det F_{XY}}{\sqrt{\det D_X\det D_Y}}}
+ Under the above conditions, condition $g(X,Y)=g(X,Z)g(Z,Y)$ is satisfied. When the relevant determinants are positive, the additive path length can be obtained using $d_{\mathrm{pl}}(X,Y)=-\log g(X,Y)/k$. Some literature or software employ different scale constants, which can be referred to as “paralinear distances” after normalization by edge components. If the table only includes the term LogDet, it is necessary to determine whether the calculation involves the determinant of the joint frequency matrix, the determinant of the transition matrix after row normalization, or the symmetric version that includes edge components on both ends. When using frequencies but without dividing by the total number of sites, both the numerator and denominator should be structured according to the same scale.
+
+\subsubsection*{Example 2.6 Recovering additivity with LogDet under varying composition}
+
+If the state distribution of $X$ is $(0.5,0.5)$, and the transition from $X$ to $Z$ is performed using the aforementioned matrix $P$, while the transition from $Z$ to $Y$ is performed using $R$. Then, the edge at $Z$ will be $(0.6,0.4)$, and the edge at $Y$ will be $(0.40,0.60)$. Thus, 
+\eqline{F_{XZ}=\begin{pmatrix}.45&0.05\\.15&0.35\end{pmatrix},\quad F_{ZY}=\begin{pmatrix}.36&0.24\\.04&0.36\end{pmatrix},\quad F_{XY}=\begin{pmatrix}.275&0.225\\.125&0.375\end{pmatrix}.}
+ Their determinants are, in order, $0.15,0.12,0.075$ and $\det D_Z=0.24$. This satisfies the condition $0.15(0.12)/0.24=0.075$. Therefore, the normalized determinants for the first two segments are $0.15/\sqrt{0.25\cdot.24}=0.61237$ and $0.12/0.24=0.5$, with the overall result being $0.30619$. The distances between these two segments are approximately $0.2452$ and $0.3466$, adding up to approximately $0.5918$. This property of additivity stems from matrix multiplication and conditional independence; it does not require the two segments to have the same balance components. The path length defined by this method is also not equal to the average number of substitutions in all non-homogeneous models. It should be interpreted according to the actual definition. Lake's work clarified the concept of such determinant metrics and the applicable Markov models for them [Lake, 1994].
+
+\paragraph*{Negative determinants in finite samples}
+
+If a certain base pair is never observed between two leaves, the empirical edge matrix will have zero entries, and its inverse will be undefined. Even when all edges have non-zero values, the empirical joint matrix may still be nearly singular, or even have a negative determinant. Taking the absolute value of the determinant and then taking the logarithm will effectively erase signals that are either conflicting with the model or severely saturated. A more reliable approach is to record those pairs for which a well-defined distance cannot be determined. It’s also important to check the sample lengths, character alignment, as well as any missing or repeated elements. Analyzing subsets with sufficient data is crucial in such cases. Adding a pseudo-count allows for the construction of finite estimates. However, this approach alters the joint distribution that is being fitted to. Additionally, the degree of shrinkage applied to samples of different lengths varies. If this method is used, it is necessary to specify both the size of the pseudo-count and its sensitivity.
+
+\subsection*{Pattern compression and ascertainment}
+
+Read all the sample states in the column being compared from top to bottom, thereby obtaining a column pattern. If two columns have the same pattern and observation rules within the same partition, and the conditions are independent given certain parameters, then the probabilities of the two columns are equal. Let the number of repetitions of the pattern $m$ be $c_m$. This allows for more efficient computation: 
+\eqline{\ell=\sum_m c_m\log\Pr(m\mid T,Q,\boldsymbol d).}
+ In the same mode, samples cannot be merged arbitrarily across different partitions or under different constraints. The order of samples in a column constitutes part of their identification. Letters with the same composition but located at different “trees” may support completely different classifications. If error weights are taken into account, these weights should also be included in the rules for determining similarities between patterns.
+
+\paragraph*{Confounding with the invariant fraction}
+
+It is assumed that only the variant columns are retained. The event denoted by $V$ refers to the filtering based on whether a column is variant. In a simple design where there are no missing values and filtering is performed only based on whether a column is variant, the probability of any of the retained modes $m$ is 
+\eqline{\Pr(m\mid V,T,Q)= \frac{\Pr(m\mid T,Q)} {1-\sum_{a\in\{\mathrm A,\mathrm C,\mathrm G,\mathrm T\}}\Pr(aa\cdots a\mid T,Q)} .}
+ If the filtered short sequences are pretended to be the full lengths of the sequences, the model will perceive too many changes, which affects the estimation of branch lengths and other parameters. If true filtering requires a minimum allele frequency or only targets a few discovered samples for SNP analysis, then the condition no longer holds true $V$. The correction scheme also needs to be adjusted accordingly. It is known that there are four types of constant site counts, and these counts can be recovered in the likelihood function. This is different from the information used when only considering the “variation columns that remain”. The IQ-TREE model and the FAQ document explain the input requirements for the standard ascertainment correction mechanism.
+
+\paragraph*{Relative selection and absolute model adequacy}
+
+For the same data, columns and observation units, $\mathrm{AIC}=-2\ell+2k$ and $\mathrm{BIC}=-2\ell+k\log L$ balance fit against complexity. Here $k$ counts free parameters and $L$ counts independent columns. Suppose the models have $(\ell,k)$ equal to $(-1200,12),(-1194,16)$ and $L=1000$. Their AIC values are $2424,2420$ and their BIC values are approximately $2482.9,2498.5$. The penalties differ. Record how the software counts observations and includes branch lengths and frequencies. Data from different state spaces — including entire nucleotides and translated amino acids — possess different observation probabilities. Directly comparing them based on their original AIC values lacks any common basis for comparison. ModelFinder enables systematic comparison of candidate substitution models and allometric models (Kalyaanamoorthy et al., 2017).
+
+\paragraph*{Consequences of misspecification}
+
+After fitting the model, it is possible to generate duplicate data from the same model that have the same number of samples, length, and missing value masks as the original data. Then, we can compare predefined characteristics, such as variations in the number of columns, differences in GC ratios at various positions, and distributions of transformed and reversed data. Even the model with the lowest BIC value may systematically underestimate the differences in composition between different regions. Using fitted parameters for this simulation is known as parameter simulation verification. Generating data based on posterior sampling of parameters is referred to as posterior prediction verification.
+
+\subsection*{Conditional likelihood for variable sites}
+
+If only the columns that meet the criteria specified in event $A$ are recorded, and the candidate model $M$ provides the probabilities of the original column patterns $p_M(x)$, then the conditional probabilities in the data will be retained. 
+\eqline{p_M(x\mid A)=\frac{p_M(x)}{\sum_{z\in A}p_M(z)}, \qquad x\in A .}
+ When there are $n$ columns reserved, the log-likelihood increases by $-n\log P_M(A)$. If the program treats the denominator as a constant, it assumes that all candidate branch lengths, topologies, and models have exactly the same probability of being “reserved”. In reality, the probability of generating valid columns in short trees is significantly lower than in long trees. Ignoring this condition will result in mixing together the observable sample spaces of different models. In morphological character analysis, Lewis explicitly addresses the issue of only recording variable characters. Similarly, today’s sequence data also requires the definition of discovery rules [Lewis, 2001].
+
+\paragraph*{Loss of scale in a filtered pair}
+
+The root is stable, and the characters are symmetric with two possible states. The probability of differences in the paths between nodes is denoted as $q(d)$. If the original data contains $V$ differences and $I$ identical sites, the estimated probability of differences is $V/(I+V)$. If only those sites with “different endpoints” are retained, the remaining patterns consist of only $01$ and $10$. Under a stable symmetric model, the probabilities of these two scenarios are equal; the conditional probability is $1/2$, and this probability is independent of the distance $d$. No matter how many such sites there are, there is simply not enough information to make an accurate estimate $d$. This represents an extreme case of loss of discriminability. When multiple tips are present, it is possible to distinguish between various variation patterns. Even after conditioning, there is still information available regarding the relative branch lengths and certain scales. Therefore, it is not possible to generalize the two-leaf conclusion to all trees without discrimination.
+
+\paragraph*{Observed counts and conditioning}
+
+Assume that there are four types of data, with the count for each type being $n_x$. It is also known that a total of $N$ columns were examined. Therefore, the number of unchanged columns that were discarded is $n_0=N-\sum n_x$. However, the counts of each base’s unchanged values were not saved. In this case, the likelihood of retaining information about the total count (ignoring combinations of constants that have nothing to do with the model) would be 
+\eqline{L_{\mathrm{count}}(M)=P_M(\text{constant})^{n_0}\prod_{x\in A}p_M(x)^{n_x}.}
+ If only $n$ variant sequences have been collected, without any information on how many times they were scanned, then the conditional likelihood method can be used. If the counts of unchanged A, C, G, and T are also recorded, then a more detailed pattern likelihood approach can be employed. The first type of data helps to estimate the overall variation rate, while the third type can be used to constrain the base composition. Studies show that simply stating “all invariant sites were removed and corrected” is not sufficient to determine exactly how much information remains.
+
+\subsubsection*{Example 2.7 Branch length inflation after SNP ascertainment}
+
+The variation patterns are temporarily categorized into single-instance patterns $U$, and pair-wise patterns $B$. Two models are designed: the short-tree model has a probability distribution of $(p_0,p_U,p_B)=(0.80,0.16,0.04)$, while the long-tree model has a distribution of $(0.50,0.30,0.20)$. If 8 instances of $U$ and 2 instances of $B$ are observed, and it is known that they were identified as variable, then the conditional distribution for short trees is $(0.8,0.2)$, and for long trees, it is $(0.6,0.4)$. The log-likelihood difference (between short and long trees) is $8\log(0.8/0.6)+2\log(0.2/0.4)\simeq0.915$. If it is also known that a total of 20 columns were examined, with 10 columns being constant, then the difference becomes 
+\eqline{10\log(0.8/0.5)+8\log(0.16/0.30)+2\log(0.04/0.20)\simeq-3.548 .}
+ The two models exhibit different choices based on the composition of the variation columns and the proportion of total variation. The three probabilities mentioned in the example refer to discrete models designed for teaching purposes. They do not imply any specific branch lengths associated with the same nucleotide process. The goal is to distinguish between changes in the observed mechanisms, and this should not be seen as an “indeed contradiction within the same test.”
+
+\paragraph*{Filter rules and the conditioning denominator}
+
+“Variable” is different from “simple informative sites”. For binary characters at the four tips, the singleton columns can be varied, but states that occur only at one of the tips cannot be distinguished from those that occur at both ends. If only a two-to-two pattern is used, treating the singleton as a denominator for visible situations will lead to incorrect predictions of columns that simply do not occur under certain collection rules. If only variations are retained in specific discovery panels, the columns on the final tree may still appear constant when analyzed in samples. If sequencing depth is also used for filtering purposes, it is necessary to describe the relationship between depth levels, allele states, and sample batches. There are two different approaches: using fixed external masks, or deciding whether to remove certain samples based on observed base differences.
+
+As shown in Figure 2.8, when the input matrix contains only the filtered polymorphic SNP sequences, but lacks information on constant site counts, the standard unconditional likelihood will incorrectly identify high-frequency variations as results of genome-wide evolution. This leads to an exponential increase in the branch lengths of all tree nodes. Therefore, it is necessary to apply Lewis condition likelihood corrections or explicitly incorporate constant base frequencies into the model.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig019.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 2.8} Only the screening biases induced by polymorphic sites (SNP panels) and the Lewis condition correction are retained. (a) In the original 12-site alignment across four species, there were 9 constant sites and 3 variable sites. If only the constant sites were removed during preprocessing, and only 3 columns of SNP data were used, the ratio of paired apparent differences would expand from the true value of $2/12$ to $2/3$. (b) Maximizing the 3 SNP alignments without correcting for standard likelihood leads to a significant overestimation of the total tree length, from the true value of $0.18$ to $1.15$. Using Lewis’ filtering correction based on the condition that “variations are observable at the site level” ($+\mathrm{ASC}$), it is possible to eliminate this systematic scale expansion issue.\end{minipage}\par\medskip
+
+\subsection*{A comparison of substitution models}
+
+In the classifications of [Yang, 2006; Yang, 2014] and [Felsenstein, 2004], most common reversible nucleotide models are special cases of GTR $q_{ij} = s_{ij}\pi_j\ (i\neq j,\ s_{ij}=s_{ji})$ obtained by constraining the symmetric exchangeabilities $s_{ij}$ and equilibrium base frequencies $\boldsymbol{\pi}=(\pi_A,\pi_C,\pi_G,\pi_T)$. Table 2.1 summarizes algebraic forms and free parameter counts for nucleotide and amino acid models and extensions for heterogeneity.
+
+Nucleotide, amino acid and heterogeneous substitution models in molecular phylogenetics
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-10\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.14611\tabwidth}>{\raggedright\arraybackslash}p{0.17002\tabwidth}>{\raggedright\arraybackslash}p{0.15223\tabwidth}>{\raggedright\arraybackslash}p{0.23666\tabwidth}>{\raggedright\arraybackslash}p{0.29499\tabwidth}}
+\toprule
+\color{teal}\bfseries Model name & \color{teal}\bfseries Stationary frequencies \cellmath{\boldsymbol{\pi}} & \color{teal}\bfseries Parameter count \cellmath{^*} & \color{teal}\bfseries Off-diagonal rates \cellmath{q_{ij}\ (i\neq j)} & \color{teal}\bfseries Features and sources \\
+\midrule
+\endhead
+\bottomrule\endfoot
+JC69 & Equal \cellmath{(1/4)^4} & \cellmath{0} & \cellmath{q_{ij}=\mu} & Equal frequencies and rates, explicit distance \cellmath{d=-\frac{3}{4}\ln(1-\frac{4}{3}p)} [Jukes and Cantor, 1969] \\[2pt]
+F81 & Free \cellmath{\boldsymbol{\pi}} (3) & \cellmath{3} & \cellmath{q_{ij}=\mu\pi_j} & Unequal base frequencies and equal exchangeabilities [Felsenstein, 1981] \\[2pt]
+K80 (K2P) & Equal \cellmath{(1/4)^4} & \cellmath{1} & Transitions \cellmath{\kappa\mu}, transversions \cellmath{\mu} & Transition (\cellmath{\mathrm{A\leftrightarrow G, C\leftrightarrow T}}) to transversion ratio \cellmath{\kappa} [Kimura, 1980] \\[2pt]
+HKY85 & Free \cellmath{\boldsymbol{\pi}} (3) & \cellmath{4} & Transitions \cellmath{\kappa\mu\pi_j}, transversions \cellmath{\mu\pi_j} & Unequal frequencies, transition bias and analytical spectral decomposition [Hasegawa et al., 1985] \\[2pt]
+TN93 & Free \cellmath{\boldsymbol{\pi}} (3) & \cellmath{5} & Purine transitions \cellmath{\kappa_1\pi_j}, pyrimidine transitions \cellmath{\kappa_2\pi_j}, transversions \cellmath{\pi_j} & Distinct purine and pyrimidine transition rates with an explicit distance [Tamura and Nei, 1993] \\[2pt]
+SYM & Equal \cellmath{(1/4)^4} & \cellmath{5} & Six symmetric rates, five free after scaling & Symmetric rate matrix \cellmath{Q=Q^\mathsf{T}} isolates exchangeability effects \\[2pt]
+GTR (REV) & Free \cellmath{\boldsymbol{\pi}} (3) & \cellmath{8} & \cellmath{q_{ij}=s_{ij}\pi_j\ (s_{ij}=s_{ji})} & General stationary reversible four-state model with numerical eigendecomposition [Tavaré, 1986] \\[2pt]
+Dayhoff / JTT & Empirical or \cellmath{+F} & \cellmath{0} or \cellmath{+19} & Empirical 20-state amino acid matrix \cellmath{S} & Extrapolation from closely related protein pairs [Dayhoff et al., 1978; Jones et al., 1992] \\[2pt]
+WAG / LG & Empirical or \cellmath{+F} & \cellmath{0} or \cellmath{+19} & Maximum likelihood over large protein family databases & LG estimates the matrix with gamma rate variation [Whelan and Goldman, 2001; Le and Gascuel, 2008] \\[2pt]
+CAT / C10–C60 & Site profile mixture & Weights and classes & Mixture of equilibrium profiles \cellmath{\boldsymbol{\pi}^{(c)}} & Models structural differences among sites and reduces deep long-branch attraction [Lartillot and Philippe, 2004] \\[2pt]
+\cellmath{+\Gamma_k} / \cellmath{+R_k} & As in base model & \cellmath{+1} / \cellmath{+(2k-2)} & \cellmath{Q^{(c)} = r_c Q}, likelihood averaged over classes & Discrete gamma with shape \cellmath{\alpha} or a flexible FreeRate distribution [Yang, 1994; Kalyaanamoorthy et al., 2017] \\[2pt]
+Covarion / GHOST & Expanded state space & Switching parameters & Switches between slow and fast states along a lineage & Heterotachy as constraints change through time [Tuffley and Steel, 1998; Kolaczkowski and Thornton, 2004] \\[2pt]
+\end{longtable}
+\endgroup
+
+\subsubsection*{When the Lewis $+ASC$ correction applies}
+
+When the input matrix only contains polymorphic sites (such as SNP chips or VCF alignments after filtering out all constant sequences), the likelihood for individual sites must be conditioned upon the event that “the site can be observed as a variant within the sample” $E_{\mathrm{var}}$: \cellmath{L_j^{\mathrm{cond}}(\theta) = P(y_{\cdot j}\mid T,\boldsymbol{b},\theta) / P(E_{\mathrm{var}}\mid T,\boldsymbol{b},\theta)} [Lewis, 2001]. Note that \texttt{IQ-TREE} and \texttt{RAxML-NG} apply only to cases where all four samples have identical constant sequences removed. \texttt{+ASC} serves as a default condition for such cases. If the upstream process also filters out singletons (i.e., those with a threshold of $\mathrm{MAF}$) or includes non-random missing values, then the denominator $P(E_{\mathrm{var}})$ must simultaneously deduct the sum of the probabilities associated with all filtered rare-site patterns. Otherwise, systematic shortcuts in the outer branches and distortions in the internal branches will still occur.
+
+\section*{Chapter summary}
+
+1. Continuous-time Markov generators and normalization: The generation matrix $Q=(q_{ij})$ satisfies the conditions that all non-diagonal elements are non-negative, and the sum of the row sums is zero. Under a stationary distribution $\boldsymbol{\pi}$, applying rule $-\sum_i\pi_i q_{ii}=1$ results in a time parameter $b_e$ that directly characterizes the expected cumulative substitutions at each site. The transition matrix is given by $P(b_e)=\exp(Q b_e)$.
+
+2. Time reversibility and the pulley principle: The delicate balance condition $\pi_i q_{ij}=\pi_j q_{ji}$ is equivalent to $\Pi^{1/2}Q\Pi^{-1/2}$ being a real symmetric matrix (ensuring that all eigenvalues are real and stable in value). At the same time, the joint probability between two points satisfies $\pi_i P_{ij}(t_1+t_2) = \sum_k \pi_k P_{ki}(t_1)P_{kj}(t_2)$. Therefore, for reversible stationary likelihoods without molecular clock constraints, the position of the root node remains unchanged.
+
+3. Site-specific isometricity and marginalization order: The mismatch probability $p(r d)$ is a strictly concave function of the rate $r$. According to Jensen’s inequality, $\mathbb{E}_r[p(rd)] < p(\mathbb{E}[r]d)$ holds true. Ignoring the heterogeneity in rates between sites (especially in cases where there is significant isometricity between sites $\alpha$) will inevitably lead to a significant underestimation of long-distance evolutionary patterns. Additionally, multi-class mixtures require that the rates within each site be weighted by their respective probabilities, and then the logarithms of these weighted rates must be taken across sites [Yang, 1994; Yang, 2014].
+
+\section*{Exercises and worked solutions}
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 2.1}\quad\ignorespaces
+
+Find the stationary frequencies and mean exit rate of the two-state model $a=2,b=1$. What are the off-diagonal entries after normalizing the stationary mean exit rate to one?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+The stationary frequencies are $(1/3,2/3)$ and the mean exit rate is $(1/3)2+(2/3)1=4/3$. Dividing the entire generator by $4/3$ gives off-diagonal entries $1.5,0.75$.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 2.2}\quad\ignorespaces
+
+Under JC69, each of two contemporary samples lies a branch of length $0.15$ from their common ancestor. Should the mismatch formula use $0.15$ or $0.30$? Calculate and explain the expected mismatch proportion.
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Both branches lie on the path, giving total length $0.30$ and therefore $p=\tfrac34(1-e^{-0.4})=0.2473$. Only a single ancestor-to-tip comparison uses $0.15$.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 2.3}\quad\ignorespaces
+
+Two sequences evolve independently for a long time until both reach composition $\boldsymbol\pi=(0.40,0.10,0.10,0.40)$. Does the limiting mismatch probability approach $0.75$?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+The limiting match probability is $\sum_i\pi_i^2=0.34$ and the mismatch probability $0.66$. The saturation limit depends on base composition. The value $0.75$ corresponds to equal frequencies.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 2.4}\quad\ignorespaces
+
+Two equally weighted site classes have relative rates $0.5,1.5$. Under JC69, calculate the mean mismatch probability at mean path length 1. Compare it with the result of averaging rates first.
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+The mixture gives $\tfrac12p(0.5)+\tfrac12p(1.5)\approx(0.365+0.648)/2=0.507$. Averaging rates first gives $p(1)=0.552$. The function $p(d)$ has negative second derivative, so Jensen’s inequality predicts that the first result cannot exceed the second.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 2.5}\quad\ignorespaces
+
+A biallelic dataset with four samples excludes every minor allele occurring once. Does conditioning on variability fully correct the ascertainment? State the appropriate conditioning event.
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+No. A retained biallelic pattern among four callable copies must be $2{:}2$. The denominator sums probabilities over all such patterns. If discovery and analysis use different samples, model the discovery process too.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 2.6}\quad\ignorespaces
+
+Does an A/G observation establish exactly one transition from A to G? Give two histories consistent with the endpoints.
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+If the initial state was A, both $\mathrm A\to\mathrm G$ and $\mathrm A\to\mathrm C\to\mathrm G$ can end at G. For two contemporary tips, even the ancestral state is unknown. Quantifying uncertainty about direction and event counts requires a root and an ancestral model.
+
+\par\smallskip
+
+\section*{Further reading}
+
+\begin{itemize}
+\item Chapters 1–2 of [Yang, 2014] and [Yang, 2006] derive spectral decompositions of nucleotide and amino acid chains, distance variances and gamma mixtures. See Chapters 11 and 13 of [Felsenstein, 2004] and Chapters 2–4 of [Nei and Kumar, 2000] for analytical corrections to distances. Chapters 2–4 of [Durbin et al., 1998] cover dynamic programming for alignments and forward–backward calculations of the partition function.
+\item Articles on sequence homology, alignment, and the foundation of nucleotide substitutions include: [Fitch, 1970] defining direct and parastatic homologous sequences. [Needleman and Wunsch, 1970] and [Katoh and Standley, 2013] represent the use of dynamic programming for double sequences, respectively, as well as modern large-scale multiple-sequence alignment algorithms. [Jukes and Cantor, 1969], [Kimura, 1980], [Hasegawa et al., 1985], [Tamura and Nei, 1993], and [Tavaré, 1986] have constructed a classic lineage of nucleotide substitutions from JC69 to GTR.
+\item Rate variation, nonhomogeneous evolution and model selection. The discrete gamma approximation $+\Gamma_k$ was proposed in [Yang, 1994]. Covarion models and heterotachy are discussed in [Tuffley and Steel, 1998] and [Kolaczkowski and Thornton, 2004]. The LogDet distance and nonhomogeneous likelihood models for changing base composition are developed in [Lake, 1994] and [Galtier and Gouy, 1998]. For conditional likelihood correction when only variable sites are retained, see [Lewis, 2001]. [Kalyaanamoorthy et al., 2017] Implemented a fast model selection method based on the FreeRate model (\texttt{ModelFinder}).
+\end{itemize}

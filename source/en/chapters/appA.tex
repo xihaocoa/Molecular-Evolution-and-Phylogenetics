@@ -1,0 +1,159 @@
+\chapter{Mathematical reference}
+\runhead{Mathematical reference}
+\section{Marginalization and continuous-time Markov chains}
+
+This section summarizes the key probabilistic axioms underlying phylogenetic pruning algorithms and sequence evolution models, as well as the mechanism by which unknown ancestral variables induce dependencies at the tips. It also covers the fundamental identities related to Continuous-Time Markov Chains (CTMCs), including the generation matrix $\mathbf{Q}$ and the matrix exponential transition kernel $\mathbf{P}(t)=e^{\mathbf{Q}t}$.
+
+\subsection*{Probability rules and Bayesian inference}
+
+Let $D$ represent the observed data, and $H_1,H_2$ represent two mutually exclusive and exhaustive hypotheses. When hypothesis $H_j$ is true, the probability of observing $D$ is $P(D\mid H_j)$. When the prior probability is $\pi_j$, the marginal observation probability and posterior probability are respectively 
+\eqline{P(D)=\sum_{j=1}^2\pi_j P(D\mid H_j),\qquad P(H_j\mid D)=\frac{\pi_jP(D\mid H_j)}{\sum_i \pi_iP(D\mid H_i)}.}
+ By dividing the two quantities, the denominator can be eliminated, resulting in the “posterior advantage $=$ prior advantage $\times$ evidence ratio”. The composite hypothesis also includes unknown parameters such as branch length. In such cases, Bayesian evidence requires integration over these parameters using prior information. By dividing the maximum likelihood values obtained from the two models, another comparison can be made.
+
+\subsubsection*{Example A.1. Posterior probabilities for two topologies}
+
+The probability of observing a certain character occurring under both models is $0.12$ and $0.03$. The likelihood ratio is 4. If both priors are equal, then the posterior probability for the former model is $4/5$. If the prior distribution is $0.1,0.9$, then the posterior probability for the former model becomes $0.012/(0.012+0.027)=0.308$. This example assumes only two possible hypotheses. In reality, the true tree structure usually includes additional topological possibilities. Therefore, the normalized values obtained from the two trees cannot be directly considered as the posterior probabilities for the entire space.
+
+\subsection*{Marginalization and dependence}
+
+It is known that the roots are $A,G$, and their respective values are $0.5$. A certain model yields $P(D_1\mid A)=0.8,P(D_1\mid G)=0.2$ and $P(D_2\mid A)=0.3,P(D_2\mid G)=0.7$. If the left and right subtrees are independent after the root state is determined, then 
+\eqline{L=0.5(0.8)(0.3)+0.5(0.2)(0.7)=0.19.}
+ If we only keep the terms where the ancestor is $A$ in the original expression, we obtain $0.12$. If we consider the root state $A$ as a given condition, then the conditional likelihood becomes $0.8\times0.3=0.24$. This value is different from $0.19$, which is obtained by summing over all unknown ancestors. After observing the posterior probability of $A$ for both sides, we get $0.12/0.19=0.632$. The tree pruning algorithm [Felsenstein, 1981; Felsenstein, 2004] essentially performs many such summations and multiplications.
+
+\paragraph*{Marginal dependence between tips}
+
+In this example, $P(D_1)=P(D_2)=0.5$. The product $0.25$ differs from the joint probability $0.19$. The two tips share an unobserved root, so marginalizing over it induces dependence. This is why pairwise distances among tips cannot all be treated as independent replicates.
+
+\subsection*{Generators and matrix exponentials}
+
+For a two-state continuous-time Markov chain, let the rates in both directions be $a,b>0$. Under the row vector convention 
+\eqline{Q=\begin{pmatrix}-a&a\\ b&-b\end{pmatrix},\quad \boldsymbol\pi=(b,a)/(a+b),\quad \Pi=\begin{pmatrix}\pi_1&\pi_2\\\pi_1&\pi_2\end{pmatrix}.}
+ Due to $\Pi^2=\Pi$, there is $Q=-(a+b)(I-\Pi)$. Additionally, $(I-\Pi)^k=I-\Pi$ holds true for $k\ge1$. Expanding the power series of the matrix exponents yields 
+\eqline{P(t)=e^{Qt}=\Pi+e^{-(a+b)t}(I-\Pi).}
+ This derivation places the concept of “long-term loss of ancestral information” within the second eigenvalue of the matrix. At time $t=0$, and at time $P=I$. Both rows remain identical at time $t\to\infty$, and tend to approach a stationary distribution. For any $t,s\ge0$, it holds that $P(t+s)=P(t)P(s)$. By checking that each row sums to 1, that all elements are non-negative, and adhering to the properties of this subgroup, we can verify the basic behavior of the self-developed matrix indexing algorithm.
+
+\subsubsection*{Example A.2. Verifying two-state transition probabilities}
+
+Choose $a=2,b=1$, set it to $t=(\log 2)/3$, then $e^{-3t}=1/2$ and $\pi=(1/3,2/3)$. Starting from state 1, the new distribution is $(2/3,1/3)$. After another equally long period, it becomes $(1/2,1/2)$. The expected number of transitions when the two periods are combined is a random quantity that differs from whether the state changes or not. One transition can be offset by another transition in the future.
+
+\section{Stable log likelihoods and parameter transformations}
+
+In computers with double-precision floating-point arithmetic, multi-site contiguous computations are highly susceptible to numerical underflow errors. Additionally, in molecular evolution, distance inversion techniques and Bayesian sampling methods often involve nonlinear monotonic transformations. This section discusses the Log-Sum-Exp formula for stable numerical summation, as well as the Jacobian-based correction rules for nonlinear transformations of random variables.
+
+\subsection*{Log likelihoods and stable summation}
+
+The length $m$ corresponds to $L=\prod_j L_j$ under the condition of independence. If $L_j=0.01$ and $m=1000$ hold, then $L=10^{-2000}$. Ordinary floating-point numbers may result in zero. The log-likelihood $\ell=\sum_j\log L_j$ is approximately $-4605.17$, which preserves relatively high precision. If we want to calculate the probability sum for multiple trees, simply taking the arithmetic mean of the logs is not correct. For any $a_i=\log w_i$, let $c=\max_i a_i$ be 
+\eqline{\log\sum_i w_i=c+\log\sum_i e^{a_i-c}.}
+ For example, in case $a=(-1000,-1002)$, the result is $-1000+\log(1+e^{-2})=-999.8731$. After applying a common constant to all weights, the posterior relative weights remain unchanged. If all weights are zero, it should be reported that this observation is impossible under the given model. Only then can the special case of $\log 0$ be processed.
+
+\paragraph*{Exact summation and maximum-term approximations}
+
+If the program divides the conditional likelihood vector by the number $s_v$ at each node, the shape of the vector remains unchanged. In this case, the final log-likelihood must be compensated for by adding back the log-likelihoods obtained from each scaling operation. Using multiple scaling steps helps to avoid underflow errors. Missing the scaling step for certain branches may lead to systematic preferences towards trees of different shapes. It’s better to enumerate all possible internal states and check them systematically, rather than simply determining whether the structure “resembles a tree”.
+
+\subsection*{Nonlinear transformations and Jacobians}
+
+One analysis assumes that the rate $r$ is uniformly distributed over $[0.1,10]$. The other analysis assumes that $u=\log r$ is also uniformly distributed over $[\log0.1,\log10]$. Due to $du/dr=1/r$, the density of the second analysis at the original scale is 
+\eqline{p(r)=\frac{1}{r\log(100)},\qquad 0.1\leq r\leq10.}
+ In the first analysis, the corresponding probability was $P(r<1)=(1-0.1)/(10-0.1)=0.091$. In the second analysis, this probability was $0.5$. A clock rate that appears “relaxed” in its original coordinates may indicate a highly significant chronological context. To examine the behavior of the marginal effects when the calibration parameters are superimposed on the tree prior, it is necessary to sample from the complete prior model itself.
+
+\paragraph*{Equivariance of maximum likelihood and posterior modes}
+
+MLE has equal variability under a one-to-one monotonic transformation: maximizing $L(r)$ yields $\hat r$, while maximizing $L(e^u)$ results in $\log\hat r$. However, the mode of the posterior density depends on the coordinates, as the density changes depending on the Jacobian. When reporting the “most likely node age,” it is necessary to specify the corresponding operations for the mean, median, density mode, and the highest posterior density values.
+
+\section{Variance approximations, decomposition and tests}
+
+This section outlines the asymptotic variance approximation of the first-order Taylor series for maximum likelihood point estimates (along with its limitations at the boundaries of the parameter space), the Total Variance Law, which combines topological uncertainty with the variance of given tree parameters. It also discusses the control theorem regarding the Likelihood Ratio Test for nested models and the False Discovery Rate (FDR) in multiple comparisons scenarios.
+
+\subsection*{Delta approximation and boundary failure}
+
+If $\hat p$ represents the proportion of difference in $n$ independent comparisons, then the variance is approximately $p(1-p)/n$. For differentiable functions $g$, the first-order expansion around the true value is as follows: 
+\eqline{g(\hat p)\simeq g(p)+g'(p)(\hat p-p),\qquad \mathrm{Var}[g(\hat p)]\simeq [g'(p)]^2\mathrm{Var}(\hat p).}
+ JC69 is $g'(p)=1/(1-4p/3)$ units away from $g(p)=-\tfrac34\log(1-4p/3)$. If $n=1000,\hat p=0.10$ occurs, then $\hat d\simeq0.1073$, $\mathrm{SE}(\hat p)\simeq0.00949$, and $\mathrm{SE}(\hat d)\simeq0.01095$ need to be considered. If $\hat p$ is close to $0.75$, the derivative will diverge, and the symmetric interval provided by the normal approximation will become distorted. If adjacent sites are affected by linkage, it’s necessary to adjust the variance estimates accordingly. The 1000 independent comparisons mentioned here are model-specific conditions; not every actual gene will undergo 1000 independent evolutionary repetitions.
+
+\paragraph*{Delta variance of a ratio}
+
+Let $\theta=A/B$ be given, with the first-order derivative being $(1/B,-A/B^2)$. The approximate variance is 
+\eqline{\frac{\mathrm{Var}(A)}{B^2}+\frac{A^2\mathrm{Var}(B)}{B^4} -\frac{2A\,\mathrm{Cov}(A,B)}{B^3}.}
+ When the synonymous denominator approaches zero, this expansion becomes unstable. In such cases, it’s more meaningful to consider the constrained versus unconstrained models, as well as to report the actual number of opportunities and the amount of information involved. The model’s proposed finite optimal values may not guarantee high precision.
+
+\subsection*{Total variance and topology uncertainty}
+
+We want to estimate parameter $\theta$, but the tree structure $T$ itself is uncertain. We divide $\theta-\mathbb E\theta$ into two parts: the deviation from the given value $T$, and the mean deviation between different $T$ values. We square these values and take the expectation of the result. The cross terms are set to zero. Thus 
+\eqline{\mathrm{Var}(\theta\mid Y) =\mathbb E_{T\mid Y}\{\mathrm{Var}(\theta\mid T,Y)\} +\mathrm{Var}_{T\mid Y}\{\mathbb E(\theta\mid T,Y)\}.}
+ For example, the posterior weights of both types of trees are equal. The corresponding conditional means are 2 and 6, while the conditional variances are both 1. The overall mean is 4, and the overall variance is $1+4=5$. If we fix one tree and only report its internal standard deviation of 1, we will miss the differences in interpretation between the two trees. Before performing such calculations on parameters with the same name across trees, it’s important to ensure that all trees define the same parameters. For instance, fixing the MRCA for the tip set is a good example of this approach.
+
+\subsection*{Likelihood ratios and false discovery rates}
+
+The likelihood ratio statistic $D=2(\ell_{\mathrm{full}}-\ell_{\mathrm{null}})$ is used to compare nested models. When zero values are present within the model and the usual regularity conditions are satisfied, the asymptotic chi-square distribution can be used as a reference. In some cases, the chosen model involves mixed weights that cannot be identified under rate-based constraints or under the null hypothesis. Therefore, the reference distribution must be derived from the specific model or simulated under appropriate conditions. It is not appropriate to simply apply a free-degree parameter without considering the actual situation.
+
+One implementation of the bootstrap parameter is to fit a null model using the original data. This model is used to simulate data that have been carefully designed. For each set of simulations, the null model and alternative models are fitted repeatedly. The actual value $D$ is compared with the value $D_b$ obtained through re-fitting. The method of fixing the tree structure and re-optimizing the tree structure at each iteration helps to address different conditions. The tail probability, which is simulated $B$ times, can be estimated using $(1+\#\{D_b\geq D_{\mathrm{obs}}\})/(B+1)$. Finite simulation and parameter fitting can affect the accuracy of calibration. This correction does not automatically ensure that the composite null hypothesis test becomes strictly accurate.
+
+\paragraph*{Benjamini–Hochberg thresholds}
+
+The five original $p$ values are arranged in ascending order as $0.004,0.012,0.031,0.20,0.60$. The sequential threshold for the Benjamini-Hochberg procedure under $q=0.05$ is $0.01,0.02,0.03,0.04,0.05$. The last candidate that meets the criteria is ranked second; the first two candidates are discarded. The third candidate, $p$, is less than $0.05$, but still fails to meet the criteria for this multiple testing procedure. If each gene is tested individually, then it would be necessary to choose one out of several hundred genes to consider. The error-control approach used in testing also changes in such cases.
+
+\section{Distributions and formulas for molecular evolution}
+
+This section presents a comprehensive list of the most commonly used discrete/continuous probability distributions and their properties, as well as the key equations essential for understanding population genetics, substitution models, molecular clock dating, codon selection, and macroscopic extinction processes. These equations are presented in the form of standard reference tables.
+
+\subsection*{Probability distributions and formulas in molecular evolution}
+
+Tables A.1 and A.2 summarize the properties of probability distributions and analytical identities that are commonly used in population genetics, molecular substitution modeling, and phylogenetic statistical inference [Ewens, 2004; Felsenstein, 2004; Yang, 2014; Gelman et al., 2013].
+
+Molecular evolution and phylogenetic inference often involve the use of probability distributions, moment properties, and various modeling scenarios.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.20652\tabwidth}>{\raggedright\arraybackslash}p{0.24856\tabwidth}>{\raggedright\arraybackslash}p{0.21307\tabwidth}>{\raggedright\arraybackslash}p{0.33186\tabwidth}}
+\toprule
+\color{teal}\bfseries Distribution & \color{teal}\bfseries Density or mass \cellmath{f(x)} & \color{teal}\bfseries Mean and variance & \color{teal}\bfseries Application \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Binomial \cellmath{\mathrm{Bin}(n,p)} & \cellmath{\binom{n}{k}p^k(1-p)^{n-k}} & \cellmath{\mathbb{E}=np} , \cellmath{\mathrm{Var}=np(1-p)} & Wright–Fisher sampling and mismatches \\[2pt]
+Multinomial \cellmath{\mathrm{Mult}(L,\boldsymbol{p})} & \cellmath{\frac{L!}{\prod_m n_m!}\prod_{m=1}^M p_m^{n_m}} & \cellmath{\mathbb{E}[n_m]=Lp_m} , \cellmath{\mathrm{Cov}=-Lp_m p_r} & Pattern frequencies and bootstrap counts \\[2pt]
+Poisson \cellmath{\mathrm{Pois}(\lambda)} & \cellmath{\frac{\lambda^k e^{-\lambda}}{k!}\ (k=0,1,\dots)} & \cellmath{\mathbb{E}=\lambda} , \cellmath{\mathrm{Var}=\lambda} & Substitutions along \cellmath{b_e} and infinite-sites mutation counts \\[2pt]
+Exponential \cellmath{\mathrm{Exp}(\lambda)} & \cellmath{\lambda e^{-\lambda t}\ (t\ge 0)} & \cellmath{\mathbb{E}=\lambda^{-1}} , \cellmath{\mathrm{Var}=\lambda^{-2}} & Kingman waiting times [Kingman, 1982; Wakeley, 2009], CTMC sojourns and Yule intervals \\[2pt]
+Gamma \cellmath{\mathrm{Gamma}(\alpha,\beta)} & \cellmath{\frac{\beta^\alpha}{\Gamma(\alpha)}r^{\alpha-1}e^{-\beta r}\ (r>0)} & \cellmath{\mathbb{E}=\frac{\alpha}{\beta}} , \cellmath{\mathrm{Var}=\frac{\alpha}{\beta^2}} & Rate variation across sites. Set \cellmath{\beta=\alpha} for mean \cellmath{1} and variance \cellmath{\alpha^{-1}} [Yang, 1994] \\[2pt]
+Lognormal \cellmath{\mathrm{LogNormal}(\mu,\sigma^2)} & \cellmath{\frac{1}{r\sqrt{2\pi}\sigma}\exp\bigl[-\frac{(\ln r-\mu)^2}{2\sigma^2}\bigr]} & \cellmath{\mathbb{E}=e^{\mu+\sigma^2/2}} , \cellmath{\mathrm{CV}=\sqrt{e^{\sigma^2}-1}} & Uncorrelated relaxed clock rates [Drummond et al., 2006] \\[2pt]
+Beta \cellmath{\mathrm{Beta}(p,q)} & \cellmath{\frac{\Gamma(p+q)}{\Gamma(p)\Gamma(q)}x^{p-1}(1-x)^{q-1}} & \cellmath{\mathbb{E}=\frac{p}{p+q}} & Distribution of \cellmath{\omega\in(0,1)} in M7/M8 codon models [Yang et al., 2000] \\[2pt]
+Dirichlet \cellmath{\mathrm{Dir}(\boldsymbol{\alpha})} & \cellmath{\frac{\Gamma(\sum \alpha_i)}{\prod\Gamma(\alpha_i)}\prod_{i=1}^K \pi_i^{\alpha_i-1}} & \cellmath{\mathbb{E}[\pi_i]=\frac{\alpha_i}{\sum \alpha_k}} & Priors on GTR frequencies, exchangeabilities and FUBAR [Murrell et al., 2013] grid weights \\[2pt]
+\end{longtable}
+\endgroup
+
+A quick reference table for key algebraic and asymptotic formulas in phylogenetic statistical inference
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-6\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.26020\tabwidth}>{\raggedright\arraybackslash}p{0.33217\tabwidth}>{\raggedright\arraybackslash}p{0.40763\tabwidth}}
+\toprule
+\color{teal}\bfseries Formula & \color{teal}\bfseries Expression & \color{teal}\bfseries Conditions and computation \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Detailed balance and real eigendecomposition & \cellmath{\Pi^{1/2}Q\Pi^{-1/2}=U\Lambda U^{\mathsf{T}}\Rightarrow P(t)=\Pi^{-1/2}Ue^{\Lambda t}U^{\mathsf{T}}\Pi^{1/2}} & Reversible chains (\cellmath{\pi_i q_{ij}=\pi_j q_{ji}}) have nonpositive real eigenvalues, \cellmath{0=\lambda_1>\lambda_2\ge\cdots} \\[2pt]
+Gamma mixture transition matrix & \cellmath{\bar{P}(t)=\int_0^\infty e^{Qrt}\frac{\alpha^\alpha}{\Gamma(\alpha)}r^{\alpha-1}e^{-\alpha r}\mathrm{d}r = \bigl(I-\frac{t}{\alpha}Q\bigr)^{-\alpha}} & Continuous integration, often approximated by \cellmath{K=4} categories \cellmath{\frac{1}{K}\sum_{c=1}^K e^{Qr_c t}} \\[2pt]
+Double factorial tree counts & \cellmath{N_{\mathrm{unrooted}}(n)=(2n-5)!!} , \cellmath{N_{\mathrm{rooted}}(n)=(2n-3)!!} & Labeled resolved trees (\cellmath{n\ge 3} unrooted, \cellmath{n\ge 2} rooted) \\[2pt]
+AIC / AIC \cellmath{_c} / BIC & \cellmath{\mathrm{AIC}=-2\hat{\ell}+2k} , \cellmath{\mathrm{BIC}=-2\hat{\ell}+k\ln L} & \cellmath{\mathrm{AIC}_c = \mathrm{AIC}+\frac{2k(k+1)}{L-k-1}}, preferred at sample-to-parameter ratio \cellmath{L/k < 40} \\[2pt]
+Boundary LRT limit & \cellmath{2(\hat{\ell}_1-\hat{\ell}_0)\stackrel{d}{\to}\frac{1}{2}\chi^2_0 + \frac{1}{2}\chi^2_1} & One null parameter at the boundary, e.g. variance \cellmath{\sigma^2=0} or selection \cellmath{\omega_2=1} [Self and Liang, 1987] \\[2pt]
+Path sampling & \cellmath{\ln p(Y\mid M)=\int_0^1 \mathbb{E}_{\psi\mid Y,\beta}[\ln p(Y\mid\psi,M)]\,\mathrm{d}\beta} & Power posteriors \cellmath{p_\beta(\psi\mid Y)\propto p(Y\mid\psi)^\beta p(\psi)}, with a denser grid near \cellmath{\beta\to 0} [Lartillot and Philippe, 2006] \\[2pt]
+\end{longtable}
+\endgroup
+
+\section{Review questions on basic formulas}
+
+\begin{enumerate}
+\item The log-likelihoods for both models are $-921$ and $-924$. Both models have the same number of parameters. What is the ratio of the maximized likelihoods? Also, explain what is missing when converting the results to posterior probabilities.
+\item If the percentage difference $\hat p=0.70$ is increased by $0.01$, then the first-order change in the JC69 distance can be calculated using the above formula. Compare the consequences of this change with those in the case where $\hat p=0.10$ is used.
+\item Two types of tree weights $0.75,0.25$, conditional mean $4,8$, conditional variance $1,9$ – used to calculate the overall mean and variance.
+\end{enumerate}
+
+\paragraph*{Solutions}
+
+(1)$\exp(3)=20.09$. It is still necessary to have prior advantages and correct model marginal likelihoods. The maximum likelihood ratio cannot replace the Bayesian factor. (2)At 0.70, the derivative is 15; the first-order change is $0.15$. At 0.10, it is approximately $0.0115$. When approaching the boundary, the first-order values should be compared with those obtained by direct substitution. (3)Mean values: $5$; within-group variance means: $3$; between-group variance: $0.75(4-5)^2+0.25(8-5)^2=3$; total variance: $6$.

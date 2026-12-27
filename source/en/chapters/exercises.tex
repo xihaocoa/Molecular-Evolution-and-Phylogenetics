@@ -1,0 +1,271 @@
+\chapter*{Integrated problems and worked solutions}
+\runhead{Integrated problems and worked solutions}
+\phantomsection\addcontentsline{toc}{chapter}{Integrated problems and worked solutions}
+\section*{1. Alignments and inference on four tips}
+
+In this question, the simulation process shown in Figure I-2 is used for the analysis. Solutions to questions 1 to 4 can be found in Section 2, while solutions to questions 5 to 7 can be found in Section 3.
+
+\subsection*{Data and assumptions}
+
+Let A, B, C, and D be four moss specimens collected at the same time. The alignment length is 40 sites, with no missing values. The letters in each column are arranged in the order of A, B, C, D. It is assumed that all positions can be compared with equal weights.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-22\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.09276\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}>{\raggedright\arraybackslash}p{0.09072\tabwidth}}
+\toprule
+\color{teal}\bfseries Pattern & \color{teal}\bfseries AAAA & \color{teal}\bfseries CCCC & \color{teal}\bfseries GGGG & \color{teal}\bfseries TTTT & \color{teal}\bfseries AAGG & \color{teal}\bfseries CCTT & \color{teal}\bfseries CAAA & \color{teal}\bfseries ACAA & \color{teal}\bfseries AACA & \color{teal}\bfseries AAAC \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Count & 8 & 8 & 8 & 8 & 3 & 1 & 1 & 1 & 1 & 1 \\[2pt]
+\end{longtable}
+\endgroup
+
+\subsection*{Statistical units and nucleotide diversity}
+
+(1) Count the sequences, characters, distinct column patterns, variable sites and parsimony-informative sites. Explain how weighting all distinct patterns equally changes the information retained.
+
+(2) List the number of differences for each of the six sample pairs. Calculate the nucleotide diversity for each site both row by row and column by column $\hat\pi$. Explain the statistical relationships between the six distances.
+
+\subsection*{Unrooted topologies and distance correction}
+
+(3) List the three unrooted binary trees on four tips and calculate the minimum number of changes for each. Explain how swapping labels B and C affects the minimum score and the name of the split.
+
+(4) Use JC69 to correct the two types of distances. Assume that all four terminal branches have equal lengths. Then, determine the length of terminal branch $h$ and internal branch $e$. Derive the relationship between the length of the internal branch and the difference between the corrected distances of the two types.
+
+\subsection*{Resampling and calibration}
+
+(5) Extract 40 columns with replacement. In cases of draws, the internal branches that are indistinguishable when folded away from each other should be discarded. Calculate the theoretical bootstrap probability for this scenario. If four pairs of two-by-two columns are grouped together in one block, there will be a total of 10 equal-sized blocks. Try to calculate the theoretical bootstrap probability when 10 such blocks are extracted with replacement.
+
+(6) If the root age is fixed at 4 million years, then by using strict methods for determining root positions, it becomes possible to calculate the rate of change per million years for each site, as well as the age of the common ancestor of AB. Additionally, when the root age ranges between 3 and 5 million years, corresponding parameter ranges can be determined.
+
+\subsection*{Interpreting the results}
+
+(7) Evaluate the assumptions behind this statement. “Eight mutations separated the four samples into two groups. A and B diverged 1.24 million years ago and the probability that the tree is true is 98.52\%.” Explain the meanings of parsimony score, time calibration and bootstrap support separately.
+
+In terms of data and calculations, \texttt{quartet.fasta} represents a complete simulation alignment. \texttt{check\_examples.py} involves reading actual files and checking each item individually. \texttt{quartet\_lab.py} involves calculations based on the pattern table alone; it also provides logarithmic likelihood values and simulation results under fixed branch lengths.
+
+\section*{2. Pairwise differences, parsimony and length estimation}
+
+\subsection*{Column patterns and sampling units (1–2)}
+
+There are 4 sequences in total, with 160 characters. There are 10 different column patterns, 8 variant sites, and 4 pairwise informative sites. By retaining each pattern only once for each type of element, 40 equally weighted positions can be reduced to 10 equally weighted patterns. To achieve proper pattern compression, it’s necessary to keep track of the frequency of each pattern’s occurrence.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-16\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.14840\tabwidth}>{\raggedright\arraybackslash}p{0.12166\tabwidth}>{\raggedright\arraybackslash}p{0.12166\tabwidth}>{\raggedright\arraybackslash}p{0.12166\tabwidth}>{\raggedright\arraybackslash}p{0.12166\tabwidth}>{\raggedright\arraybackslash}p{0.12166\tabwidth}>{\raggedright\arraybackslash}p{0.12166\tabwidth}>{\raggedright\arraybackslash}p{0.12166\tabwidth}}
+\toprule
+\color{teal}\bfseries  & \color{teal}\bfseries AB & \color{teal}\bfseries AC & \color{teal}\bfseries AD & \color{teal}\bfseries BC & \color{teal}\bfseries BD & \color{teal}\bfseries CD & \color{teal}\bfseries Total \\
+\midrule
+\endhead
+\bottomrule\endfoot
+32 constant columns & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\[2pt]
+4 two-against-two columns & 0 & 4 & 4 & 4 & 4 & 0 & 16 \\[2pt]
+4 singleton columns & 2 & 2 & 2 & 2 & 2 & 2 & 12 \\[2pt]
+Differences & 2 & 6 & 6 & 6 & 6 & 2 & 28 \\[2pt]
+\end{longtable}
+\endgroup
+
+By dividing the sum of the aggregated differences by $6\times40$, we obtain 0.11667. When considering each column separately, with $4\times4+4\times3$ as the numerator, the same result is obtained. Since AB and AC share specimen A, changes in one column can also affect multiple distances. Therefore, there is usually a correlation between the distances of different samples.
+
+\subsection*{Minimum state changes (3)}
+
+Each singleton requires at least one change on any candidate topology. The two-to-two column requires one change along the internal branch on $AB\mid CD$; the other two topologies require two changes. Therefore 
+\eqline{S_{AB|CD}=4+4=8,\quad S_{AC|BD}=4+2(4)=12,\quad S_{AD|BC}=12.}
+ After exchanging the labels of samples B and C, the optimal division is denoted as $AC\mid BD$. The minimum number of steps remains at 8. In this example, the simplified score is numerically equal to the number of separated sites. However, their definitions are different.
+
+\subsection*{Branch lengths from distances (4)}
+
+Let’s define the correction function $J(p)=-\frac34\ln(1-4p/3)$. Substituting this into equations $u=J(2/40)=0.05174465$ and $v=J(6/40)=0.16735766$, we obtain the desired results. The path between the two leaflets on the same side consists of two terminal branches, while the path on the opposite side includes one additional internal branch. 
+\eqline{u=2h,\quad v=2h+e,\quad h=u/2=0.02587233,\qquad e=v-u=0.11561301.}
+ Under the four-point condition we compare sums of two distances. Each cross-group path traverses the internal edge once, giving $(2v-2u)/2=e$. This agrees with the direct estimate from the two distance classes.
+
+The branch length units are 0.02587 and 0.11561. These values represent the expected number of substitutions per site. They come from the distance fits obtained using specific models. No dates have been assigned yet, and no optimization has been performed for the likelihood of each candidate tree individually.
+
+Discussion: If we delete 32 constant sites, the proportion of differences between cross-side samples will increase to $6/8=0.75$. In this case, the JC69 distance without considering filtering conditions no longer has finite inverse solutions. This change is due to the change in the denominator. However, it cannot be concluded that the actual evolutionary process has reached saturation based solely on this result.
+
+\section*{3. Bootstrap support and calibration}
+
+\subsection*{Resampling units and split support (5)}
+
+Whenever a pair of two-element information is drawn, the simplest tree will uniquely support $AB\mid CD$. If no such information is drawn at all, the result is a draw. The theoretical supports based on columns and blocks are respectively 
+\eqline{b_{\mathrm{site}}=1-(36/40)^{40}=0.985219,\qquad b_{\mathrm{block}}=1-(9/10)^{10}=0.651322.}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig106.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure P-1} The difference in the two estimates stems from the choice of sampling units. The block-based approach should be determined in advance, taking into account the dependencies between sites. If we use 2,000 independent re-samples to estimate the column-wise support, the simulated standard error would be approximately $\sqrt{0.985219(1-0.985219)/2000}=0.00270$. Therefore, there will be sampling errors between the estimates obtained through finite number of simulations and the theoretical values.\end{minipage}\par\medskip
+
+\subsection*{Dates under a strict clock (6)}
+
+Under the given conditions of midpoint root and strict clock constraints, $r=v/(2T)$, $t_{AB}=uT/v$. Taking $T=4$, we obtain $r=0.0209197$, $t_{AB}=1.23674$. If $T$ is restricted to $[3,5]$, then the branch length and relative node age $t_{AB}/T$ remain unchanged. 
+\eqline{r\in[0.01674,0.02789],\qquad t_{AB}\in[0.928,1.546]\ \text{Myr}.}
+ The above interval only reflects the impact of root age calibration methods. It does not take into account uncertainties related to sequence sampling, topology, or rate heterogeneity. Therefore, it cannot be considered a complete 95\% confidence interval or a credible interval.
+
+\subsection*{Scope of inference (7)}
+
+“8 times” represents the minimum requirement for simplicity. “1.24 million years” depends on calibration procedures. “98.52\%” refers to the frequency under the specified resampling rules. Based on this information, the following statements can be made.
+
+According to the analysis, among the 40 columns of data from four specimens, there are 8 variant sites. This can be simplified to $AB\mid CD$. At least 8 mutations are required for this division to occur. Under the assumptions of sequential sampling and equal probability of folding, the theoretical support for this division is 98.52\%. Under the assumptions of a JC69 distance, strict clock mechanism, midpoint rooting, and a root age of 4 million years, it is estimated that the closest common ancestor between A and B dates back to approximately 1.24 million years ago.
+
+Reference [Felsenstein, 1985a; Felsenstein, 2004].
+
+\section*{4. Distances, parsimony and likelihood}
+
+Using the alignment data from the first section, we calculated the statistics based on the adjacency method, the maximum parsimony method, and the likelihood method with a given branch length. We then analyzed the relationships between these three types of results.
+
+\subsection*{Pair selection in neighbor joining}
+
+For the previously defined $u,v$, each row and column of the four-leaf distance matrix is $R=u+2v$. The adjacency method is used in $n=4$, and $Q_{ij}=2d_{ij}-R_i-R_j$ is utilized for its implementation. Here, $Q_{ij}$ represents the criteria used to choose the adjacency method. 
+\eqline{Q_{AB}=2u-2(u+2v)=-4v,\qquad Q_{AC}=2v-2(u+2v)=-2u-2v.}
+ Because $v>u$, $Q_{AB}<Q_{AC}$. AB and CD are tied for having the smallest value. Any pair that is merged will lead to the same four-leaf split. If AB is merged, the branch length will be $u/2$. The distance from the new node to C is $(v+v-u)/2=v-u/2$.
+
+\subsection*{Pattern contributions to parsimony}
+
+Constant columns contribute nothing to the simplified score. The singleton entities contribute equally to all three topologies. The ranking of the three candidate trees is based on four pairs of two-dimensional information columns. If any new sites are added, they remain as constant columns. This does not affect the simplified score, but these sites can provide information useful for estimating the branch length in the probability model.
+
+\subsection*{Site likelihood at fixed branch lengths}
+
+For state $i,j\in\{\mathrm A,\mathrm C,\mathrm G,\mathrm T\}$, the homomorphic transfer probability of JC69 is $(1+3e^{-4b/3})/4$. The probability of transitioning to a specified different state is $(1-e^{-4b/3})/4$. Let the internal states on both sides of the candidate tree be $i,j$. Fix $h,e$ as the estimated value for the second section. The column pattern is $x$. Therefore, 
+\eqline{L_x=\sum_i\frac14P_{ix_A}(h)P_{ix_B}(h) \sum_jP_{ij}(e)P_{jx_C}(h)P_{jx_D}(h),\qquad \ell=\sum_x n_x\log L_x.}
+ Here, $n_x$ represents the number of times each pattern appears. After enumerating all 16 pairs of hidden states, the log-likelihoods for the three topologies, calculated using the same fixed branch length, are $-95.783769,-117.946510,-117.946510$, respectively. These three topologies are arranged in the order $AB\mid CD$, $AC\mid BD$, $AD\mid BC$; the first topology has the highest log-likelihood.
+
+It was discussed that there are statistical dependencies between the results obtained using the same comparison method in three different scenarios. It is also necessary to distinguish between the maximum likelihood values obtained when using a fixed branch length parameter, and those obtained when the branch length is optimized for each individual candidate topology.
+
+\section*{5. Stratified proportions, standardization and confounding}
+
+According to the table below, compare the marginal proportions, within-source proportions, and standardized proportions of the two groups of samples. Analyze the reasons behind the change in the direction of the effects.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.21669\tabwidth}>{\raggedright\arraybackslash}p{0.26031\tabwidth}>{\raggedright\arraybackslash}p{0.26031\tabwidth}>{\raggedright\arraybackslash}p{0.26269\tabwidth}}
+\toprule
+\color{teal}\bfseries  & \color{teal}\bfseries Source A & \color{teal}\bfseries Source B & \color{teal}\bfseries Pooled \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Group 1 & \cellmath{9/10=90\%} & \cellmath{18/90=20\%} & \cellmath{27/100=27\%} \\[2pt]
+Group 2 & \cellmath{72/90=80\%} & \cellmath{1/10=10\%} & \cellmath{73/100=73\%} \\[2pt]
+\end{longtable}
+\endgroup
+
+\subsection*{Marginal and standardized proportions}
+
+Among the two sources, Group One had a 10 percentage point higher score. However, when combined, the score drops by 46 percentage points. 90\% of the samples in Group One came from Source B, which represents a much smaller proportion compared to Source A. In other words, Group Two had the opposite situation. If the question involves comparing the composition of samples from both groups, then a score of 27\% and 73\% seems reasonable. But if the question focuses on the differences between the two groups based on their source composition, then the same set of weights should be used for both groups. 
+\eqline{\hat p_1^{\mathrm{std}}=0.5(0.9)+0.5(0.2)=0.55,\qquad \hat p_2^{\mathrm{std}}=0.5(0.8)+0.5(0.1)=0.45.}
+ This type of direction reversal is often referred to as the Simpson’s paradox. Standardization does not guarantee a causal interpretation. If a certain group has no samples at all from a particular source, then the differences at that level cannot be determined through data analysis.
+
+\subsection*{Conditional and marginal odds ratios}
+
+The binary response is set to $Y$. Group $X=1$ represents group one, while $X=0$ represents group two. The source variables are not included for now. The simplest form of logistic regression is presented as follows: 
+\eqline{\ln\frac{p}{1-p}=\beta_0+\beta_1 X,\qquad p=P(Y=1\mid X).}
+ By subtracting the two sets of equations, the intercept can be eliminated. After applying exponential transformations, $e^{\beta_1}$ represents the ratio of the advantages of the two groups. The combined data yields $(27/73)/(73/27)=0.1368$. In case of Source A, this value is $(9/1)/(72/18)=2.25$; in case of Source B, it is $(18/72)/(1/9)=2.25$. The shared advantage ratio and marginal advantage ratio from both sources differ significantly.
+
+The requirements for statistical reports should specify the sources of the variables involved, as well as the weights used for each category. It is also important to determine whether the estimation targets are marginal proportions or conditional dominance ratios. If the effects vary across different sources, then considerations must be given to interactions and the scope of extrapolation. The selection of covariates should be based on the research design and causal assumptions underlying the study.
+
+It was discussed that if the combined weights of sources A and B are changed to 0.2 and 0.8 respectively, then the standardized ratios for each group would be 0.34 and 0.24. Since the absolute differences within each source are 0.10, the standardized difference under any combined weight configuration will still be 0.10.
+
+\section*{6. Bayesian shrinkage for binomial data}
+
+The observations from three independent samples are as follows: 3/3, 15/30, and 150/300. We use the same Beta prior distribution to estimate the probability of each event. We then analyze the impact of sample size on the posterior mean value.
+
+\subsection*{Posterior means at fixed hyperparameters}
+
+Suppose there are $n_g$ independent observations for the $g$ st group, and the target event occurred $k_g$ times. Given a probability of $p_g$ for that group, $k_g$ follows a binomial distribution. Each group is assigned the same Beta prior value of $(a,b)$. The prior density is multiplied by the likelihood, and all terms that are independent of $p_g$ are incorporated into the normalization constant. 
+\eqline{\begin{aligned} \pi(p_g\mid k_g,n_g)&\propto p_g^{a-1}(1-p_g)^{b-1} p_g^{k_g}(1-p_g)^{n_g-k_g}\\ &\propto p_g^{a+k_g-1}(1-p_g)^{b+n_g-k_g-1}. \end{aligned}}
+ Therefore, the posterior distribution remains a Beta distribution. Let $m=a/(a+b)$ represent the prior mean, and $\kappa=a+b$ represent the concentration level. The posterior mean can be expressed as a weighted average of these two parameters 
+\eqline{E(p_g\mid k_g,n_g)=\frac{a+k_g}{a+b+n_g} =\frac{\kappa}{\kappa+n_g}m+\frac{n_g}{\kappa+n_g}\frac{k_g}{n_g}.}
+ Select $a=2,b=8$. The prior mean is 0.2, and the concentration level is 10. Compare small samples with large samples
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-10\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.16333\tabwidth}>{\raggedright\arraybackslash}p{0.22529\tabwidth}>{\raggedright\arraybackslash}p{0.20960\tabwidth}>{\raggedright\arraybackslash}p{0.18956\tabwidth}>{\raggedright\arraybackslash}p{0.21223\tabwidth}}
+\toprule
+\color{teal}\bfseries Group & \color{teal}\bfseries Events / observations & \color{teal}\bfseries Sample proportion & \color{teal}\bfseries Data weight & \color{teal}\bfseries Posterior mean \\
+\midrule
+\endhead
+\bottomrule\endfoot
+A & \cellmath{3/3} & 1.00 & \cellmath{3/13} & \cellmath{5/13=0.385} \\[2pt]
+B & \cellmath{15/30} & 0.50 & \cellmath{30/40} & \cellmath{17/40=0.425} \\[2pt]
+C & \cellmath{150/300} & 0.50 & \cellmath{300/310} & \cellmath{152/310=0.490} \\[2pt]
+\end{longtable}
+\endgroup
+
+\subsection*{Fixed priors, empirical Bayes and hierarchical models}
+
+In this example, it is assumed that $a,b$ is known. Using data from all groups to estimate $a,b$ in a way that remains fixed is an empirical Bayesian approach. If an additional hyperprior is introduced for $m,\kappa$, while retaining the posterior uncertainty, then this becomes a form of complete hierarchical model. The model assumes that each group is exchangeable, given the overall parameters. If there are independent measurement mechanisms in a certain region, forcing data to converge towards a single center may lead to biases.
+
+Discussion: When $n_g=0$ occurs, $k_g/n_g$ is undefined. In such cases, $(a+k_g)/(a+b+n_g)$ is applied, and its value is the prior mean $a/(a+b)$.
+
+Reference [Gelman et al., 2013].
+
+\section*{7. Pairwise distances, additive effects and multiple testing}
+
+There are 8 objects in total, forming 28 unordered pairs of samples. The goal is to estimate the degree of deviation between specific sample pairs from the two populations, and to assess the impact of choosing the smallest residual values on the inferences made.
+
+\subsection*{Least-squares estimates of individual effects}
+
+Consider the symmetric non-diagonal distances $d_{ij}$. Use a additive model $d_{ij}=\mu+a_i+a_j+e_{ij}$, with constraints $\sum_i a_i=0$. $\mu$ represents the overall level, $a_i$ represents the average deviation of the objects $i$, and $e_{ij}$ represents the portion that exceeds these two main effects. Suppose there are $n$ objects, and all pairs are observed; weights are equal. Let $\bar d$ represent the mean of all unordered pairs, and $r_i$ represent the mean of the $n-1$ pairs involving $i$. 
+\eqline{r_i=\mu+a_i+\frac{\sum_{j\ne i}a_j}{n-1}+\bar e_i =\mu+\frac{n-2}{n-1}a_i+\bar e_i .}
+ The least squares normal equation ensures that the sum of the residuals for each row after fitting is zero. Therefore, $\hat\mu=\bar d$, $\hat a_i=(n-1)(r_i-\bar d)/(n-2)$ hold true. There are $n-1$ independent effects with intercept, and the total rank is $n$. When $n=8$ is satisfied, the degrees of freedom for the nominal residuals are $28-8=20$.
+
+\subsection*{Residuals and their units}
+
+If $\bar d=10$, and the row means of objects A and B relative to other objects are 8 and 9 respectively, and the actual distance between them is 3, then 
+\eqline{\hat d_{AB}=10+\tfrac76(8-10)+\tfrac76(9-10)=6.5,\qquad e_{AB}=3-6.5=-3.5 .}
+ This represents the residual, measured in units of the original distance. Only by specifying which standard deviation or type of null distribution should be used for standardization can the corresponding standardized score be defined. Standardization itself does not guarantee normal distribution.
+
+\subsection*{Planned tests and post hoc selection}
+
+If the minimum residual is determined based on the observations of 28 pairs, then the test statistic corresponding to the null distribution should be the minimum value of all 28 fitted residuals. The same process of fitting and selection must be applied each time. Only by replacing the labels of the objects can the minimum residual be maintained. However, this does not provide a valid test for global extremality. Shared nodes and common tree histories also lead to correlations among residuals.
+
+It has been observed that when three indicators rely on the same set of raw data, their statistical distributions tend to be correlated. If the rankings of these indicators are consistent, it can serve as evidence of robustness. However, multiplying the probabilities of each indicator requires additional evidence of independence.
+
+\section*{8. Scope and reporting of statistical inference}
+
+Based on observational data, statistical models, and inferred targets, assess the evidence supporting each of the following four statements. Provide revised results accordingly.
+
+\subsection*{Branch support and node ages}
+
+The evaluated statement is: “This node has a support rate of 99, so its dating accuracy is very high.”
+
+When the description is revised and applied to the bootstrap process, this split occurs in 99\% of the sampling trees. The accuracy of node ages requires further evaluation, taking into account factors such as date calibration, clock models, definitions of corresponding nodes, and the time interval involved.
+
+The stability of splitting in resampling, and its ability to maintain recognizable patterns over time, depends on various factors. Even when the groups are completely stable, it is still possible to only estimate the product of rates and time.
+
+\subsection*{Regional tests and site-level inference}
+
+The evaluated result indicates that the average ratio has increased significantly. It has been confirmed that positive selection has occurred at certain sites.
+
+The revised description indicates the relative rate differences among the compared branch groups within the specified region. Whether any individual site meets the criteria for positive selection requires further examination based on the comparison results, synonymous benchmarks, and multiple correction factors.
+
+This depends on whether we assume a global null hypothesis, a group-specific null hypothesis, or a local null hypothesis. Rejecting one of these hypotheses does not necessarily mean rejecting the other two simultaneously.
+
+\subsection*{Shared time trends and causation}
+
+The statement “The two curves on the graph rise together, indicating that one process is driving another process.” needs to be analyzed.
+
+It has been revised that both curves show synchronous changes during this observation period. It is also necessary to consider common trends, the composition of the dataset being tested, changes in the denominator, and temporal autocorrelation. The current results support this description.
+
+When the numerator shares samples, the denominator changes together, and both sequences evolve over time, even if there is no direct interaction between them, the correlation can still be significant.
+
+\subsection*{Model evaluation and external validity}
+
+The evaluated result indicates that the model has a testing accuracy of over 95\%. Therefore, it can be used for future applications.
+
+The revised model achieves the desired accuracy rate under certain testing conditions. Its performance in future scenarios or when extrapolated beyond the current dataset depends on various factors such as independent tests, category ratios, calibration methods, and error margins.
+
+The generalization goals evaluated through random sample division and sample division based on time or lineage are different. Therefore, the validation design should be tailored to match the expected application scenarios.
+
+The basic elements of a report should include the definition of statistics. The definition of statistics should specify the target of estimation, the units of measurement, the denominator, and the dimension of the quantity being measured. The model inference should clearly state the assumptions, the uncertainty of the parameters, and the scope of applicability of the conclusions.

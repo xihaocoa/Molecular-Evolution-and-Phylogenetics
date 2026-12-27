@@ -1,0 +1,27 @@
+parent	child	length	label
+15	16	0.29744	
+16	17	0.04924	
+17	18	0.06859	
+18	19	0.13404	
+19	20	0.10346	
+20	21	0.03550	
+21	22	0.00917	
+22	23	0.07333	
+23	24	0.05500	
+24	1	0.05500	fuliginosa
+24	2	0.05500	fortis
+23	3	0.11000	magnirostris
+22	4	0.18333	conirostris
+21	5	0.19250	scandens
+20	6	0.22800	difficilis
+19	25	0.24479	
+25	7	0.08667	pallida
+25	26	0.05167	
+26	27	0.01500	
+27	8	0.02000	parvulus
+27	9	0.02000	psittacula
+26	10	0.03500	pauper
+18	11	0.46550	Platyspiza
+17	12	0.53409	fusca
+16	13	0.58333	Pinaroloxias
+15	14	0.88077	olivacea

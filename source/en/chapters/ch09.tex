@@ -1,0 +1,931 @@
+\chapter{Birth, death and phylogenetic diversity}
+\runhead{Birth, death and phylogenetic diversity}
+Once the phylogenetic tree has been calibrated using the molecular clock to obtain absolute or relative time scales, the timing distribution of various branching events along the tree, along with its topological symmetry, can provide insights into the macroscopic dynamics that govern species formation, extinction, host-to-host transmission, and differences in adaptive fitness [Yule, 1925; Nee et al., 1994; Neher et al., 2014]. When interpreting time trees constructed solely from currently living (or sampled) individuals, it is essential to distinguish between complete trees and reconstructed trees. A reconstructed tree retains only those lineages that have at least one descendant that continues until the sampling moment. Branches that have completely disappeared over time or were not sampled are not represented as direct nodes in the tree. In fact, extinction processes often lead to an excess of young branches that have not yet gone extinct in modern regions. This phenomenon can be described as a “pull of the present.” Moreover, [Louca and Pennell, 2020] it has been rigorously demonstrated that any living tree of time possesses exactly the same likelihood as an infinite number of distinct sets of time-varying speciation rates $\lambda(t)$ and extinction rates $\mu(t)$. This chapter begins with the construction of a six-leaf time tree that can be calculated using edge-by-edge methods. It then develops a rigorous mathematical framework for measuring branching counts, reconstructing survival and mortality probabilities, as well as assessing tree shape imbalance and phylogenetic diversity metrics.
+
+\section{Lineages through time}
+
+Clock-calibrated time trees, whether ultrametric or heterochronous, describe relationships among species. The distribution of branching times also carries quantitative information about speciation, extinction and the tempo of adaptive radiation [Nee et al., 1994; Stadler, 2013]. This section defines the lineages-through-time (LTT) step function and its integrated exposure. We derive the Pybus–Harvey $\gamma$ statistic for testing whether branching times are concentrated toward the root or the present [Pybus and Harvey, 2000]. Finally we propagate posterior tree uncertainty into pointwise and simultaneous credible bands for LTT curves.
+
+\subsection*{Lineages through time and exposure}
+
+\subsubsection*{Time conventions and a crown-group LTT curve}
+
+Figure 9.1 uses one horizontal axis for the tree and the step function. Set the crown root at $t=0$ and the sampling time at $H=6$, in millions of years (Myr). The node at $t=1$ is five million years old. Convert an age $u$ measured backward from the present using $t=H-u$. Two lineages leave the root and four further bifurcations bring the count to six. The stem preceding the root is excluded from both the drawing and the area.
+
+Figure 9.1 derives the lineages-through-time step function $L(t)$ by scanning a time tree of six species. The area under $L(t)$ equals the total branch length, which is the total exposure to birth and death events.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig081.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.1} The super-dimensional time tree is used to construct the lineage curves that accumulate over time, as well as the total area of the exposed tree structure. (a) The root of the lineage is located at $t=0$; six extant species are grouped together at $t=6\,\mathrm{Myr}$. The branches within these four roots occur at times corresponding to $1,2,3,4\,\mathrm{Myr}$. (b) Along the time axis, the number of lineages that pass through the vertical line connecting the root to the extant species represents the staircase function $L(t)$ (with the coefficients of each interval being $2,3,4,5,6$). The shaded area below the step curve $\int_0^6 L(t)\,\mathrm{d}t = 2+3+4+5+2\times 6 = 26$ (spanning $\cdot$ million years) precisely equals the sum of all the branch lengths in the entire time tree. This represents the sufficient exposure for generating exponential likelihoods related to the waiting times during the process of emergence and extinction.\end{minipage}\par\medskip
+
+In any cross-section that does not contain any nodes, each edge that connects from the earlier time point $a_e$ to the later time point $b_e$ contributes one unit only if it crosses that cross-section. The convention of left-open and right-closed intervals is used here 
+\eqline{L(t)=\sum_{e\in E}\mathbf 1\{a_e\leq t<b_e\},\qquad 0\leq t<H . \qquad (9.1)}
+ The sample result also indicates the maximum value $L(H^-)=6$. This convention eliminates any ambiguity regarding the parent branches that are encountered during the binary division process. For example, $t=2^-$ encounters three branches, while $t=2$ encounters four branches. The area between $0$ and $H$ on the curve is 
+\eqline{T=\int_0^{H}L(t)\,\mathrm dt=\sum_{e\in E}(b_e-a_e). \qquad (9.2)}
+ On the right side, the finite summation is moved outside the integral operation. Then, the duration during which each indicator function is non-zero is calculated separately. Therefore, the unit of $T$ is million years. If we use the number of substitutions as the branch length, then the unit of the integral will also change. When presenting gene trees side by side, it is necessary to indicate these units in the figure captions.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-10\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.22497\tabwidth}>{\raggedright\arraybackslash}p{0.18545\tabwidth}>{\raggedright\arraybackslash}p{0.19396\tabwidth}>{\raggedright\arraybackslash}p{0.18545\tabwidth}>{\raggedright\arraybackslash}p{0.21018\tabwidth}}
+\toprule
+\color{teal}\bfseries Time interval & \color{teal}\bfseries \cellmath{L(t)=k} & \color{teal}\bfseries \cellmath{g_k} (Myr) & \color{teal}\bfseries \cellmath{k g_k} & \color{teal}\bfseries Lineage time \\
+\midrule
+\endhead
+\bottomrule\endfoot
+\cellmath{[0,1)} & 2 & 1 & 2 & 2 \\[2pt]
+\cellmath{[1,2)} & 3 & 1 & 3 & 5 \\[2pt]
+\cellmath{[2,3)} & 4 & 1 & 4 & 9 \\[2pt]
+\cellmath{[3,4)} & 5 & 1 & 5 & 14 \\[2pt]
+\cellmath{[4,6)} & 6 & 2 & 12 & 26 \\[2pt]
+\end{longtable}
+\endgroup
+
+The last line contains no new internal nodes. It still contributes twelve lineages over a period of millions of years. All that needs to be done is to extract the internal differentiation moments and then subtract them from each other. This approach can easily overlook this row. If the software returns an age “since present time,” then each edge can be converted back to calendar coordinates. After that, it’s possible to check whether equation (9.2) equals the total branch length inputted.
+
+\subsubsection*{Ordering events for serially sampled tips}
+
+At the same moment, the LTT is monotonically non-decreasing across all branches. If several specimens collected earlier are tips, their edges will cease to exist at the moment of sampling. For example, the root initially consists of two branches. Branch $t=1$ further divides into two branches. Branch $t=2$ ends as a tip, with the counts at each cross-section being $2,3,2$. The final decline occurs at the endpoints of the visible edges. If we simply mark these as instances of extinction, we are introducing events that are not recorded in the tree structure. If a model that allows sampling from ancestral nodes is used, then the sampling markers located on continuous edges will not affect the number of cross-sections.
+
+\begin{enumerate}
+\item Extract all $(a_e,+1),(b_e,-1)$ elements from the rooted tree that have a specified time. Combine elements with identical times, and determine the net changes at each moment in time $\Delta(t)$.
+\item Sorting by time increment. First, multiply the count from the previous moment by the interval, and accumulate the result until reaching $T$. Then, add the net change at the current moment. Draw lines at the new height until reaching the horizontal segment at the next moment.
+\item In $H$, handle the display conventions separately, while also preserving $L(H^-)$. Verify the consistency between the cumulative area and the total branch length of the original tree. A binary tree with $n$ leaves has $O(n)$ edges. The sorting process determines the $O(n\log n)$ time required for the general implementation.
+\end{enumerate}
+
+Combining nodes with the same time interval is crucial for handling multiple forks and splits that occur almost simultaneously. A node with a depth of $d$ receives one parent branch, while also producing $d$ child branches. The net change is $d-1$. If the tree sequence represents unresolved multiple forks as multiple zero-length branches, these branches will occur at the same time on LTT. Adding small intervals artificially allows for a sequence of events that the original data does not provide.
+
+\subsubsection*{Semilog slopes, net diversification and the pull of the present}
+
+If the observed branching process has a constant per capita net growth rate $r$, and its mean value satisfies $\mathrm d \mathbb E[N]/\mathrm dt=r\mathbb E[N]$, then $\log\mathbb E[N(t)]$ represents a straight line with a slope of $r$ over time. In reality, the process occurs over multiple time intervals $\log L(t)$, and involves survival and sample size conditions. Even if the trajectory bends, it’s still necessary to compare the trajectory distribution generated by the model under these conditions. In particular, $\mathbb E[\log L]$ and $\log\mathbb E[L]$ often differ from each other.
+
+When comparing two trees with significantly different heights, one chart can retain the absolute time and number of species, while the other chart uses $t/H$ as the horizontal axis and $L(t)/n$ as the vertical axis to display the relative branching arrangement. In the case of a six-tip tree, at $t=3$, $L/n=5/6$ occurs. In another tree with sixty ends, even if both are at $5/6$, the corresponding absolute numbers still differ — fifty in this case. If the ages of the crowns of the two trees vary, then the same standardized horizontal axis still represents different ages. It is necessary to clearly name both types of diagrams, so that readers can easily distinguish whether the question relates to size or shape.
+
+\subsubsection*{Normalized LTT distance}
+
+Janzen, Höhna, and Etienne (2015) used the area between two standardized curves to quantify the differences in branching times. Let the age of the crown group of tree $j$ be $H_j$, and let the number of branches at the end be $n_j$. Both quantities are measured from the root towards the tip of the tree. A dimensionless abscissa $s=t/H_j$ is used, and a function $\widetilde L_j(s)=L_j(H_js)/n_j$ is defined. Under the convention used in this chapter for the starting point of crown groups, the difference between the two trees can be expressed as 
+\eqline{\Delta_{\mathrm{nLTT}}(1,2)=\int_0^1|\widetilde L_1(s)-\widetilde L_2(s)|\,\mathrm ds .}
+ This dimensionless measure ranges from $0$ to $1$. A large discrepancy over a short time and a small one over a long time can yield the same area. Taking absolute values prevents differences of opposite signs from canceling across periods. To identify when a curve leads or lags, inspect both curves or plot the signed difference. Since very different tree topologies can yield identical curves, the distance between curves does not satisfy the condition “a distance of zero indicates that the trees are identical”. $\Delta_{\mathrm{nLTT}}$
+
+\paragraph*{Exact nLTT area from ordered breakpoints}
+
+Both curves are step functions. Convert all the rooting and branching times of the two trees into coordinates in $[0,1]$. Take the union of these coordinates, add the endpoints from $0,1$, and sort them in order $s_0,\ldots,s_J$. Using the right continuity convention described in equation (9.1), we obtain the desired result. 
+\eqline{\Delta_{\mathrm{nLTT}}=\sum_{j=0}^{J-1}(s_{j+1}-s_j)\, \left|\widetilde L_1(s_j)-\widetilde L_2(s_j)\right|.}
+ This calculation requires neither dense time grids nor depends on the number of image pixels. If two different rules are used to process the roots or endpoints, the integration values cannot be directly compared. In such cases, it’s necessary to define two separate curves using the same starting point and the same endpoint.
+
+\paragraph*{Shifting all branching times and the effect on $\gamma$}
+
+In Figure 9.1, keep the root node $0$ and the current state $6$ unchanged. The second tree changes the four internal splits from $(1,2,3,4)$ to $(1.5,2.5,3.5,4.5)$. Within the four non-overlapping semi-unit intervals, the first tree adds one more node than the second tree. Outside these intervals, the two states are equal. The standardized height difference is $1/6$, and the width of each interval is $0.5/6$. Therefore, $\Delta_{\mathrm{nLTT}}=4(1/6)(0.5/6)=1/18$. If we consider the same set of six moments but with a completely different topology, then the curve distance becomes zero. This example is suitable for calculation in conjunction with the RF distance mentioned in Chapter 8. One factor is related to time sensitivity, while the other factor is related to the set of leaves that undergo division. Only by considering both factors together can we determine when division should occur and who will be responsible for the division process.
+
+\paragraph*{nLTT distance in approximate Bayesian computation}
+
+If the simulation of the time tree is repeated across multiple candidate generative models, each model will produce a set of differences in the nLTT between the observed trees. Under the same sampling and conditioning design, smaller differences indicate that the simulation more closely reflects the actual time structure. If only the simulations that best match the observations are chosen, it’s necessary to specify acceptance thresholds, parameter priors, and simulation budgets. A model that can reproduce the nLTT indicates that it can also reproduce this low-dimensional summary. The same summary can coexist with completely different branching structures, leaf characteristics, and historical parameters.
+
+\subsection*{The Pybus–Harvey $\gamma$ statistic}
+
+\subsubsection*{Rescaling lineage exposure and order statistics}
+
+Under a pure birth model with a constant per-lineage splitting rate, multiply the duration $g_k$ for which $k$ lineages coexist by $k$ to convert calendar time into lineage time. If observation continues until the next split, then conditional on $k$, the waiting exposure $kG_k$ follows an exponential distribution with rate $\lambda$. Measuring events on this scale reveals whether they cluster early or late in the total exposure. Pybus and Harvey (2000) defined 
+\eqline{U_i=\sum_{k=2}^{i}kg_k,\quad T=\sum_{k=2}^n kg_k,\qquad \gamma=\frac{\dfrac{1}{n-2}\sum_{i=2}^{n-1}U_i-T/2} {T/\sqrt{12(n-2)}} . \qquad (9.4)}
+ Let $n$ count living tips. Write $U_i$ for cumulative exposure at the end of the interval with $i$ lineages. The numerator averages the $n-2$ splits after the crown root, excluding both the root and the terminal boundary. The denominator has the form of the standard deviation of the mean of $n-2$ uniform times. Negative values indicate earlier splits in lineage time and positive values later splits. Converting Myr to years multiplies $U_i,T$ and the denominator by the same factor, leaving $\gamma$ unchanged.
+
+\subsubsection*{Example 9.1. Computing Pybus–Harvey $\gamma$ for a six-tip tree}
+
+The six-tip tree has $U_2,U_3,U_4,U_5=2,5,9,14$ leaves. The average number of leaves is $7.5$. There are also $T=26$ leaves in total. Therefore, the result is 
+\eqline{\gamma=\frac{7.5-13}{26/\sqrt{48}}\approx-1.47 .}
+ For a biased one-sided test using the standard normal approximation, $p=\Phi(-1.47)\simeq0.071$. In this case, there are only four roots involved in the splitting process. It is appropriate to use the actual sampling and conditional design to simulate the reference distribution. If the results change after unit conversion, check whether any roots before the splitting were overlooked $g_n$, whether the stems before the roots were included, or whether the duration was replaced by topological steps.
+
+\paragraph*{Downward bias in $\gamma$ from random missingness}
+
+If only one representative is retained from each major group, then closely related branches are likely to be removed together. This leads to a clustering of the reconstruction process towards earlier times. The original paper proposed simulating the tree under a given level of diversity, then removing leaves according to the desired sampling rules, and recalculating statistics. Random leaf removal can compensate for corresponding random omissions in sampling. Representative pruning, geographic bias, and intentional retention of deep branches all require the construction of separate sampling models. It is also important to record whether the tree height, number of branches at the ends, and extinct trees are fixed during the simulation process.
+
+\paragraph*{A Monte Carlo null with a fixed sampling fraction}
+
+The device selection indicates that “division occurred earlier than expected in the design”. The actual measurement value is $\gamma_{\mathrm{obs}}$, while the value obtained from the independently simulated matching dataset is $\gamma_1,\ldots,\gamma_B$. Given that the actual measurements and simulated values are exchangeable under the null hypothesis, this result is acceptable. 
+\eqline{p_{\mathrm{MC}}=\frac{1+\sum_{b=1}^B\mathbf 1\{\gamma_b\leq\gamma_{\mathrm{obs}}\}}{B+1}.}
+ If there are $B=999$ simulations where the simulated values are negative or equal to $76$, then $p=0.077$ is obtained. When the null model parameters are estimated from actual measurement data, this constitutes a post-fitting simulation check. The exact conditions for exchangeability have changed. To ensure reproducibility of the experiments, the same fitting steps should be performed for each simulation dataset.
+
+\subsection*{Trajectory uncertainty across dated posterior trees}
+
+\subsubsection*{Quantile bands on a common calendar grid}
+
+Draw time trees $T_1,\ldots,T_B$ from the posterior and compute $\gamma,I_C,L_b(t)$ for each tree. At each common calendar time $t$, take the median and two quantiles of $\{L_b(t)\}$ to obtain a pointwise credible band. Collapsing the sample to one representative tree before plotting discards dependence among node ages and uncertainty in topology. For a nonlinear function the value on a representative tree generally differs from $\mathbb E[s(T)\mid D]$. A pointwise $95\%$ credible band does not imply a $95\%$ probability that the entire curve lies within it.
+
+Move the roots of each tree to position $0$. This makes it easier to compare the relative timing after the establishment of the crown groups. Aligning them using the same calendar origin allows for comparison across different geological periods. If the roots of some trees are located earlier than those of other trees, it should be indicated which trees fall outside the valid range. Report the number of valid trees. Setting all these values to zero would imply a new definition for counting roots. If each tree originates from the MCMC process, then the accuracy of the percentile values is also limited by the size of the valid sample.
+
+\subsubsection*{Software conventions and stem branches}
+
+The R package \texttt{ape} provides functions for tree analysis, structural verification, and graph generation. The following values represent the parent-child relationships in the Newick format. The expected age of the crown group, total branch length, and $\gamma$ correspond to $6,26,-1.47$ (the last value is an approximate estimate). For details on the software interface and coordinates, please refer to the official manual by Paradis and Schliep (2019).
+
+\begingroup\small
+\begin{verbatim}
+library(ape)
+nw <- paste0("(((A:3,B:3):2,C:5):1,",
+             "(D:4,(E:2,F:2):2):2);")
+tr <- read.tree(text = nw)
+stopifnot(is.rooted(tr), is.ultrametric(tr))
+sort(branching.times(tr))
+sum(tr$edge.length)
+gammaStat(tr)
+ltt.plot(tr, log = "")
+\end{verbatim}
+\endgroup
+
+The age of the internal node should be arranged in ascending order, and it should be $2,3,4,5,6$. If we change \texttt{A:3} to \texttt{A:2}, then the root distance of that node becomes five, and the tree no longer exceeds the maximum allowed size. First, we need to determine whether this node has already been harvested by one unit, or whether the branch length is actually a molecular distance. In both cases, it’s not appropriate to directly apply the $\gamma$ formula used in the complete tree representation.
+
+\section{Birth, death and identifiability}
+
+The linear birth–death process, with instantaneous speciation rate $\lambda(t)$ and extinction rate $\mu(t)$, provides a standard probabilistic model for macroevolutionary diversification [Kendall, 1948; Nee et al., 1994]. Since all those branches that have completely disappeared before the current moment of existence have been removed from the tree of present-life molecules, only the “reconstructed life-tree” that leads to the present-life sample remains. This structure exhibits a unique tendency to pull towards the present-life state. We derive the visible branching rate equations, survival-conditioned likelihoods and change-point tests for Yule and reconstructed birth–death processes. The nonidentifiability result of [Louca and Pennell, 2020] is especially important. Infinitely many time-varying histories $(\lambda(t),\mu(t))$ can have the same pulled speciation rate $\lambda_p(t)$ and identical likelihoods for extant time trees.
+
+\subsection*{Yule and reconstructed birth–death processes}
+
+\subsubsection*{Likelihood and sufficient statistics under pure birth}
+
+Let’s assume that each existing lineage is independent, and they split into two branches at a rate of $\lambda$. The probability of a split within a very short interval $\mathrm dt$ is $\lambda\mathrm dt+o(\mathrm dt)$. When there are $k$ branches, the earliest time at which a split occurs is given by the survival function 
+\eqline{\Pr(G_k>x)=\prod_{i=1}^k e^{-\lambda x}=e^{-k\lambda x}.}
+ Therefore, the average waiting time is $1/(k\lambda)$. Even if $\lambda$ remains unchanged, the later splits often occur close together in calendar time. If we observe the entire lineage starting from two existing root branches, starting at a predetermined $H$ deadline, and record $m$ subsequent splits, then the period without any splits must be treated as missing data. Factors unrelated to $\lambda$ should be ignored 
+\eqline{{\mathcal{L}}(\lambda)\ \propto\ \lambda^m e^{-\lambda T}, \qquad \ell(\lambda)=m\log\lambda-\lambda T+\mathrm{const}.}
+ Taking the derivative at $m>0$ gives $\widehat\lambda=m/T$. In the figure, $4/26=0.154$ represents the number of splits per lineage over millions of years. The numerator does not use the value “five,” since the root of the cluster is already taken as the starting condition. If the termination rule is changed to “stop when the sixth branch appears,” then there will be no termination after a fixed period of time. If we apply conditions to the actual observed endpoints, then the likelihood needs to be divided by the model probability of obtaining that particular endpoint. Three different experimental designs can yield different estimates using the same tree structure.
+
+\subsubsection*{Extinction and incomplete sampling}
+
+Add the mortality rates for each lineage $\mu$. With $N(t)=n$, the probabilities of increasing or decreasing by one in the near future are approximately $n\lambda \mathrm dt$ and $n\mu\mathrm dt$, respectively. Thus, 
+\eqline{\mathbb E[N(t+\mathrm dt)-N(t)\mid N(t)=n]\simeq n(\lambda-\mu)\mathrm dt .}
+ This analysis covers the entire historical lineage. The current species tree only includes those species that have at least one sampled descendant. Nee, May, and Harvey (1994) refer to this process as reconstruction. If one of the two branches leads to complete extinction, then the other branch is extended to the sampled descendants. In such cases, the original split will not be reflected as a binary division in the reconstruction tree. Even if all current species are included in the sample, the entire lineage that went extinct in the past will still be invisible.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig077.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.2} How is the process of reconstruction carried out to eliminate historical data? The solid lines represent the three endpoints being observed, while the dashed lines represent branches that have been omitted or neglected. By removing the dashed lines and compressing the node data, it becomes clear that the number of internal nodes in the solid-line tree is less than the number of birth events in the complete historical record.\end{minipage}\par\medskip
+
+Let $p(u)$ represent a lineage that dates back to $u$. This represents the probability that at least one living species within this lineage exists today. When each living species is sampled independently, with probability $\rho$, then $p(0)=\rho$ occurs. Assume that $q=1-p$ represents the situation where there are no events, death, or birth occurring within a short period immediately surrounding the ancestor. 
+\eqline{q(u+\mathrm du)=(1-(\lambda+\mu)\mathrm du)q(u) +\mu\mathrm du+\lambda\mathrm du\,q(u)^2+o(\mathrm du).}
+ Rearranging and changing back to $p$ gives 
+\eqline{\frac{\mathrm dp}{\mathrm du}=(\lambda-\mu)p-\lambda p^2 .}
+ This quantifies whether an ancient lineage has observable descendants today. Under pure birth with $\rho=1$ the solution is identically $p=1$. For $\rho=1$ and $\mu>0$ the initial derivative is $-\mu$. Even a recent lineage has a small probability of disappearing entirely. This conditioning precludes estimating the complete process directly from extant trees by dividing observed births by historical branch length.
+
+\subsubsection*{Nonidentifiability and congruence classes}
+
+In the generalized birth-death model where time is variable and the rate of exchange between different lineages remains constant, if we only observe the time trees of living individuals at the same moment in time, then many different trajectories of birth rates and extinction rates will lead to the same tree likelihood. Louca and Pennell (2020) demonstrated that it is possible to construct infinitely many such compatible histories. Even when the number of samples is maximized, it is still impossible to distinguish between these histories based solely on the observations available within this broad model. This condition is quite important. Fixing a low-dimensional, highly constrained model, or incorporating independent data such as the timing of fossilization, can change the objects that can be identified.
+
+A simple analogy is to consider a straight line without any noise $y=(a-b)t$. The slope can be precisely determined as $0.2$, but both $(a,b)=(0.5,0.3)$ and $(1.1,0.9)$ satisfy this condition. This example illustrates that there can be multiple-to-one relationships between parameters. The general model of birth-death processes has a more complex structure, and the identifiable quantities cannot be simply expressed as $\lambda-\mu$. When presenting the results, it’s necessary to break them down into three levels: identify the periods during which the nodes are densely populated. Determine which model is better when considering explicit rate constraints and sampling rules. Can independent data distinguish among compatible processes?
+
+\subsection*{Deriving the observable branching rate}
+
+A list of plant species on various islands records these species today. Imagine there is another comprehensive historical record that preserves the exact moments of all the divisions and extinctions of these plants throughout history. These two records correspond to different random objects. Even if we sequence each species today, those lineages that had no living descendants in history will still not become branches in the current tree of life. Below, we present an observational model of the current tree based on this comprehensive history. We also provide an example of how two different historical processes can provide the same evidence at the same branching point.
+
+\subsubsection*{Poisson exposure and conditioning}
+
+Let $N(t)$ represent the true spectral coefficients calculated from the starting point forward. The divergence rate for each lineage is $\lambda$, while the extinction rate is $\mu$. Given that there are currently $k$ lineages available, the probability of exactly one divergence occurring within a very short period of time $dt$ is $k\lambda\,dt+o(dt)$. The probability of exactly one extinction occurring is $k\mu\,dt+o(dt)$. If all events are observed, the waiting time until the next event occurs follows an exponential distribution with a rate of $k(\lambda+\mu)$. The probability that the next event will be a divergence is $\lambda/(\lambda+\mu)$. Multiply the waiting density by the conditional probability of each event type, thereby determining the contribution of each event $k\lambda\exp[-k(\lambda+\mu)\Delta t]$. Extinction events replace the previous $\lambda$ with $\mu$. At the final observation time, the probability of no events occurring in the last segment must also be taken into account.
+
+Let $B,D$ represent the number of events of divergence and extinction respectively. The time of the true tree’s lineage is $A=\int N(t)\,dt$. Incorporating all factors related to the observed $k$ and the counting labels into a constant, the log-likelihood of the parameters is given by 
+\eqline{\ell=B\log\lambda+D\log\mu-(\lambda+\mu)A+C.}
+ Derivatives are taken for $\lambda,\mu$, resulting in $\widehat\lambda=B/A,\ \widehat\mu=D/A$. If a complete record indicates 9 instances of divergence, 3 instances of extinction, and 60 million years of exposure, then the rates would be 0.15 and 0.05 per million years respectively. Initially, there were 2 lineages; ultimately, there should be $2+9-3=8$ lineages. This is a conservation check. What happens when we apply the observed eight-leaf extant tree to the same formula? If we start counting from the moment the crown group splits apart, it is possible to observe up to 6 subsequent branches on the tree. However, it is not possible to identify those 3 instances of extinction clearly. Substituting $D=0$ into the equation would lead to the misconception that there is no counting at all during this natural process.
+
+\subsubsection*{Proposition 9.1. Parameter-dependent normalization in a survival-conditioned likelihood}
+
+With prespecified start and end times, a complete-history likelihood may omit parameter-independent factors $k$. If only clades with exactly eight living species were retained, condition on that selection event. The denominator $P_{\lambda,\mu}\{N(T)=8\}$ varies with the parameters and cannot be canceled as a constant. Requiring at least one survivor gives yet another denominator. When reading articles on ecological evolution, phrases like “conditioned on survival” or “conditioned on crown age and sample size” are often used. It’s only by specifying the observed variables and the conditions under which they operate that we can determine whether the log-likelihood values from these two articles can be compared numerically.
+
+\subsubsection*{Extinction probabilities from the Riccati equation}
+
+Change the time to "since $u$", with the current time being $u=0$. Assume that each extant species enters the sample with a probability of $\rho$. Let $q(u)$ represent the probability that a lineage that has existed for $u$ years will not produce any extant descendants. Thus, $q(0)=1-\rho$. If we move forward over a short period of time from $u+du$ to today, the same lineage continues. If there is death, then there will be no descendants. If there is divergence, then both sub-trees will become invisible. The conditions for each sub-tree are independent of each other. 
+\eqline{q(u+du)=[1-(\lambda+\mu)du]q(u)+\mu\,du+ \lambda\,du\,q(u)^2+o(du).}
+ If two subtrees share the same unobserved environmental effects, it is necessary to specify those effects first. After marginalization, the probabilities of the two subtrees cannot be simply multiplied together. This independent assumption is precisely why the simple birth-death model can be expressed as a one-dimensional recursive formula.
+
+The value $s=1-q$ represents the probability of leaving at least one sampled offspring behind. The result is as follows: 
+\eqline{s'=(\lambda-\mu)s-\lambda s^2,\qquad s(0)=\rho .}
+ With a constant rate and $r=\lambda-\mu\ne0$, let $z=1/s$ hold. Then, $z'+rz=\lambda$ is obtained. Solve using the integral factor $e^{ru}$. 
+\eqline{s(u)=\frac{r}{\lambda+(r/\rho-\lambda)e^{-ru}}.}
+ When $r=0$ occurs, the integral with respect to $s'=-\lambda s^2$ is directly calculated, resulting in $s(u)=\rho/(1+\lambda\rho u)$. Substituting $u=0$ into the formula for the recovery sampling ratio, and checking the probability range of the solution using $0\le s\le1$. For supercritical processes, the probability that at least one offspring has been sampled is close to $r/\lambda$. This limit is assumed to be fixed at $\rho>0$. As the finite age approaches $\rho$, the probability of having offspring remains zero. The order of these two limits is not exchangeable.
+
+\subsubsection*{Instantaneous branching hazard in reconstructed trees}
+
+When it is known that a certain lineage will be observed, a true split becomes an internal node in the current tree only if samples are left behind in both branches. Let the split occur slightly earlier than $u$ ago. The unconditioned first-order term for both branches is $\lambda\,du\,s(u)^2$. Subtracting the probability of the parent branch being visible $s(u+du)$, we obtain the effective branching strength along the reconstructed tree as it progresses towards the present era. 
+\eqline{b(u)=\lambda(u)s(u).}
+ If only one side survives to become a sample, then the actual divergence is represented as a continuous branch in the reconstruction tree. This branch does not involve nodes that can be directly counted. The waiting period is related to $b(u)$; it’s not possible to directly associate each division in the tree with a constant actual $\lambda$. The reconstruction process proposed by Nee, May, and Harvey involves understanding the history of visible lineages based on these conditional events.
+
+For functions that are differentiable and change over time $\lambda(u)>0$, the product rule can be applied to obtain the desired result. 
+\eqline{b'(u)=\left[\lambda(u)-\mu(u)+\frac{\lambda'(u)}{\lambda(u)}\right] b(u)-b(u)^2.}
+ The quantity enclosed in square brackets is commonly referred to as the “pulled diversification rate”. This formula involves taking derivatives with respect to time. If we use a calendar-based coordinate system that spans from ancient times to the present, the sign of the derivative terms will also change accordingly. The boundary value $b(0)=\lambda(0)\rho$ indicates that the current diversification rate, combined with the sampling ratio, appears as a product within this boundary quantity. Two sets of historical solutions with the same boundary value and the same function enclosed in square brackets yield the same result $b(u)$. Under the same starting conditions and visibility requirements, they yield identical reconstruction bifurcation processes. Limiting the analysis to constant rates, fixing certain known parameters $\rho$, or introducing fossils can add additional conditions. This differs from claiming that all parameters are impossible to estimate across all datasets. It represents a different level of judgment.
+
+\subsubsection*{Example 9.2. Two speciation and extinction histories with the same observable rate}
+
+In historical record A, the value is $(\lambda,\mu,\rho)=(0.30,0.20,0.50)$. In historical record B, it is $(0.25,0.15,0.60)$. Both values are 0.10 for parameter $r$, and 0.15 for parameter $\lambda\rho$. The table below shows the probability of successfully reconstructing the tree and identifying the true lineage, measured in units of million years.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28021\tabwidth}>{\raggedright\arraybackslash}p{0.26118\tabwidth}>{\raggedright\arraybackslash}p{0.22931\tabwidth}>{\raggedright\arraybackslash}p{0.22931\tabwidth}}
+\toprule
+\color{teal}\bfseries Ma before present & \color{teal}\bfseries Shared \cellmath{b(u)} & \color{teal}\bfseries \cellmath{s_{\mathrm{A}}(u)} & \color{teal}\bfseries \cellmath{s_{\mathrm{B}}(u)} \\
+\midrule
+\endhead
+\bottomrule\endfoot
+0 & 0.1500 & 0.5000 & 0.6000 \\[2pt]
+2 & 0.1375 & 0.4584 & 0.5501 \\[2pt]
+5 & 0.1253 & 0.4178 & 0.5014 \\[2pt]
+10 & 0.1140 & 0.3799 & 0.4559 \\[2pt]
+20 & 0.1047 & 0.3491 & 0.4189 \\[2pt]
+\end{longtable}
+\endgroup
+
+Both species show differences in terms of visibility in their ancient lineages, as well as differences in their rates of divergence and extinction. However, they share the same risk of divergence at the branches where they are visible. If external investigations have accurately identified $\rho$ as belonging to $0.50$, then the boundary conditions for species “B” no longer hold true based on available data. If we simply use a different plotting method within the same extant species, then this external evidence becomes meaningless. Louca and Pennell have provided more comprehensive results regarding equivalent histories in general rate-of-evolution models. This example demonstrates a mechanism that can be calculated manually, using two constants and an unknown sampling ratio [Louca and Pennell, 2020].
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig078.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.3} The same branch strength in the present can originate from different historical events. The left figure shows the values calculated per million years for each lineage, while the right figure represents the dimensionless probabilities. In both cases, the parameters from the table above were used, and five verifiable calculation points were connected by lines.\end{minipage}\par\medskip
+
+\subsection*{Testing shifts in diversification under survival conditioning}
+
+Dividing a tree into two periods — early and late — based on calendar years, and calculating the number of branches and the cumulative time span within each period, provides a way to understand changes in reading speed. Even if it is observed that the ratio in the late period is twice that of the early period, three questions must be answered: Is the boundary predetermined? Are the actual events observed truly similar? Does the estimation method take into account only those branches that have survived up to the present? First, let’s clarify the mathematical relationships within the complete, pure genealogical history. Then, we can discuss how to apply the same analysis to the sampled trees.
+
+\subsubsection*{Prespecified boundaries and adjustment for an unknown change point}
+
+The number of splits with complete records for both morning and evening periods is denoted as $B_1=4,B_2=15$. The degree of lineage exposure is indicated by $A_1=40,A_2=60$. Under the null model $\lambda_1=\lambda_2$, the combined estimate is $19/100=0.19$. When two values are allowed, the result is $0.10,0.25$. The likelihood ratio statistic is as follows: 
+\eqline{D=2\sum_{i=1}^2 B_i\log\frac{B_i/A_i}{(B_1+B_2)/(A_1+A_2)} =3.098 .}
+ The linear terms cancel because expected counts under either fitted model sum to the observed total. The estimated rate ratio is $2.5$. The large-sample log-scale standard error $\sqrt{1/B_1+1/B_2}\approx 0.563$ offers a rough check against the null. Only four early events occurred. Support the estimate with a profile likelihood interval or simulations matching the branching and stopping rules. Printing more digits for 0.10 and 0.25 adds no event information.
+
+If 20 boundaries are scanned along the curve, and the largest value $D$ is chosen, then this number of boundaries will be used for selection purposes. This approach no longer applies to reference distributions with a fixed number of boundaries. It’s possible to simulate the same number of trees, observation periods, sampling rules, and pruning steps as in real-world analysis. On each simulated tree, 20 boundaries are scanned again, and the maximum value is selected. If only one boundary is chosen during simulation, the underlying selection process remains overlooked. In marginal positions, there are often very few events. It’s important to specify a minimum number of events for each side, and this requirement must be adhered to throughout each simulation. Clearly defining the filtering conditions is more important than simply stating “parameter bootstrap was performed”.
+
+\subsubsection*{Moment estimates from crown age and richness}
+
+Starting from an origin lineage, the number of leaves at a fixed time $T$ for the complete Yule process satisfies the following condition: 
+\eqline{P\{N(T)=n\}=a(1-a)^{n-1},\qquad a=e^{-\lambda T}.}
+ Its mean is $1/a$. Forming the likelihood from $n$ and $T$ alone and optimizing with respect to $a$ gives $\widehat a=1/n$, hence $\widehat\lambda_{\mathrm{count}}=\log n/T$. Starting with the two crown lineages gives independent tip counts under the model. The sum of the two geometric variables has distribution $(n-1)a^2(1-a)^{n-2}$, with maximum likelihood estimate $\log(n/2)/T$. For the same six tips and crown age of $T=4$ million years, starting with two lineages gives $\log3/4=0.275$. Incorrectly using one founding lineage gives $\log6/4=0.448$. It’s not that there’s some arbitrary disagreement between the two algorithms regarding the same set of experiments. Instead, they make different assumptions regarding the number of initial branches that should be considered.
+
+If it is known when each division occurs, then $B/A$ additional information about the intervals between divisions can be utilized. On the other hand, if in the simulation design, it is decided that the process stops once six leaves have been reached, then $T$ the stopping time becomes random. In such cases, the “fixed $T$ and observing $N(T)$” approach no longer applies. When comparing simulations conducted by different programs, it is important to determine whether the setup involves fixed ages, fixed number of leaves, selecting a specific number of leaves at certain ages, or extracting a subtree with a fixed number of leaves from a larger tree. Stadler’s study on simulated scenarios with fixed numbers of leaves demonstrates the importance of these conditions for testing the method [Stadler, 2011].
+
+\subsubsection*{Posterior predictive checks for birth–death models}
+
+It is known that in the complete pure birth process, there is $k_i$ lineage at each stage. When the duration is fixed at $\lambda$ time units, the standard index waiting time becomes $Z_i=k_i\lambda\Delta t_i$. Therefore, $U_i=1-\exp(-Z_i)$ should approximately follow a uniform distribution. This transformation is referred to as time scaling. If $k=5,\lambda=0.20,\Delta t=0.50$ holds true, then $Z=0.50,U=0.393$ will also be true. If the process continues for 3 time units under the same conditions, $U=0.950$ indicates that the waiting time is relatively long, but not impossible. When estimating parameters using the same tree, $\lambda$, and re-evaluating $U_i$, the estimated parameters will constrain the samples after the transformation. It is necessary to repeatedly estimate and calculate the diagnostic values during the simulation process. Instead of using the uniformity thresholds that are already known for all parameters.
+
+Designing a test that can identify model flaws is more effective than simply listing numerous relevant summaries. The problem of early or late branching can be checked by examining the cumulative residual errors over long periods of time. To determine whether the tree is highly unbalanced, one can examine the root division, cherry numbers, or Sackin. In cases where sampling is concentrated in certain branches, it’s necessary to analyze the distribution of leaf counts for each branch. If the total number of leaves is fixed as an observation value during the fitting process, then the number of leaves remains constant throughout the posterior prediction, thereby making it impossible to determine whether the model correctly explains the richness of the data. If the researchers fix the sampling date, the predictive analysis can be used to determine the topology or branching intervals at a given date. However, it is not possible to verify the random model behind the sampling calendar itself. Writing down “which statistics are preserved by the simulation” often reveals that a seemingly perfect test actually lacks any real ability to make distinctions.
+
+\subsection*{Congruence classes and random-tree null models}
+
+\begin{enumerate}
+\item It can be seen that the branching process yields $b(0)=0.18$, with a constant net differentiation rate of $0.12$. Two sets of constant parameters were constructed, and the sampling ratios were both effective, ensuring that both sets have the same level of visible branching.
+\item Consider the four-tip tree $((A:1,B:1):3,(C:1,D:1):3)$. Choose two tips uniformly at random. What is the mean phylogenetic diversity (PD) when the path to the root is excluded? Compare this with rooted PD and identify the selections for which they differ.
+\item Under the Yule model, if there are already 5 leaves and 2 cherries, what is the probability that the total number of leaves will increase in the next step? Is it possible to derive the unique branching sequence for a tree with six leaves based on this conditional probability?
+\item A study involved re-ranking all the branches on each tree in a specific order, and then calculating the cherry number as a measure of randomness. What is the purpose of simply changing the order of the elements in the graph? Provide a null model that can cause this statistic to change.
+\end{enumerate}
+
+\paragraph*{Solution}
+
+(1) It is possible to choose either $(\lambda,\mu,\rho)=(0.30,0.18,0.60)$ or $(0.24,0.12,0.75)$; both options involve $\lambda-\mu=0.12,\lambda\rho=0.18$. The initial values of the magnitudes are the same for both cases, but the historical extinction rates differ between them. (2) The path length between two adjacent leaf pairs on the same side is 2, while that between four leaf pairs on opposite sides is 8. Therefore, the average value is $(2\times2+4\times8)/6=6$. The corresponding root mean square value is 7. The difference only occurs between leaf pairs on the same side. This is because the root path includes an additional length of 3 along the internal branches. In total, there is a difference of $6/6=1$ between the two methods. (3) The number of leaves that do not belong to cherry is $5-4=1$. Therefore, the probability is $1/5$. Knowing whether cherry is included in the final result allows us to determine which labeled leaves were involved in the differentiation process. (4) If we only rotate the branches and swap their positions while maintaining their genetic relationships, the number of cherry leaves remains constant. We can fix the total number of leaves and generate a new topology using either the Yule or PDA method. Then, we can count the leaves again for each new tree. If you still want to account for the bias in sampling within actual categories, it’s necessary to incorporate appropriate leaf removal or stratification techniques during the simulation process.
+
+\section{Incomplete sampling, serial sampling and supertrees}
+
+In empirical phylogenetic datasets, there is always the practical limitation of incomplete sampling of extant species (sampling ratio $\rho<1$) or the lack of molecular sequences, which forces the use of taxonomic polytomy/supertree imputation techniques to fill in the missing data points. [Stadler, 2009; Rabosky, 2015] On the other hand, the FBD/BDSKY model, which incorporates longitudinal paleontological fossils or sequence data of pathogens, provides a crucial longitudinal basis for breaking down the non-identifiable equivalence classes of extant trees [Stadler, 2010; Gavryushkina et al., 2017]. This section derives the precise survival and death likelihood functions for both extant sampling and longitudinal fossil sampling. We also analyze the significant artifacts caused by sequence-based classification methods, which lead to errors in the analysis of trait associations when dealing with diverse rate variations.
+
+\subsection*{Serial sampling and fossil observations}
+
+The transition from living species collected at the same time to fossil data involves a significant change in the criteria for determining visibility. A lineage that has not left any living descendants can still produce several fossilized remains that can be dated. Therefore, to determine whether an ancient lineage can be included in the tree, it is necessary to check whether there has been any sampling that meets the inclusion criteria along the lineage or its descendants. When using a complete sampling model for analysis, the timing of each observation itself can also contain valuable information. If the collection system is particularly effective in certain areas, then the sampling intensity must be interpreted in conjunction with the exposure levels of paleontological specimens.
+
+\subsubsection*{Continuous Poisson sampling and sampling at fixed times}
+
+Let’s assume that there exists a continuous sampling rate along the lineage, which is independent of differentiation and death $\psi(u)$. Define $q(u)$ as the probability that no records will ever be generated throughout the entire history of descendants to this day. Once a sampling occurs, the event “no records” is immediately failed. Therefore, branches with no records contribute zero to the sampling count. With a compatible rate and in the same direction at the same time, the process can be iterated indefinitely. 
+\eqline{q'=\mu-(\lambda+\mu+\psi)q+\lambda q^2 .}
+ If individuals continue to exist after a single sampling, the subsequent data structure can be represented as the ancestors of the sampled individuals. If sampling must terminate the lineage, then another type of tree with a serial termination point is observed. Both models are equivalent when dealing with situations where there are no samples at all. However, the likelihood terms for the observed trees differ between the two models. This differential equation still needs to be completed in order to fully describe the model of births and deaths involving serial sampling [Stadler, 2010].
+
+Assume that at some interval $u_*$ years ago, there was another round of sampling. The surviving lineages were recorded with a probability of $\rho_*$. The continuous equation needs to be integrated over time intervals. When crossing these time intervals, use 
+\eqline{q(u_*^+)=(1-\rho_*)q(u_*^-)}
+ The boundaries have been updated. The superscript $+$ refers to a time period that is slightly more recent. On the younger side, the original value was $q=0.60$. If the probability of independent surveys is $0.50$, the older side immediately becomes $0.30$. This shift is due to observational opportunities, and it differs from the direction of synchronous extinctions and the meaning of the events. If chronological errors cause the fossil dates to span different periods, it is necessary to account for this uncertainty, or to compare the allowable stratigraphic distributions. It is not appropriate to move all specimens to the same year in order to obtain a uniform timeline.
+
+In empirical studies, the reconstructed molecular time trees are not complete representations of historical extinction patterns. Instead, they are reconstructed trees that have been filtered through both extinction events and incomplete sample collections. Figure 9.4 clearly illustrates the counterproductive effects of historical extinctions (resulting in a near-presently accelerated rate of extinction) and the omission of certain species during sampling (resulting in a near-presently decelerated rate of extinction) on the observed LTT curves.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig082.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.4} The effects of species extinction and incomplete sampling on the reconstruction of time trees and the slope of apparent LTTs. (a) Complete evolutionary history: Since root divergence, there have been 7 branches. Among these, $X,Y$ became extinct in $3.5$ and $5.5\,\mathrm{Myr}$ (gray dashed lines). Out of the 5 extant species, only 3 ( $A,C,E$) were included in the sequencing samples, while $B,D$ was omitted from the data collection. (b) Prune extinct and unsampled lineages and suppress nodes with just one child. Only branching events $1$ and $4\,\mathrm{Myr}$ remain in the reconstructed three-tip tree. (c) Compare the complete history, all extant lineages and the sampled tree. Loss of extinct side branches creates a pull toward the present. Incomplete sampling of living lineages flattens the recent apparent slope.\end{minipage}\par\medskip
+
+\subsubsection*{Bifurcations, serial tips and sampled ancestors}
+
+Starting from the moment of division, events occur every million years. At time point 0, there are two visible lineages. At time point 1, there is one division; at time point 2, one lineage is discontinued from sampling. At time point 3, there is another division; at time point 4, another lineage is discontinued from sampling. At time point 5, there is another division; at time point 6, all three remaining lineages are recorded. The counts in the table represent the number of visible lineages within the left-open-right-closed intervals.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-14\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17971\tabwidth}>{\raggedright\arraybackslash}p{0.13671\tabwidth}>{\raggedright\arraybackslash}p{0.13671\tabwidth}>{\raggedright\arraybackslash}p{0.13671\tabwidth}>{\raggedright\arraybackslash}p{0.13671\tabwidth}>{\raggedright\arraybackslash}p{0.13671\tabwidth}>{\raggedright\arraybackslash}p{0.13671\tabwidth}}
+\toprule
+\color{teal}\bfseries Start & \color{teal}\bfseries 0 & \color{teal}\bfseries 1 & \color{teal}\bfseries 2 & \color{teal}\bfseries 3 & \color{teal}\bfseries 4 & \color{teal}\bfseries 5 \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Lineages & 2 & 3 & 2 & 3 & 2 & 3 \\[2pt]
+Lineage time through interval end & 2 & 5 & 7 & 10 & 12 & 15 \\[2pt]
+\end{longtable}
+\endgroup
+
+This serial tree has steps that lead downward, indicating termination at certain points. By removing two samples from the same data table, we can visualize the tree with only the three-leafed branches remaining. However, it’s possible that some branches may have been completely cut off in the early stages. If there are only event records, but no information about which branches led to certain outcomes or which points marked the termination of the process, then it becomes impossible to reconstruct the curves after the removal of those branches. The same counting history allows for different relationships between branches. The problem can be divided into three aspects: the original sample time points, the labeled trees that connect these time points, and the number of lines obtained along the sections of the tree. The summary for the third aspect cannot be inferred from the complete information provided in the second aspect.
+
+If we assume that all true historical events can be observed, with no extinctions occurring except during final surveys, and that the termination of sampling is a stochastic process with a constant rate, then the complete record estimation provided in this example is valid $\widehat\lambda=3/15=0.20$, $\widehat\psi=2/15=0.1333$. The three samples from the end period were part of a carefully scheduled survey; they cannot be considered as three random samples from a continuous process, otherwise they would be misestimated $5/15$. If both extinctions and un sampled lineages exist, these ratios can only describe the density of events that have already occurred. They no longer represent the maximum likelihood estimates of the true parameters in the complete birth-death model. When designing the software to simulate this process, it’s important to consider three inputs: end-of-life surveys, continuous capture, and whether capture should be terminated after certain time intervals. This helps to identify such biases in the output results.
+
+\subsubsection*{Sampling intensity and apparent diversification peaks}
+
+Suppose a certain type of fossils enters the catalog with a strength of $0.4$ per unit of visible lineage time. If there are two periods during which searchable rock layers or observable lineage times exist, respectively $5,20$, then the expected number of records should be 2 and 8. In the counting graph, the size of the latter period is four times that of the former; this could certainly be due to changes in exposure conditions. Conversely, if the actual observations are 2 and 8, then the two rates estimated based on known exposure conditions must be equal. In reality, factors such as the area of the exposed rock formations, the time spent by collectors, and the actual lineage time may be unknown or related in some way. Converting area into lineage time requires an additional model. Even a simple illustrative ratio should therefore specify the units of exposure. If different teams used different recording thresholds in the final period, restrict regional comparisons to the portion of the record with reliable coverage in every region.
+
+Under the non-homogeneous Poisson approximation with intensity $\nu(t)$, the probability of having no records during a given time window is $\exp[-\int\nu(t)\,dt]$. If the expected number of records per million years is only $0.50$, then the probability of no records at all is $0.607$. When zero records are observed, it is necessary to determine whether this was a window with sufficient exposure, or a window where exposure was sparse. The expected value is 5; the probability of no records is $0.00674$. If the intensity of the collection cleaning procedure is forced to remain the same before and after the change, then both situations can be described as “blank periods” in the text. The low probability of empty periods indicates that it’s difficult to explain using the original model. However, it isn’t specified whether this is due to extinction, insufficient observation, or misclassification of specimens.
+
+\subsection*{Reviewing supertrees with taxonomically imputed species}
+
+Jetz et al. have created a comprehensive tree of life for all extant bird species worldwide. The project provides access to two types of files: one containing a complete tree with 9,993 species, and another containing a tree with 6,670 species, where only those species with genetic data are included. Both sets of files differ by 3,323 tips. This difference presents a real-world problem: when studying the PD, terminal branch distribution, or divergence time of birds in a particular region, how should the breadth of species coverage and local phylogenetic resolution be taken into account in the analysis? [Jetz et al., 2012] (See \href{https://birdtree.org/downloads/}{Trees and documentation}).
+
+\paragraph*{1. Verify sequence coverage on the backbone}
+
+If the goal is to cover all extant species in a given region’s list, a complete tree structure can accommodate more species. If we consider the relationships determined by existing molecular evidence, then using a subset of genetic data makes more sense. These two analyses can be carried out concurrently. First, we calculate the intersection between each region’s list and the two sets of trees. Suppose Region A has 100 listed species, of which 90 have genetic data available. Region B also has 100 species, but only 50 of them have genetic data. If we directly compare the genetic subsets PD, both the difference in the number of leaves and the difference in the sampling lineage will be taken into consideration as sources of variation. Reducing the population to exactly 50 leaves can eliminate one type of leaf number difference, but this does not guarantee that the missing branch positions will be distributed randomly.
+
+\paragraph*{2. Compare the backbone and augmented trees}
+
+First prune the full tree to the taxa in the genetic subset. Calculate PD and nearest-relative distances across multiple trees from each collection. With the tips held fixed, any remaining differences can reflect topology, dating or backbone assumptions. Then add the extra species on the full tree to estimate how broader taxon coverage changes the metrics. These two steps separate the effect of adding taxa from that of changing the placement of the same taxa. When a model assigns distributions to the positions of tips without sequences, calculate the quantities of interest separately on each tree. By selecting the highest-supported topology and performing another calculation on it, the uncertainty associated with these positions will be lost.
+
+\paragraph*{3. Define the scope of tip-rate interpretation}
+
+If a certain genus has many short sister branches in the complete tree, it’s necessary to first check whether these branches contain independent sequence information. Also, it’s important to determine what constraints determine their divergence time. Next, we need to compare the results obtained under different genetic subsets and different tree structures. The resulting tree structure may be reasonable, but it doesn’t mean that every pair of sister species has the same number of measured sites. If the data only supports the condition that “the branches at the ends of certain species are shorter under certain tree distributions,” then it is necessary to have separate records of survival rates, sampling histories, or fossil information in order to accurately determine the actual rates of formation and extinction. The numbers 9,993 and 6,670 come from project data. The numbers 100, 90, and 50 in this section are fictional numbers used for calculations purposes; they serve different functions.
+
+\section{Topological balance}
+
+The same lineages-through-time curve $L(t)$ can arise from a balanced tree or an extremely asymmetric comb in which one backbone repeatedly gives off side branches [Shao and Sokal, 1990; Fischer et al., 2023]. Evaluating variation in branching among lineages requires topological balance statistics and comparison with an appropriate random-tree null model. This section defines precisely the Sackin depth and index, Colless subtree difference index, and total mutual imbalance degree. It also demonstrates the significant difference in the tree-level expected imbalance between the Exchangeable Compressible Random Tree model (Yule–Harding model, ERM) and the Fully Labeled Topological Uniform Model (PDA) [Aldous, 2001].
+
+\subsection*{Balance indices}
+
+\subsubsection*{Balanced and maximally asymmetric trees}
+
+Let $d_i$ denote the number of edges from the root to tip $i$. At each bifurcating internal node $v$, let $n_{vL},n_{vR}$ denote the numbers of tips in its two subtrees. Common unnormalized definitions are 
+\eqline{I_S=\sum_{i=1}^n d_i,\qquad I_C=\sum_{v\ {\mathrm{internal}}}|n_{vL}-n_{vR}|.}
+ The former represents the total topological depth of the leaf, while the latter represents the sum of the absolute differences in the number of descendants on the left and right sides of each node. Both quantities do not take into account the branch length. $I_S$ This value is also equal to the sum of the number of descendants of all internal nodes. This is because a pair of “ancestor nodes and descendant leaves” is counted once from the perspective of the leaf, and once from the perspective of the ancestor. The recursive algorithm can be used to perform cross-checks based on this information.
+
+On the six-tip tree, $A,\ldots,F$ have depths $(3,3,2,2,3,3)$, giving $I_S=16$. The root divides as $3:3$, each three-tip subtree as $2:1$ and the remaining nodes as $1:1$. Hence $I_C=2$. Keep the same four internal branching times and six tip dates, but place every split along one continuing trunk to form a comb. Depths become $(1,2,3,4,5,5)$, giving $I_S=20$. Differences in descendant counts are $4,3,2,1,0$, yielding $I_C=10$. The two trees have identical $L(t),T,\gamma$. It is mathematically impossible to reconstruct the topology solely based on the LTT. This is because the lineage accumulation curve $L(t)$ only records the total number of lineages at each point in time, completely ignoring which branch a particular lineage belongs to. Therefore, trees with different topological structures can have exactly the same LTT trajectory. Figure 9.5 compares the binary trees and comb trees that share the same group of branches. It illustrates how the Sackin index $I_S$ and Colless index $I_C$ can be used to quantitatively describe the asymmetry in branching patterns across lineages.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig083.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.5} Comparison of the topological balance indices between symmetric trees and comb-like asymmetric trees under the same branching timing sequence. Both 6-leaf hyper-dimensional time trees have identical internal branching timing sets $\{0,1,2,3,4\}\,\mathrm{Myr}$ and present-time sampling moments $6\,\mathrm{Myr}$. Therefore, they share the same LTT curve $L(t)$, total tree length, and Pybus-Harvey statistics $\gamma$. (a) Symmetrical trees near equilibrium bifurcations: The sum of the number of edges from each leaf to the root gives the Sackin index $I_S=16$. The absolute difference in the number of children leaves on the left and right sides of each internal node gives the Colless index $I_C=2$. (b) Each branch point converges towards a single, continuous main trunk, forming a pectinate structure. The Sackin index increases to $I_S=20$, while the Colless index surges to $I_C=10$. This indicates the rate of differentiation or the difference in fitness between different lineages.\end{minipage}\par\medskip
+
+Since the number of terms to be summed increases with the number of leaves, it is possible to simulate a precise tree-like model under the conditions of the same number of leaves, binary division, and fixed root convention. This allows for the determination of the corresponding percentile. The models based on Yule trees and uniform sampling topologies provide different reference points. Fischer et al. (2023) have outlined various standardized and multi-divisional extensions to this model.
+
+\subsubsection*{Expected mean tip depth under the Yule model}
+
+It’s only mentioned next to the original value as “highly elevated”; no reference points are provided. The Yule model, which has a uniform branching rate for all branches, results in a shape with a straight baseline. For processes where topology is the only concern, each event randomly selects one of the current $n$ leaves and splits it into two parts. If the depth of the selected leaf is $d$, then the old contribution $d$ is replaced by the new contribution $2(d+1)$. As a result, the total depth of the leaf increases by $d+2$. Due to the uniform leaf removal being carried out under the condition of fixing the current tree $T_n$, $\mathbb E[d\mid T_n]=I_S(T_n)/n$, it is necessary to 
+\eqline{\mathbb E[I_S(T_{n+1})\mid T_n] =\left(1+\frac1n\right)I_S(T_n)+2 .}
+ Define $a_n=\mathbb E[I_S(T_n)]/n$ as the expected average leaf depth of a random tree. Take the average value at both ends and divide it by $n+1$, resulting in $a_{n+1}=a_n+2/(n+1)$. In a two-tip tree, the depth of both leaves is one. $a_2=1$ By recursively summing up these values, we obtain 
+\eqline{a_n=2(H_n-1),\qquad \mathbb E[I_S(T_n)]=2n(H_n-1),\qquad H_n=\sum_{k=1}^{n}\frac1k .}
+ The subscripted $H_n$ is a harmonic number, distinct from tree height $H$. At $n=6$ we have $H_6=2.45$, so the expectation is $17.4$. The six-tip tree has $16$ slightly below this mean and the comb has $20$ above it. A weighted mean over discrete trees can be nonintegral. A value on either side of the mean alone establishes no significance. Use the discrete tail probability or a percentile from matched simulations.
+
+\paragraph*{Simulation with taxonomically biased sampling}
+
+A crucial step in the derivation process is ensuring that “the next division occurs uniformly across the leaves.” This condition does not hold if diversity depends on certain factors, if the splitting rates vary among different groups, or if only a limited number of representatives are selected for observation based on geographical regions. Using $I_S/\mathbb E_{\mathrm{Yule}}[I_S]$ to compare the number of different species can provide a clear benchmark, but this cannot automatically eliminate the aforementioned sampling biases. If the goal is to evaluate the entire data generation process, it is necessary to repeat the actual pruning steps after generating the complete tree.
+
+\subsubsection*{Total length, mean pairwise distance and local branching}
+
+If the question involves determining what proportion of the evolutionary history is represented by the collected species, then the branch lengths connecting these species can be added together to obtain the Faith-type phylogenetic diversity (PD). For the subset $S$, it is necessary to determine whether the smallest connected subtree also includes the paths leading back to the root of the entire tree. In the diagram, only $A,B$ is considered; each of the two terminal branches has a length of three, and the length of the smallest connected subtree is six. When the root of the entire tree is included, three units from the common ancestor are added, resulting in a total of nine units (Faith, 1992). Let $D_{ij}$ represent the path length between the two leaves, $b_e$ denote the side length, and $m_e$ indicate the number of leaves on either side after removing this edge. Thus, 
+\eqline{\mathrm {MPD}=\frac{1}{\binom n2}\sum_{i<j}D_{ij} =\frac{1}{\binom n2}\sum_e b_e\,m_e(n-m_e).}
+ A path crosses an edge exactly when its two tips are on opposite sides. Thus $m_e(n-m_e)$ pairs use the edge. In the six-tip tree, the within-group distance sums for the two triples are $6+10+10=26$ and $8+8+4=20$. Each of the nine between-group distances is twelve, giving $\mathrm{MPD}=154/15\simeq10.27$ Myr. Total branch length is $26$ lineage-million years. A long internal edge dividing the sample nearly in half has a particularly large influence on MPD.
+
+\subsubsection*{Definition 9.1. The local branching index (LBI) with exponential decay}
+
+When only considering the tree length around node $v$, the local branching index proposed by Neher et al. (2014) can be used for determination. 
+\eqline{\operatorname{LBI}_{\tau}(v)=\int_T e^{-d(v,x)/\tau}\,\mathrm d\ell(x),\qquad \tau>0 .}
+ $d$ and $\tau$ both use the same unit of length. The edge connected directly to $v$, with a length of $a$, contributes $\tau(1-e^{-a/\tau})$. If a edge still has a distance of $h$ from the node closest to $v$, then the contribution needs to be multiplied by $e^{-h/\tau}$. In a three-armed tree, the length of each arm is $1,2,3$. We take $\tau=1$ as this value, and the index of the central node is $0.632+0.865+0.950=2.447$. Changing $\tau$ will alter the weights of the distant branches. Selecting more closely related nodes will also affect the resulting value. The frequency of the population, as inferred from the locally visible trees at the nodes, requires independent measurements to determine the denominator.
+
+\subsection*{Null models for tree shape}
+
+Six species of plants form a rooted binary tree. On one side of the root, there is 1 species; on the other side, there are 5 species. This seems quite unbalanced. Whether this observation is normal or abnormal depends on the rules governing the formation of these “random trees”. Each time a division occurs, the probability remains the same for all labeled trees, but it changes for all unlabeled tree structures. If we refer to all these spaces as “random trees”, then the probabilities of the same observations will vary arbitrarily.
+
+\subsubsection*{Root subtree sizes under two models}
+
+In the Yule Pure Birth Tree, starting from one leaf on each side of the crown, a leaf is chosen at random at each step. Suppose we make a directional division of the tree. Label one side as “left”. When the total number of leaves reaches $n$, there will be $J$ leaves on the left side. The probability of further division occurring on the left side is $J/n$. This is similar to adding a ball of the same color to a set where balls of the same color have already been drawn before. Initially, there is one ball in each of the two sides. It can be proven that $P_n(J=j)=1/(n-1)$ and $j=1,\ldots,n-1$ hold true. For example, the internal value $j$ can be assigned to the right side in the next step, either from the existing $j$ on the left side, or from the existing $j-1$ on the left side. The overall probability is $[(n-j)+(j-1)]/[n(n-1)]=1/n$. At the boundary, only one source is retained using the same recurrence rule. Finally, by removing the labels on the left and right sides, the two events $j$ and $n-j$ are combined into one event. Equal splits are counted only once.
+
+The uniform model on labeled rooted binary trees is often called PDA. The number of trees on $k$ tips is $t_k=(2k-3)!!$, with convention $t_1=1$. From $n$ tips choose $j$ for one side and enumerate $t_j,t_{n-j}$ trees on the two sides. The probability of the unordered partition is 
+\eqline{{\Pr}_{\mathrm{PDA}}\{\min(J,n-J)=j\} =\frac{\binom njt_jt_{n-j}}{t_n[1+\mathbf1_{\{2j=n\}}]}, \quad 1\le j\le \lfloor n/2\rfloor .}
+ The square root in the denominator appears only when two numbers are equal. It’s necessary to avoid repeating the same division operation on both sides of the equation. This applies when the number is six. Calculate each term using the formula accordingly: $t_6=945$.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.26449\tabwidth}>{\raggedright\arraybackslash}p{0.24753\tabwidth}>{\raggedright\arraybackslash}p{0.24237\tabwidth}>{\raggedright\arraybackslash}p{0.24561\tabwidth}}
+\toprule
+\color{teal}\bfseries Unordered root split & \color{teal}\bfseries Labeled trees & \color{teal}\bfseries PDA probability & \color{teal}\bfseries Yule probability \\
+\midrule
+\endhead
+\bottomrule\endfoot
+\cellmath{1\mid5} & \cellmath{6\times105=630} & \cellmath{2/3} & \cellmath{2/5} \\[2pt]
+\cellmath{2\mid4} & \cellmath{15\times15=225} & \cellmath{5/21} & \cellmath{2/5} \\[2pt]
+\cellmath{3\mid3} & \cellmath{20\times3\times3/2=90} & \cellmath{2/21} & \cellmath{1/5} \\[2pt]
+\end{longtable}
+\endgroup
+
+The tree counts sum to 945 and each model’s probabilities sum to one. A single $1\mid5$ split is common under both models and gives little evidence for an unusual radiation. With many independent groups, define the root partitions and inclusion criteria in advance and compare their relative frequencies. Treating every nested node as an independent root would count shared descendant histories repeatedly.
+
+\subsubsection*{Cherries as a diagnostic and their asymptotic mean}
+
+Two leaves that share the same direct parent node are referred to as a “cherry”. Let the total number of such cherries be $C_n$. In the Yule model, among the $n$ leaves, $2C_n$ are considered cherries. If one of these cherries is chosen for division, the original cherry disappears, and a new cherry is created, with the total number remaining unchanged. If a leaf that isn’t a cherry is chosen, the total number increases by one. Therefore 
+\eqline{P(C_{n+1}=c+1\mid C_n=c)=1-\frac{2c}{n}.}
+ It is expected that $\mathbb E(C_{n+1})=1+(1-2/n)\mathbb E(C_n)$ will be obtained. When $n\ge3$ is derived from $C_3=1$, $\mathbb E(C_n)=n/3$ is obtained. When keeping the entire distribution instead of just the mean value, then 
+\eqline{p_{n+1}(c)=p_n(c)\frac{2c}{n} +p_n(c-1)\left[1-\frac{2(c-1)}n\right].}
+ The probabilities of achieving a six-tip tree with $c=1,2,3$ leaves are $2/15,11/15,2/15$. For a fully symmetric six-tip tree composed of three cherry trees, the probability on one side is $2/15$. This value does not equal the probability of a specific labeled topology.
+
+When selecting any pair of leaves in the PDA model, these two leaves can be combined into a new label. Then, one of the remaining $n-1$ labels can be chosen as the new label. Therefore, the probability of forming a cherry pair is $t_{n-1}/t_n=1/(2n-3)$. Summing the indicators of all $\binom n2$ pairs of specified leaves gives the total probability 
+\eqline{\mathbb E_{\mathrm{PDA}}(C_n)=\frac{\binom n2}{2n-3}.}
+ At six leaves, the value is $15/9=1.667$; this is less than the standard value of 2. There is no need to assume that each pair of leaves operates independently of each other. For example, two pairs that share the same leaf cannot simultaneously be considered as direct sister pairs. McKenzie and Steel further studied the complete distributions of cherry numbers under two different models [McKenzie and Steel, 2000].
+
+\paragraph*{Polytomies and bias in balance indices}
+
+A parent node has three unresolved leaves. Can we consider all three combinations as “cherry” nodes? This recursive approach is based on binary trees, and cannot be applied in this manner. If a node with three leaves has insufficient support, we can calculate statistics under the three possible binary resolutions, and then report the results. If the data supports a nearly simultaneous realignment, then random dispersion of the multiple branches constitutes an additional assumption for generation. When comparing two sets of trees, if one set contains a large number of unparseable nodes, and the other set consists entirely of binary trees, then the number of “cherry trees” in both sets needs to be evaluated with comparable accuracy. High-support trees can also be considered as part of the sensitivity analysis, by setting a predefined threshold for their inclusion. It’s also important to note whether the folded branch lengths are mostly close to zero.
+
+\section{Phylogenetic diversity and finch trees}
+
+In the fields of conservation biology and community ecology, the total evolutionary history carried by a species combination depends not only on the species richness count, but also on the total number of branches that the species form in the phylogenetic tree. This concept is referred to as Faith’s phylogenetic diversity (Phylogenetic Diversity, PD) [Faith, 1992]. This section distinguishes the units of LTT, PD, local branching index (LBI) [Neher et al., 2014] and population frequency. We derive exact PD rarefaction under sampling without replacement, fair proportion measures of evolutionary distinctiveness (ED) and the UniFrac measure of phylogenetic $\beta$ diversity between communities [Lozupone and Knight, 2005], and the Galapagos Darwin finch example serves as evidence to support the connection between extinction patterns, tree-like structures, and diversity dilution concepts throughout the entire chapter.
+
+\subsection*{Species richness, diversification and phylogenetic diversity}
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-6\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.34836\tabwidth}>{\raggedright\arraybackslash}p{0.30227\tabwidth}>{\raggedright\arraybackslash}p{0.34937\tabwidth}}
+\toprule
+\color{teal}\bfseries Question & \color{teal}\bfseries Quantity and unit & \color{teal}\bfseries Data needed \\
+\midrule
+\endhead
+\bottomrule\endfoot
+How many lineages lead to sampled tips? & \cellmath{L(t)}, lineages & Dated tree, time direction and tip dates \\[2pt]
+How much length spans a species set? & PD, years or substitutions per site & Shared length units, root and subset rules \\[2pt]
+How dense is a node neighborhood? & \cellmath{\operatorname{LBI}_{\tau}}, length units & Scale \cellmath{\tau} and sampling design \\[2pt]
+What fraction of typed samples belong to a class? & \cellmath{x/m}, proportion & All successfully typed samples in the period \\[2pt]
+What fraction of the population? & Frequency or prevalence & Defined population, state and sampling weights \\[2pt]
+\end{longtable}
+\endgroup
+
+Taking sample surveys as an example, we collect individuals of the same species from two meadows. These individuals are classified using the same taxonomic system, resulting in two lineages: “Lineage A” and “Lineage B”. The value in each cell represents “number of individuals in Lineage A / number of individuals with successful classification”. It is assumed that both the eastern and western meadows make up half of the total population, and that the samples within each area are representative.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.21101\tabwidth}>{\raggedright\arraybackslash}p{0.25244\tabwidth}>{\raggedright\arraybackslash}p{0.25106\tabwidth}>{\raggedright\arraybackslash}p{0.28549\tabwidth}}
+\toprule
+\color{teal}\bfseries  & \color{teal}\bfseries East meadow & \color{teal}\bfseries West meadow & \color{teal}\bfseries Pooled frequency \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Year 1 & \cellmath{64/80} & \cellmath{4/20} & \cellmath{68/100} \\[2pt]
+Year 2 & \cellmath{16/20} & \cellmath{16/80} & \cellmath{32/100} \\[2pt]
+\end{longtable}
+\endgroup
+
+The sample frequency for merging has been reduced from $68\%$ to $32\%$. The proportions within each region remain constant at $80\%$ and $20\%$. These values are standardized using a fixed overall weight of $w_h$, and this value remains consistent throughout both years at $\sum_h w_h x_h/m_h=(0.8+0.2)/2=0.50$. Changes in sampling locations can effectively create trends. If no sampling occurs in a certain year in the western region, the data from the previous year should be used to fill in those gaps. It is necessary to clarify the assumptions regarding time stability. Adding a binomial sampling interval to the merging ratio does not effectively address the issues caused by changes in sample locations.
+
+First, it’s necessary to define the lineage, which refers to a specific node in the tree structure or a predefined class. Then, the number of instances is counted within each calendar window. If we start by selecting the group that shows the fastest growth from the entire tree, and then check whether this growth continues in the same window, then a filtering effect is introduced. It’s possible to plot both LTTs, the total number of samples from different locations, and the hierarchical proportions, with appropriate units marked along the way. The conclusions regarding the target population should be based on the sampling framework used.
+
+In the fields of molecular ecology and pathogen evolution analysis, researchers often mistakenly equate the local branching patterns within a particular branch of a tree with the proportion of that lineage's dominance in the overall population. Figure 9.6 illustrates the quantitative comparison between the Neher local branching index (LBI) and the calculated frequencies of sampling within the same period. It also shows the differences in the physical parameters and sampling sensitivity involved in these calculations.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig084.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.6} Units of the local branching index (LBI) and contemporaneous survey frequencies. (a) Compare ancestral nodes $U$ and $V$ on a time tree. Recent dense branching below $V$ produces a cluster of short branches. For exponential decay timescale $\tau=0.8$ in thousands of years, integrating $\int \exp(-d/\tau)\,\mathrm{d}l$ over the full tree gives $\mathrm{LBI}(V)=2.530 > \mathrm{LBI}(U)=2.176$. (b, c) However, among 80 independent probability sampling surveys conducted in the same period and at the same location, individuals belonging to branch $U$ accounted for $52/80=65\%$ of the total population, while individuals belonging to branch $V$ accounted for only $28/80=35\%$. The LBI metric measures the local tree length congestion within the sample set, which is influenced by sampling biases and has a temporal/recplacement dimension. This metric cannot be equated with the current prevalence rate in the target population.\end{minipage}\par\medskip
+
+\subsection*{Rarefaction of phylogenetic diversity}
+
+Suppose there is a rooted tree with $n$ leaves that have been fully listed. The length of edge $e$ is $l_e$, and there are $m_e$ more leaves below it. To compare two finite-scale collections, we first draw $k$ leaves from the complete set of leaves with equal probability, without returning to the original set. Let $I_e=1$ represent the condition that at least one selected leaf lies on the edge below. In the definition of PD that preserves the path from the root to a leaf 
+\eqline{{\mathrm{PD}}_k=\sum_e l_e I_e,\qquad \mathbb E({\mathrm{PD}}_k)= \sum_e l_e\left[1-\frac{\binom{n-m_e}{k}}{\binom nk}\right].}
+ Define a binomial coefficient as zero when its upper index is smaller than its lower index. This derivation needs only linearity of expectation. Edge indicators may be dependent, and the curve can be calculated without experimental replicates. For unrooted PD, an edge enters the minimal subtree only if at least one sampled tip lies on each side. Subtract $\binom{m_e}{k}/\binom nk$ from the probability above, assuming $k>0$. The rooting convention changes the curve, especially its endpoint at $k=1$ [Nipperess and Matsen, 2013].
+
+\subsubsection*{Example 9.3. Expected Faith’s PD and negative branch covariance for two of four species}
+
+Consider the contemporaneous quartet $((A:1,B:1):3,(C:1,D:1):3)$. All four terminal edges have length 1 and the two basal internal edges have length 3. For $k=2$, a terminal edge is included with probability $0.5$ and an internal edge with probability $1-\binom22/\binom42=5/6$, giving expected rooted PD $4(0.5)+6(5/6)=7$. Of six subsets, the two within-group pairs $AB,CD$ have PD 5 and the other four have PD 8. The mean is 7 and the variance under sampling without replacement is $[2(5-7)^2+4(8-7)^2]/6=2$. At $k=1,2,3,4$, the expected values are $4,7,9,10$. The decreasing marginal expected values indicate that more and more new species begin to share the already occupied internal branches.
+
+\subsubsection*{Proposition 9.2. Negative covariance of coverage indicators for disjoint clades under sampling without replacement}
+
+For the leaf set $A_e$ below edge $e$, with $a_e=P(I_e=0)$ and $a_{ef}=P(I_e=0,I_f=0)$, the covariance between the two edge indicators is 
+\eqline{{\mathrm{Cov}}(I_e,I_f)=a_{ef}-a_e a_f,\qquad a_{ef}=\frac{\binom{n-|A_e\cup A_f|}{k}}{\binom nk}.}
+ Therefore, the PD variance includes $2\sum_{e<f} l_el_f(a_{ef}-a_ea_f)$. In the four-tip example, each of the two internal branches has a probability of not being covered of $1/6$; it is impossible for both to be uncovered. The covariance between the coverage indicators of these two branches is $-1/36$. The terminal branch A and the internal branches containing A form nested events: if A is selected, then that internal branch will definitely be covered. Their covariance is $0.5-0.5(5/6)=1/12$. The tree generates both positive and negative correlations. If we treat each branch as an independent observation, we lose all such correlations.
+
+\subsubsection*{Uniform, abundance-weighted and spatially nested rarefaction}
+
+If each leaf is selected independently with the same probability of $p$, and the sample size is not fixed, then the probability of missing a leaf is $(1-p)^{m_e}$. Using the same four-tip tree as before, with $p=0.5$ as the sample size, the expected total number of leaves is 2. When the condition of “selecting at least one leaf” is not considered, the expected PD is $4(0.5)+6[1-(0.5)^2]=6.5$, which is lower than 7 when fixedly selecting 2 leaves. The probability of obtaining zero leaves in any sample is zero; thus, such outcomes have an expected PD of zero. If the observation protocol only reports samples from certain communities, then it is necessary to divide by the non-empty probability $1-(0.5)^4=15/16$, resulting in an estimate of $6.93$. Both designs have the same expected sample size, but they produce three different expected PD values. This can be verified using just four leaf specimens.
+
+For each species $i$, the independent selection probabilities $p_i$ are given. The selection probability for an edge $e$ is then $1-\prod_{i\in A_e}(1-p_i)$. If clustering-based sampling is used, the selection of species is not independent, and this product becomes ineffective. In real-world scenarios, it’s possible to know only the probability of selecting each species within a cluster, without knowing the probability of selecting individual species within each cluster. Therefore, probabilities should be defined at the level of the sampling units that can be designed. If the goal is to estimate the complete tree PD, and both the set of branch samples and the probability of selecting each branch are known and positive values, then a weighted design can be used as described in $\sum_{e:I_e=1}l_e/P(I_e=1)$. When a certain category of species simply cannot be included in the sample, the denominator becomes zero, and there is no basis for a unbiased recovery of the complete target. In reality, what is often provided is a standardized curve under a common sampling scale, with clear indication of which species pools are being compared within the research framework.
+
+\subsection*{Evolutionary distinctiveness and phylogenetic $\beta$ diversity}
+
+PD measures the common history covered by a group of species based on the union of their branch lengths. If we are dealing with species that need to be protected, researchers must allocate the common branch length to individual species, or calculate the increase in coverage that occurs when a new species is added. When comparing two regions, it’s necessary to distinguish between branches that are shared between both regions and those that belong to only one of the regions. The same time tree can answer both questions, but the denominator, the set of reference points, and the response to missing leaves will differ in each case.
+
+\subsubsection*{Shapley allocation and marginal gains from reducing extinction risk}
+
+Along each edge from the root to the leaves $i$, allocate the edge lengths proportionally based on the number of child leaves it connects to. This results in 
+\eqline{F_i=\sum_{e\in{\mathrm{path}}(i)}\frac{l_e}{m_e}.}
+ Each edge contributes exactly $l_e/m_e$ to $m_e$ individual elements. Therefore, the total contribution is $\sum_i F_i=\sum_e l_e$. This identity can be used to check whether there are any duplicates among the branches that extend beyond the root node. If the order of adding all species to the collection is randomized, then $i$ will result in an additional coverage of $e$. This only happens if that node is the first node among all the leaves below $e$ to be added. The probability of this happening is $1/m_e$. Thus, $F_i$ can also be interpreted as the average additional PD that occurs under a random ordering scheme. Even when the abundances of different species vary, this explanation still assumes a uniform arrangement of species. If the order of collection is weighted according to actual probabilities, the results generally change.
+
+In the teaching tree $((A:1,B:1):2,(C:2,D:2):1)$, all four species have a root age of 3 million years. The total branch length for these lineages amounts to 9 million years. $F_A=F_B=1+2/2=2$, $F_C=F_D=2+1/2=2.5$. If a conservation area already covers certain regions $B,C$, then adding a new lineage A results in a total of only 1 additional lineage. This is because the internal branches of A are already covered by B. Adding lineage D results in a total of 2 additional lineages. The average distribution is calculated based on the average of all possible additions. This method cannot replace the step-by-step decision-making process used for determining which conservation areas should be designated. On the other hand, just because the marginal contribution of a certain species is small, it does not mean that its characteristics or ecological functions can be completely replaced by another species.
+
+\paragraph*{Expected diversity gains weighted by risk}
+
+Suppose each tip $i$ survives independently into a future sample with probability $p_i$. The edge coverage formula gives probability $1-\prod_{j\in A_e}(1-p_j)$ that at least one descendant of an edge survives. Increasing only the survival probability of $i$ by $\delta$ increases expected total PD by 
+\eqline{\delta\sum_{e\in{\mathrm{path}}(i)} l_e\prod_{\substack{j\in A_e\\j\ne i}}(1-p_j).}
+ In the example above, if $p_B=0.9$ is adopted, and $p_A$ is increased from 0.2 to 0.8, the resulting benefit is $0.6[1+2(0.1)]=0.72$. If $p_C=0.2$ is chosen, and $p_D$ is also increased, the benefit will be $0.6[2+1(0.8)]=1.68$. However, when the habitats of adjacent species are highly correlated, the product in the above formula becomes invalid. In such cases, a joint probability model should be used instead. The values calculated are based on the assumption of “independent management of each species”. Therefore, they cannot be directly used as a measure of the actual effectiveness of protected areas.
+
+\subsubsection*{Shared and unique branches across communities}
+
+If the set $X,Y$ uses the same reference tree, the same root, and the same unit, then it can be used. 
+\eqline{d_{\mathrm{branch}}(X,Y)= \frac{L(X\cup Y)-L(X\cap_{\mathrm{edge}}Y)}{L(X\cup Y)}}
+ It measures and calculates the proportion of branch lengths that are monopolized by a single entity. The value represented by $L(X\cap_{\mathrm{edge}}Y)$ indicates the length of the intersection between the branch sets covered by the two groups. This value does not necessarily equal the PD for the combined species, as root paths from different species may also share common branches. When the denominator is zero, this normalization becomes undefined; such cases should be left blank or indicated using special conventions.
+
+On the four-tip tree take $X=\{A,C\},Y=\{B,C\}$. Each group has PD 6 and the union spans 7. Inclusion–exclusion gives shared length $6+6-7=5$, exclusive length 2 and distance $2/7$. Looking only at the shared tip $C$ counts the root path to $C$ of length 3 but misses an internal edge of length 2 represented by A and B in different groups. Missing a rare tip in one survey can also make the distance reflect detectability. When comparing different regions, it is necessary to specify whether to use weights based on occurrence/absence or abundance. Also, it’s important to determine how the reference tree is obtained. Finally, it’s crucial to ensure that all categories for which no observations were made have the opportunity to be included in the analysis.
+
+\subsection*{Diversity on a dated tree of Darwin’s finches}
+
+\subsubsection*{Data version and reproducible calculations}
+
+This practical combines tree reading, shape statistics, phylogenetic diversity and sampling using a published research tree. Version 0.8.12 of the R package \texttt{phylobase} contains \texttt{geospiza\_raw\$tree}, a tree of fourteen Darwin’s finch taxa. The documentation credits Dolph Schluter via Luke Harmon’s \texttt{geiger} dataset. The example files written by Ben Bolker, Peter Cowan, and François Michonneau provide a detailed list of the parent and child IDs for each edge, along with the five-digit length of the edge. They also include a mapping between the leaf IDs and their corresponding labels. Based on these two tables, we can reconstruct the tree structure, using the original case-sensitive indexing scheme for the leaves. All the summaries, enumerations, and diagrams mentioned below were recalculated from this version. (See \href{https://cran.r-project.org/web/packages/phylobase/vignettes/phylobase.html}{Public edge table and examples} and \href{https://rdrr.io/cran/phylobase/man/geospiza.html}{Data source}). (See \href{https://doi.org/10.32614/CRAN.package.phylobase}{Software version and license})
+
+This object is particularly useful for examining three common habits among beginners. The first habit is to refer to the names of datasets within a package as the names of species. Although it is named \texttt{geospiza}, the tip set also includes \texttt{Platyspiza}, \texttt{Pinaroloxias}, and other original labels. The second habit is to interpret branches with equal root-to-tip lengths as representing certain durations. The example output provides numerical values, but no calendar-year calibration model is provided in the edge table. In this case, we retain the “original tree branch length units”. The third habit is to assume that having a parsed tree means having its confidence interval as well. The table records a single tree, without any bootstrap trees or posterior trees from the same analysis. The sensitivity of this sample is specifically designed for deleting tips; it cannot replace the estimation error of the original tree.
+
+\paragraph*{Scripts for the finch tree and morphology}
+
+The \texttt{lab/finch\_edges.tsv} file contains a small numerical table saved in a publicly accessible format. Running \texttt{python lab/empirical\_tree.py} using Python 3.9 or later versions will provide the values needed for calculating leaf distances, branch counts, subset averages, and pruning results. This process relies solely on the standard library. With the \texttt{–online} parameter, the table can be reloaded from the example page on CRAN. Alternatively, the HTML file can be saved and sent to \texttt{–html}. If the online document changes the table structure, the program will prompt for verification to avoid using seemingly reasonable values due to incorrect interpretation of the new version. Five decimal places is the display precision of the original table. If we use the more precise storage values provided by the R object, we must round off any minor discrepancies at the end. In the example, the branch length has not been smoothed after processing.
+
+\subsubsection*{Edge tables, degree checks and ultrametricity}
+
+\paragraph*{Essential fields in a directed edge table}
+
+Rooted trees can be recorded using three columns: parent node numbers, child node numbers, and edge lengths. Only the tips are assigned names; internal nodes may not have names. First, create two dictionaries: one that maps tip numbers to their corresponding parents, and another that assigns each child node to its unique parent node. Ensure that each child node has exactly one parent node. Then, trace back along the parent chain to confirm that there is only one root and no cycles in the graph. The order of the rows in the edge table does not affect the topological definition of the graph. If the reader reorders the parent-child relationships, it will alter the calculation results. This indicates that the program treats the sequence of operations as if they form a tree structure. In this example, every meaningful edge can be reached from the root. In the printed output, there is also a \texttt{0-15} corresponding to the missing length. This represents a virtual record that marks the root node. Such entries cannot be considered as actual branches, nor can the missing values be arbitrarily filled in to form a new evolutionary quantity.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-12\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15812\tabwidth}>{\raggedright\arraybackslash}p{0.18419\tabwidth}>{\raggedright\arraybackslash}p{0.15812\tabwidth}>{\raggedright\arraybackslash}p{0.15812\tabwidth}>{\raggedright\arraybackslash}p{0.18331\tabwidth}>{\raggedright\arraybackslash}p{0.15812\tabwidth}}
+\toprule
+\color{teal}\bfseries Tip ID & \color{teal}\bfseries Original label & \color{teal}\bfseries Parent & \color{teal}\bfseries Tip ID & \color{teal}\bfseries Original label & \color{teal}\bfseries Parent \\
+\midrule
+\endhead
+\bottomrule\endfoot
+1 & fuliginosa & 24 & 8 & parvulus & 27 \\[2pt]
+2 & fortis & 24 & 9 & psittacula & 27 \\[2pt]
+3 & magnirostris & 23 & 10 & pauper & 26 \\[2pt]
+4 & conirostris & 22 & 11 & Platyspiza & 18 \\[2pt]
+5 & scandens & 21 & 12 & fusca & 17 \\[2pt]
+6 & difficilis & 20 & 13 & Pinaroloxias & 16 \\[2pt]
+7 & pallida & 25 & 14 & olivacea & 15 \\[2pt]
+\end{longtable}
+\endgroup
+
+If it is desired to correlate the taxonomic names with the updated bird list, a separate mapping table can be created. This table should include the original labels, the confirmed scientific names, the version of the taxonomy used, and the basis for the matching. A key that only stores the species name should not be used as a unique species identifier in the global list, without context from the dataset. The program does not automatically convert names to lowercase, to prevent conflicts between names from different sources after normalization. If the goal of the analysis is to identify species, it is also necessary to ensure that each tip represents the same taxonomic level. Tracking the tags associated with these historical data objects, and identifying the species within the current classification categories, are two separate tasks that need to be carried out.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig079.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.7} The Darwin finch trees have been redrawn from the publicly available data. The horizontal positions represent the cumulative lengths of the branches; the names of the leaves remain in the original case. The vertical spacing between branches is purely for formatting purposes.\end{minipage}\par\medskip
+
+\paragraph*{Validating a rooted binary tree by degree}
+
+There are a total of $14+13=27$ physical nodes. The number of edges actually reaches 26, which satisfies the identity for connected, acyclic graphs $E=V-1$. Nodes 15 to 27 each have exactly two direct child nodes. Therefore, there are no structural multiple branches at the root level. The fourteen leaves correspond to thirteen binary split points. This test only checks the resolution level recorded in the file. Since there are no lines indicating support levels, it is not possible to conclude that “every internal branch has strong data support” based on the condition that “every node has two child nodes”. Collapsing edges shorter than $0.01$ would merge the edge of length $0.00917$ from node 21 to node 22, creating a trifurcation. This tree represents the chosen resolution threshold and differs from the literal input tree.
+
+It’s also important to understand the direct sub-groups and all their descendants. Node 19 has only two direct children: Node 20 and Node 25. Node 20 contains 6 tips, while Node 25 contains 4 tips. In total, Node 19 has 10 descendant nodes. Selecting “two of Node 19’s children” versus selecting all 10 descendant nodes represents completely different objects. The tip sequences are displayed next to each other on the diagram, but it’s not guaranteed that they are related. For example, \texttt{magnirostris} and \texttt{fortis} can be placed next to each other in the drawing window. However, \texttt{fortis} has a direct sibling relationship with \texttt{fuliginosa}. \texttt{magnirostris} forms a complete branch with both of them. The position of number 24 is indicated by its parent-child relationship, which does not indicate that it was sampled earlier than number 23. It is also not a genetic type number.
+
+\paragraph*{Root-to-tip depths and rounding tolerance}
+
+Let $h_v=\sum_{e\in r\rightsquigarrow v}\ell_e$ be the value that increases from the root to the leaves. The depth of the root is zero. During the tree’s pre-order traversal, the length of each edge is added to the depth of the parent node. After completing this traversal, all of $h_v$ will be obtained. The fourteen tips are all equal to $H=0.88077$, within the desired printing accuracy. Hypermetrics are related to models such as simultaneous sampling and strict clocks. However, the reverse process of constructing a hypermetric tree isn’t unique: constraints on clustering, prior-time calibration, or other processing methods may lead to the same path equality. To assert that the rate of genetic evolution is constant, we must return to the original estimation process and data, rather than simply looking at the right-hand side of the graph.
+
+If the root is chosen at another edge, the path distances between different leaves remain unchanged. However, the common value of the distances from the original root to each leaf may not be preserved. In this paper, the root is fixed at the given value of 15 for the data objects. After removing one of the deep branches, if the algorithm automatically selects the nearest common ancestor of the remaining samples as the new root, then both “tree depth” and “diversity calculated from the root” will decrease accordingly. Whether to keep the original root when selecting the subtree is a statistical definition, which is different from whether the shortest line on the graph is drawn. The following text uses two different definitions to calculate the same subset, with the aim of understanding the scale of this phenomenon.
+
+\subsubsection*{Ancestor paths and pairwise distances}
+
+\paragraph*{Tracing a species pair back to its divergence}
+
+Take \texttt{fortis} and \texttt{fuliginosa} as examples. These two nodes correspond to leaves 2 and 1, respectively. Their parent node is 24. Therefore, their common nearest ancestor is 24. The path from the root node 15 to 24 involves passing through nodes 16, 17, 18, 19, 20, 21, 22, and 23 along the internal structure. Summing the lengths of these edges gives $h_{24}=0.82577$. From 24 to each of the two leaves, the distance is $0.05500$. The total path length is $d(1,2)=0.11000$. When calculating the distance, the common prefix from the root to node 24 can be omitted. The comparison path between the two leaf sequences only requires two steps down the common ancestor, and the entire path from the root to both leaves should not be considered. This can also be expressed as $2(H-h_{24})$ in a hypergraph, and the same result can be obtained using two different formulas.
+
+Replace the second label with \texttt{scandens}. The parent node of leaf 5 is 21, and the parent chain of leaf 2 also passes through 21. The common ancestor moves three internal levels towards the root; its depth becomes $0.68827$. The distance from the end of both leaves is $0.19250$. Therefore, the final depth is $d(2,5)=0.38500$. Then, replace it with \texttt{pauper}. Two different sub-groups pass through node 19. The root depth of MRCA is $0.54931$, and the path length is $2(0.88077-0.54931)=0.66292$. As the values increase in sequence, the common ancestor among the three groups becomes more and more ancient. However, this does not mean that there is a recognizable ancestral relationship between the three groups of leaves. All of the labels refer to leaves that belong to the same tree.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.29248\tabwidth}>{\raggedright\arraybackslash}p{0.21998\tabwidth}>{\raggedright\arraybackslash}p{0.24691\tabwidth}>{\raggedright\arraybackslash}p{0.24062\tabwidth}}
+\toprule
+\color{teal}\bfseries Pair & \color{teal}\bfseries Ancestor ID & \color{teal}\bfseries Ancestor depth & \color{teal}\bfseries Tip distance \\
+\midrule
+\endhead
+\bottomrule\endfoot
+fortis / fuliginosa & 24 & 0.82577 & 0.11000 \\[2pt]
+parvulus / psittacula & 27 & 0.86077 & 0.04000 \\[2pt]
+fortis / scandens & 21 & 0.68827 & 0.38500 \\[2pt]
+fortis / pauper & 19 & 0.54931 & 0.66292 \\[2pt]
+olivacea / Pinaroloxias & 15 & 0 & 1.76154 \\[2pt]
+\end{longtable}
+\endgroup
+
+This table can also recognize the three meanings of the word “close”. \texttt{parvulus} And \texttt{psittacula}, \texttt{fortis} and \texttt{fuliginosa} each form a pair of two-lobed cherry-shaped branches. These are all sister pairs in terms of topology. The common ancestor of the former is closer to the tip, but the path between them is only about $36\%$ times shorter than that of the latter. \texttt{olivacea} and \texttt{Pinaroloxias} must be connected to the root in this tree, with a distance equal to twice the height of the tree. No comparison between these two tips has been carried out here. The “percentage of different sites visible in the sequence” and the length of the path are not statistical measures that can be directly compared. To determine genomic similarity, it is necessary to specify the homologous segment, substitution model, and data version.
+
+\paragraph*{Three-tip symmetry on an ultrametric tree}
+
+The set contains element $\{\texttt{fortis},\texttt{fuliginosa},\texttt{magnirostris}\}$. Its common ancestor is 23, with a depth of $0.77077$. All descendants of this node belong to these three labels, so the set is monophyletic. If \texttt{fuliginosa} is replaced with \texttt{conirostris}, the MRCA of the three leaves shifts up to 22. This node has a total of four descendants, including the unselected element \texttt{fuliginosa}. Of course, the three specified leaves still have their MRCA, but they do not form an exclusive clade. Using MRCA for positioning and using descendant sets to determine monophyly is a two-step process. Any program that only checks whether the MRCA node can be found will incorrectly identify all non-empty sets as being monophyletic.
+
+After pruning the other ten tips, suppress each nonbranching degree-two vertex of the unrooted projection by adding its incident lengths. For example, if only \texttt{fortis}, \texttt{fuliginosa}, \texttt{pallida} and \texttt{pauper} remain, the first two and the last two form the two pairs. The shared stem leading to the root plays no role in identifying this unrooted quartet split. If we also consider \texttt{olivacea} as a reference point near the root, then it is possible to describe root-related relationships within this sample. However, it cannot be considered as a separate verification of the initial root position of this document. When performing tree comparisons, the number of divisors of the four-leaf projection also changes compared to the original fourteen-tip tree.
+
+\subsubsection*{Branching times, LTT area and balance}
+
+\paragraph*{Depth from the root and age before the present}
+
+According to the hierarchical scale, branching occurs from the root towards the tips. After each node splits into two branches, two lineages continue to exist. After 16 iterations, the number of lineages increases to three; after 17 iterations, it becomes four. The final branching occurs at node 27, and thereafter, there are always fourteen lineages present up to the moment when all nodes reach the tip. During implementation, each internal node is sorted based on its numerical depth. Node numbers cannot substitute for event times. Node 25 follows node 24 numerically, yet its depth $0.79410$ is smaller than node 24’s depth $0.82577$. Sorting by number would put these events in the wrong order on the LTT curve.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-12\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15566\tabwidth}>{\raggedright\arraybackslash}p{0.16085\tabwidth}>{\raggedright\arraybackslash}p{0.18224\tabwidth}>{\raggedright\arraybackslash}p{0.15566\tabwidth}>{\raggedright\arraybackslash}p{0.16218\tabwidth}>{\raggedright\arraybackslash}p{0.18341\tabwidth}}
+\toprule
+\color{teal}\bfseries Node & \color{teal}\bfseries Depth & \color{teal}\bfseries Lineages after event & \color{teal}\bfseries Node & \color{teal}\bfseries Depth & \color{teal}\bfseries Lineages after event \\
+\midrule
+\endhead
+\bottomrule\endfoot
+15 & 0 & 2 & 22 & 0.69744 & 9 \\[2pt]
+16 & 0.29744 & 3 & 23 & 0.77077 & 10 \\[2pt]
+17 & 0.34668 & 4 & 25 & 0.79410 & 11 \\[2pt]
+18 & 0.41527 & 5 & 24 & 0.82577 & 12 \\[2pt]
+19 & 0.54931 & 6 & 26 & 0.84577 & 13 \\[2pt]
+20 & 0.65277 & 7 & 27 & 0.86077 & 14 \\[2pt]
+21 & 0.68827 & 8 & Tip & 0.88077 & End \\[2pt]
+\end{longtable}
+\endgroup
+
+If the horizontal axis of the graph is replaced with the time elapsed since the tip $u=H-h$, then the same set of events are arranged in the opposite direction. The physical significance of the two ends also changes accordingly. It should be indicated whether the term “since present” is placed on the left or on the right, and it should also be specified whether the left or right limit is to be taken at any given branching point. For continuous integrals, the width of a single jump point is zero; therefore, choosing either side does not affect the area under the curve. This convention can lead to a difference of one integer when reporting spectral coefficients at certain nodes.
+
+\paragraph*{Checking LTT area against total length}
+
+Each branch contributes a metric function $1\{h_{\mathrm{parent}}<t\le h_{\mathrm{child}}\}$ within its own parent-child depth range. The sum of all these metrics is $L(t)$. Integrating over $[0,H]$, each branch contributes exactly its own length. Therefore, 
+\eqline{\int_0^{H}L(t)\,dt=\sum_e\ell_e .}
+ In this tree, the first segment contributes $2(0.29744)=0.59488$. The second segment contributes $3(0.34668-0.29744)=0.14772$. The last segment contributes $14(0.88077-0.86077)=0.28$. All these contributions are summed up to $4.58642$. The fourteen end edges are added together to get $3.44919$, while the twelve non-root internal edges are added together to get $1.13723$. In total, the result is $4.58642$. End edges account for approximately $75.2\%$ of the total length of the tree. This description indicates how the total length of the tree is distributed. However, it cannot be concluded that three-quarters of species formation occurs during a certain period in real biological communities.
+
+To calculate the total length, it’s also possible to use the mean value as a check. The original example reported a mean branch length of approximately $0.1764008$. Multiplying this by 26 sides gives a total length of approximately $4.58642$. If we mistakenly consider the virtual edge at the root as the 27th edge with a length of zero, then the simple average would be approximately $0.16987$. However, the total length still appears to be “correct” on the surface. Therefore, the average value and the number of branches can help identify errors in the calculation that might otherwise go unnoticed. Similarly, if an entire column containing missing values is removed, rather than just skipping the root record, the leaf counts and internal degrees should also be affected adversely. Using two or three independent equations for verification is much more reliable than relying solely on the total numbers printed by the software.
+
+\paragraph*{Imbalance at fixed divergence times}
+
+On a rooted binary tree the Sackin index sums tip depths in edges, or equivalently the numbers of descendant tips across internal nodes. Each tip contributes once to the count of every ancestral node. The thirteen internal counts here are $14,13,12,11,10,6,5,4,3,2,4,3,2$, summing to 89. Mean tip depth is $89/14=6.36$ edges. This is a topological count without length weighting. Doubling all edge lengths doubles the LTT area but leaves the Sackin index at 89. The Colless index sums absolute differences in tip counts between the two child subtrees at each node. The root split $(13,1)$ contributes 12. The next splits $(12,1),(11,1),(10,1)$ contribute 11, 10 and 9. At node 19 the split $(6,4)$ contributes only 2. Including the remaining nodes gives 57. If we normalize the maximum possible value of a fourteen-leaf complete binary tree according to $(14-1)(14-2)/2=78$, we obtain $0.731$. This indicates that the tree is unbalanced relative to the given upper bound. To further assess whether the imbalance exceeds expectations for a given generative model, it is necessary to specify the model, the number of leaves, and the sampling process, thereby simulating the corresponding reference distribution. There is no probabilistic basis for using the proportion of the upper bound as $P$, or using $0.5$ as a universal threshold for determining imbalance.
+
+\subsubsection*{Clustered samples and samples spanning deep splits}
+
+\paragraph*{Rooted and unrooted phylogenetic diversity}
+
+Let $S$ represent the set of selected leaves. If we take the union of all paths from the root to each selected leaf, and count each edge only once for each entity, then the resulting structure will contain the $PD_r(S)$ that includes the root. If only the selected leaves are connected to each other, then the common ancestor above those leaves can be omitted, leaving a structure of length $PD_c(S)$. For any set of at least two leaves in a rooted tree, there exists a value of $PD_c(S)=PD_r(S)-h_{\operatorname{MRCA}(S)}$. This equation directly indicates that the two smallest connected subgraphs differ by only a common ancestor. One program retains the entire root structure, while the other sets the MRCA node of the tree as the new root. Even though both functions are called “PD”, they may produce two different results.
+
+The first subset contains four close relatives, \texttt{fuliginosa}, \texttt{fortis}, \texttt{magnirostris} and \texttt{conirostris}. Their common ancestor is node 22 at root depth $0.69744$. Excluding the shared trunk, the connecting subtree contains the edges from node 22 to these tips, totaling $0.53166$. Including the trunk gives $PD_r=1.22910$. Check by adding tips. Starting with \texttt{fortis}, one root path contributes $0.88077$. Its sister \texttt{fuliginosa} adds only $0.05500$. Adding \texttt{magnirostris} contributes $0.11000$. Add \texttt{conirostris} and $0.18333$ more. The sum results in the same number. The amount of contribution that can be added depends on which elements have been included previously. When the order changes, the marginal contribution per step may vary, but the overall set of elements remains unchanged.
+
+The second group selects \texttt{fortis}, \texttt{pallida}, \texttt{Pinaroloxias}, and \texttt{olivacea}. The common ancestor of all four elements is the original root. In both cases, the defined value is $2.67633$. Both groups consist of four elements, and the ratio of PDs in the roots reaches $2.18$. If we use the definition that only connected elements are considered, the ratio between the two groups is approximately $5.03$. The third group selects \texttt{fortis}, \texttt{pallida}, \texttt{Platyspiza}, and \texttt{Pinaroloxias}. Their common ancestor is node 16. The depth of these elements is $0.29744$, $PD_r=2.26106$, and $PD_c=1.96362$. The difference between the three methods is particularly evident in samples with low coverage. When comparing communities with the same number of species, the position of species on trees provides additional information beyond just their abundance.
+
+\paragraph*{Average path distance and total length}
+
+We can also compute the mean pairwise distance for the same subset 
+\eqline{{\mathrm{MPD}}(S)=\binom{|S|}{2}^{-1}\sum_{\{i,j\}\subset S}d(i,j).}
+ In the first group, the distances between pairs of leaves are $0.11000$ for six pairs, $0.22000$ for two pairs, and $0.36666$ for three pairs. The average distance is approximately $0.27500$. In the second group, the average distance is $1.38014$, and in the third group, it’s $1.00415$. If we divide the total number of pairs in all four groups by 91 (which represents the total number of pairs in fourteen leaves), then all unobserved pairs will be considered to be zero. MPD and PD are simply two different summaries of the same group of leaves. Although their units are the same, their values are not equal. For an internal edge, PD appears only once in the connected subgraph. However, in MPD, the more leaf pairs the path crosses along this edge, the more times PD will appear.
+
+\paragraph*{Combinatorial weights of deep branches in pairwise distances}
+
+If a non-root edge divides the entire tree, and both sides of the edge have $m$ and $n-m$ original leaves respectively, then there are $m(n-m)$ different unordered pairs of leaves that pass through that edge. Therefore 
+\eqline{\sum_{i<j}d(i,j)=\sum_e m_e(n-m_e)\ell_e .}
+ In a rooted binary tree, the formula counts the two edges incident to the root at their actual lengths. Equivalently, suppress the degree-two root and use a single unrooted edge of combined length. The branch from node 19 to node 20 has $\ell=0.10346$ and separates six tips from eight. It contributes $48(0.10346)=4.96608$ to the sum of pairwise distances. A terminal edge of the same length contributes only $13(0.10346)$ because it separates one tip from the other thirteen. Therefore, MPD emphasizes the importance of internal partitions determined by multiple samples. The formula provides a total tree summation approach $O(n)$, meaning that even with tens of leaves, it is not necessary to explicitly generate all possible pairs of distances. Examples with fourteen leaves can be directly enumerated, and weighted by edge counts confirms that MPD corresponds to $0.87956$.
+
+If we calculate the distance between each leaf and its nearest neighbor, and then take the average (MNTD), we get $0.49274$. Each tip contributes only one nearest neighbor value, and the same nearest neighbor can be selected by both ends. For trees with many closely located leaves and few long solitary branches within a small cluster, the mean value based on all pairs of neighbors versus the mean value based on nearest neighbors highlights different levels of structure. Since both methods are based on “distance” indicators, they require the same sampling direction for any changes made to the population structure. This could lead to an underestimation of the true structure of the population.
+
+\subsubsection*{Enumeration to check PD rarefaction and MPD unbiasedness}
+
+\paragraph*{Survival of one edge and linearity of expectation}
+
+Draw $k$ tips uniformly without replacement from $n=14$ tips. An edge subtends $m_e$ original tips. If every selected tip comes from the other $n-m_e$, no path from the root to the sample covers that edge. Its coverage probability is therefore 
+\eqline{1-\frac{\binom{n-m_e}{k}}{\binom nk},}
+ Treat the binomial coefficient in the numerator as zero when too few tips are available. Weighting by edge length and summing gives 
+\eqline{E[PD_r(S_k)]=\sum_e\ell_e\left[1-\frac{\binom{n-m_e}{k}}{\binom nk}\right].}
+ The coverage indicators for each edge are not independent of each other. Therefore, the calculations do not require independence. If variance is desired, it is necessary to consider the covariance of pairs of edges, or simply enumerate all subsets. This distinction also means that the mean can be accurately estimated, but it does not guarantee that the correct intervals can be determined using the same formula.
+
+\paragraph*{Unequal survival of asymmetric basal branches}
+
+When referring to edge $k=4$, which connects the root to node 16, there are thirteen leaf descendants. Only one leaf lies outside this edge. Therefore, it is impossible to select four nodes from outside this edge. Thus, the probability of this edge being included in the selection is 1. The other edge leading from the root only connects to node \texttt{olivacea}, with a probability of exactly $4/14$. The deeper major branches are easily covered by any four leaves. However, the unique terminal branches only appear in the selection process when their labels are chosen. As for the six-leaf branches between nodes 19 and 20, the probability of not being covered is $\binom84/\binom{14}4=70/1001$, while the probability of being covered is approximately $0.9301$. This side contributes approximately $0.0962$ to the average PD of four leaves. The robustness of this contribution can be accurately calculated using subsequent coefficients; there is no need to guess based on what seems like “very long” values.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-10\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.21127\tabwidth}>{\raggedright\arraybackslash}p{0.18433\tabwidth}>{\raggedright\arraybackslash}p{0.19996\tabwidth}>{\raggedright\arraybackslash}p{0.20447\tabwidth}>{\raggedright\arraybackslash}p{0.19996\tabwidth}}
+\toprule
+\color{teal}\bfseries Tips sampled \cellmath{k} & \color{teal}\bfseries Subsets & \color{teal}\bfseries Min \cellmath{PD_r} & \color{teal}\bfseries Mean \cellmath{PD_r} & \color{teal}\bfseries Max \cellmath{PD_r} \\
+\midrule
+\endhead
+\bottomrule\endfoot
+2 & 91 & 0.90077 & 1.32055 & 1.76154 \\[2pt]
+4 & 1,001 & 1.02244 & 1.98177 & 2.87896 \\[2pt]
+7 & 3,432 & 1.51890 & 2.82416 & 3.90392 \\[2pt]
+10 & 1,001 & 2.12273 & 3.59469 & 4.38975 \\[2pt]
+13 & 14 & 3.70565 & 4.34005 & 4.56642 \\[2pt]
+14 & 1 & 4.58642 & 4.58642 & 4.58642 \\[2pt]
+\end{longtable}
+\endgroup
+
+For each $k$, the script enumerates all combinations and evaluates them using edge-based formulas. Both methods yield results that are consistent within numerical precision limits. The minimum and maximum values in the table represent the endpoints of all finite subsets; these values represent no more than $95\%$ confidence intervals. Taking the example of the four-leaf cluster, the average coverage for 1001 subsets is $1.98177$. However, the difference between the most concentrated and the most dispersed subsets lies at $1.85652$ branch lengths. The minimum value is achieved by the four-leaf subcluster consisting of leaves 7, 8, 9, and 10. The combinations of leaves 11, 12, 13, and 14 that result in the maximum value are indeed the optimal solutions. Whether these values are tied or not depends on the equality of branch lengths. Therefore, we cannot assume that the combination output by the sorting algorithm is the only optimal solution.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig080.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 9.8} In the original tree, different numbers of leaves are selected without replacement. The solid lines represent the average number of roots that can be formed from all possible subsets. The light-colored regions indicate the minimum and maximum values that can be reached. The broken lines connect leaves with a specific number of elements; there is no meaning of sampling at non-integer values.\end{minipage}\par\medskip
+
+\paragraph*{Unbiased mean pairwise distance under random sampling}
+
+In a uniformly distributed, without replacement design, the probability of selecting any given leaf simultaneously is $k(k-1)/[n(n-1)]$. Therefore, for any $k\ge2$, 
+\eqline{E[{\mathrm{MPD}}(S_k)] =\frac1{\binom k2}\sum_{i<j}d_{ij} \frac{\binom k2}{\binom n2} ={\mathrm{MPD}}(L).}
+ Therefore, the MPD random means in row $k=2,4,7,10,13,14$ are equal to $0.87956$ for the entire tree. However, the MPD values vary among different subsets. When four leaves from the same branch are selected, the MPD can be as low as $0.27500$; whereas, when sampling across deeper branches, the MPD can reach $1.38014$. If it is observed that the PD changes little with the increase in the number of samples, this may be due to the different mathematical properties of these two statistics under random sampling. Conversely, if the mean value of MPD changes, it is necessary to examine whether the species composition and sampling probabilities change over time. We cannot simply attribute any theoretical lack of bias to ecological changes.
+
+Regarding MNTD, the nearest neighbor distance at the tip can only decrease or remain unchanged after the addition of a new leaf. However, the new leaf itself introduces a new nearest neighbor value. Therefore, the overall mean value does not necessarily decrease monotonically over time. In the case of PD involving a root node, once $S\subseteq S'$ is satisfied, all original coverage paths are retained. Thus, $PD_r(S')\ge PD_r(S)$ is also satisfied. Adding a deep isolated representative can lead to significant improvements, while adding a representative that is adjacent to already harvested leaves may only result in a slight increase in the shortest path length. These mathematical constraints and expectations related to the three statistics need to be calculated carefully first. Only then can we determine whether the actual sampling curve exceeds the corresponding thresholds.
+
+\subsubsection*{Loss of a basal outgroup and its effect on diversity}
+
+The publicly available \texttt{geiger} data provides records of morphologies that match this tree structure. However, there are no \texttt{olivacea} such morphologies in these records. Instead of saying “only one leaf is missing, so the impact should be minimal,” it’s better to simply calculate along the tree structure once. By removing that leaf and retaining the original root, the total PD decreases from $4.58642$ to $3.70565$. This reduction corresponds to the removal of its private terminal branch $0.88077$, which accounts for approximately $19.2\%$ of the entire tree structure. Rerooting at node 16, the common ancestor of the remaining thirteen tips, also removes the edge of length $0.29744$ from 15 to 16. The total length connecting the thirteen tips becomes $3.40821$. Losing one fourteenth of the labels need not remove one fourteenth of evolutionary history.
+
+On the other hand, if \texttt{parvulus} is missing, then its private terminal branch only has a length of $0.02000$. The root still contains PD, with $4.56642$. Both methods result in “remaining thirteen options”. However, the difference in the root containing PD between the two methods is $0.86077$. The MPD of the first method is $0.73256$, which is lower than the full tree value $0.87956$. After removing \texttt{parvulus}, the MPD becomes $0.90836$, indicating an improvement. Removing distant leaves and removing one of the closely related elements results in different probabilities for each pair of elements being selected. When reporting complete cases, incomplete records, or subsets of the complete genome, it is necessary to determine the location of the missing records within the tree structure. The “completeness $13/14$” metric alone cannot accurately reflect these issues.
+
+\paragraph*{Simulating directional sampling bias}
+
+If exactly one out of the fourteen items is randomly missing, then according to the table above, the average number of elements containing PD is $4.34005$. In reality, when \texttt{olivacea} elements are missing, it corresponds to $3.70565$, which is the smallest number among the fourteen sets where one element is missing. This ranking represents the results obtained through finite design analysis, and does not constitute a significant finding that would justify deliberate bias in the description of morphological characteristics. The absence of certain elements may be due to issues with sample collection, measurement methods, historical classification, or table integration. To understand the mechanisms behind these absences, it is necessary to examine the individual records. If we are simply discussing the consequences of conducting a comprehensive case analysis, then the geometric changes described in this chapter are sufficient. It’s important to distinguish clearly between “the observed missing values occurring at very long ends” and “the process of missing values being dependent on branch length”.
+
+\paragraph*{Checking combinatorial formulas by enumeration}
+
+When all fourteen types are present, the impact of deleting a single leaf on the root is equal to the length of that leaf’s branch. This is because there is still another subtree associated with the parent node, meaning that every segment of the parent node to the root is still utilized by some tip. The average value for the fourteen deleted nodes should be equal to the total tree length minus the average length of the remaining leaves, which is denoted as $4.58642-3.44919/14=4.34005$. If the program automatically reroots the remaining trees, deleting \texttt{olivacea} will result in an additional segment being lost, causing the average value to no longer satisfy this equation. If an entire clump is deleted at once, then the ancestral segments that share this clump may also be lost. Therefore, it’s not possible to simply add up the branch lengths of these leaves. Thus, deleting several individuals provides more meaningful insights compared to using a single “missing value” metric.
+
+\subsubsection*{Matching morphology records to tips and fitting contrasts}
+
+\paragraph*{Pruning missing tips and suppressing degree-two nodes}
+
+The public \texttt{geiger} teaching output, which corresponds to this historical tree, provides details for variables such as \texttt{wingL} (wing length) and \texttt{beakD} (beak depth). The measurement units and decimal notations used in the public table are retained here. These values should not be interpreted directly as millimeters, nor should their magnitude be used to infer unverified transformations. Each tip label is associated with a corresponding row in the data set; only one row, \texttt{olivacea}, does not match any label. The values used in this section are only excerpted from the two columns mentioned in the book \texttt{lab/finch\_traits.tsv}, and are arranged according to their labels. All calculations will be conducted based on these 13 observations. The webpage also presents results related to traits of another group of organisms. Only the portion of the data matrix that is clearly labeled as belonging to the ground finch species is used here; the model parameters for the other species are not incorporated into the analysis. (See \href{https://github.com/mwpennell/traitmodels-wme/blob/master/R/fitting-models-geiger.md}{Example data and links})
+
+When comparing trees and tables, if the rows are concatenated based on their row numbers, deleting one tip could lead to misalignment of the remaining observations. A regression result that returns a normal value could actually be based on incorrect pairing of keys. Readers can choose any two pairs of “direct sisters” and manually verify whether the values in the original table match those read by the program. In the first pair \texttt{fuliginosa}, \texttt{fortis}, the wing lengths are $4.132957,4.244008$, and the beak depths are $1.941157,2.362658$. In the second pair \texttt{parvulus}, \texttt{psittacula}, the wing lengths are $4.131600,4.235020$, and the beak depths are $1.873540,2.230040$. These values represent only the trait characteristics of the species within the dataset. The size of individual samples, the standard error within species, or the year of sampling are not provided in this excerpt. The subsequent results depend on these input values.
+
+\paragraph*{Weighting trait differences by divergence time}
+
+Choose $x=\texttt{wingL}, y=\texttt{beakD}$. At node 24, the sum of the lengths of the two sub-branches is $0.11000$. Let the difference be \texttt{fortis} minus \texttt{fuliginosa}, resulting in an original wing difference of $0.111051$, and a beak difference of $0.421501$. Dividing this by $\sqrt{0.11000}$ gives a comparative value of $(0.33483,1.27087)$. At node 27, the difference is \texttt{psittacula} minus \texttt{parvulus}. The total length of the sub-branches is only $0.04000$. The original wing difference is $0.103420$, and the beak difference is $0.356500$. After standardization, the value becomes $(0.51710,1.78250)$. The raw wing differences are similar, but the second arose over a shorter interval and has a larger standardized contrast under the specified Brownian model. At node 23, comparing \texttt{magnirostris} with each tip of its sister group separately would count dependent comparisons as independent. First average the two trait values at node 24 with equal weights. The estimation variance on the time scale is $0.055(0.055)/(0.055+0.055)=0.02750$. Add the actual length $0.05500$ from 23 to 24 to obtain the equivalent length $0.08250$ passed up the tree. The branch to \texttt{magnirostris} has length $0.11000$, making the standardizing denominator at node 23 equal to $\sqrt{0.19250}$. The subtree mean wing length is about $4.18848$. Subtract the value $4.40420$ for \texttt{magnirostris} and standardize, choosing the positive orientation to obtain about $0.49167$. The corresponding contrast for bill depth is $1.53131$. An independent comparison represents the difference between sibling subtrees. It does not depend on how many leaves in the larger subtree currently carry information about their ancestors.
+
+\paragraph*{Wing length and beak depth contrasts and deletion sensitivity}
+
+For the thirteen complete observations, the ordinary regression includes an intercept. The original values at the ends of the branches are used in the calculation. In the independent comparison regression, 12 independent comparisons are made from these thirteen branches. The comparisons are performed by fitting the data through the origin. Taking the opposite direction of a certain interior point will result in changes for both $x$ and $y$. Therefore, $\sum c_xc_y$ and $\sum c_x^2$ remain unchanged. Using the same public values for recalculation, the ordinary slope is $3.08240$, while the PIC slope is $3.03848$. The two point estimates are close to each other in this case. This result is not related to the tree structure. It is also impossible to determine the confidence interval or the correct prior values for each parameter based on this difference. It simply indicates that the point estimate of the slope is close under the specified conditions, branch length, and both given fitting methods. It is necessary to recalculate the results when changing the fitting residual structure, accounting for within-species errors, or using other versions of the tree model.
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-6\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.44057\tabwidth}>{\raggedright\arraybackslash}p{0.27972\tabwidth}>{\raggedright\arraybackslash}p{0.27972\tabwidth}}
+\toprule
+\color{teal}\bfseries Thirteen-species morphology data & \color{teal}\bfseries OLS slope & \color{teal}\bfseries PIC slope \\
+\midrule
+\endhead
+\bottomrule\endfoot
+All included & 3.08240 & 3.03848 \\[2pt]
+Omit magnirostris & 2.78851 & 2.88254 \\[2pt]
+Omit psittacula & 3.08309 & 2.81102 \\[2pt]
+Omit Platyspiza & 3.53979 & 3.14200 \\[2pt]
+Omit fusca & 2.81784 & 3.07191 \\[2pt]
+Omit Pinaroloxias & 2.96242 & 3.02850 \\[2pt]
+\end{longtable}
+\endgroup
+
+Removing \texttt{psittacula} barely alters the ordinary slope but lowers the PIC slope to $2.81102$. Its path to \texttt{parvulus} in the original tree has length only $0.04000$, so their standardized contrast is informative in the phylogenetic model. Removing \texttt{fusca} changes the ordinary slope appreciably while increasing the PIC slope slightly. The results show the sensitivity of each species in this group of observed species. It is not appropriate to simply use the maximum deviation as the standard error, nor should the decision be based on the assumption that “the results will be better if certain factors are excluded”. Reporting the leaves with the greatest differences, along with their sampling backgrounds and responses from different models, will provide a more comprehensive understanding of the data structure. This approach is much more informative than simply reporting the slopes of two similar entire samples.
+
+\paragraph*{Limits of causal interpretation in comparative regression}
+
+This analysis focuses on the correlation between traits on individual trees. Both wing length and beak depth may reflect body size, and these traits are also influenced by environmental conditions, measurement procedures, and species-specific factors. The regression slopes provide indications of conditional associations under certain models, but they do not provide any evidence of interventions that could cause one trait to change in response to another trait. To further distinguish between body size, feeding habits, and genetic effects, it is necessary to have data that are related to the same sample group. Adding too many variables to just thirteen leaves would result in the loss of useful information. It should also be noted that individual trees of this species do not represent all possible genetic lineages. Genome studies conducted by Lamichhaney et al. (2015) have revealed the complex evolutionary relationships and genetic exchanges among Darwin finch populations. This research provides a basis for taking into account the differences between individual trees, and it serves as a valuable source of data for determining root structures or estimating morphological slopes [Lamichhaney et al., 2015].
+
+\subsubsection*{Exercises on the finch tree}
+
+\paragraph*{Question 1}
+
+After analyzing the diagram, some students believe that “\texttt{olivacea} is located at the bottom and has the highest age.” Please provide two observations that can directly refute this claim. Also, identify the actual relationship that can be reported from the tree structure. The root node of all leaves is $0.88077$. Additionally, if we rotate the subtree at the root node, we can move this tip to the top position. Currently, the root node is placed on one side of the tree, while the remaining thirteen leaves are located on the other side. This sister relationship along with its branch length can be reported. No evidence has been provided regarding the time period in which this species emerged, or any evidence of its continuous existence as a descendant of its ancestors.
+
+\paragraph*{Question 2}
+
+If we multiply all the branch lengths by 10, which of the experimental results will remain unchanged? The answers are: root length, MRCA number, monofactorial determination, Sackin, and Colless remain unchanged. Interleaf distances, PD, root depth, and LTT area are multiplied by 10. Each trait’s standardized comparison is divided by $\sqrt{10}$, so the slope calculated using the same traits and transformation methods remains unchanged. If there is another measurement variance term associated with a fixed unit, then it is necessary to adjust the corresponding parameters accordingly. Therefore, it cannot be assumed that the entire model remains unchanged based solely on this simple example.
+
+\paragraph*{Question 3}
+
+It seems that there are only 13 morphological samples left in the table. Is it possible to fill in the missing labels using the cross-species averages, thereby obtaining PICs that are identical to those in the complete dataset? The answer is yes. By using averages, the state of each leaf can be artificially fixed, creating a comparison at the root level that wasn’t observed before. In this case, the missing leaves are simply excluded, and the branch length of the non-divided parent chains is propagated. As a result, 12 independent comparisons can be obtained from the original 13 leaves. If interpolation is used, the uncertainty associated with potential traits should be conveyed within the corresponding tree-based models and under the assumptions that govern the missing data. It is important to note that treating each interpolation as a new independent biological observation can lead to an exaggeration of the information provided.
+
+\paragraph*{Question 4}
+
+Can the mean value of the entire tree, calculated over 14 leaves $0.87956$, be used to predict whether a certain subset of four leaves constitutes an MPD? The answer is yes. The design for a subset of four leaves with equal probabilities and without replacement expects to equal the mean value of the entire tree. A subset of four leaves from a particular branch is conditioned upon that branch itself, and thus does not follow the same sampling design. Examples of such subsets can be found in tables $0.27500$ and $1.38014$. If the sampling probabilities are known but not uniform, it is possible to assign weights to the probabilities involved in the design. If a certain species does not have the opportunity to be included in the sample, then relying on the same set of data cannot restore all the pairs involving that species.
+
+\paragraph*{Question 5}
+
+Two reports refer to the same data point. One report states that the tMRCA for nodes at positions 2 and 5 is $0.68827$, while another report states it is $0.19250$. Do these two values necessarily conflict? The answer is no. The sum of these two values gives the tree height $0.88077$. The former represents the depth of nodes measured from the root to the leaf, while the latter represents the age of nodes measured horizontally from the common tip. If either of these values is expressed in years, it is necessary to check the source of the calibration data. When comparing the results, it is necessary to first standardize the measurement origin, direction, and units. Only then can we determine whether the two sets of historical data are different.
+
+\paragraph*{Four elements of a comparative data archive}
+
+If this experiment is repeated using the same data, in addition to the results, four smaller files can be saved: the leaf table that corresponds to the names in the original data, the parent-child relationship table with unit descriptions, the sets of leaves to be compared along with their sampling rules, and the scripts used to generate statistics from these inputs. Researchers can then switch between different trees, sampling designs, or traits, in order to determine which conclusions have actually changed. The package’s CRAN documentation indicates that it is licensed under the GPL Version 2 or later. The sources of numerical data used in this section, the levels of precision used for display, and the recalculated indicators are indicated in each section. Access to the complete tree structure and relevant descriptions can be obtained through the package’s DOI and example pages.
+
+\subsection*{Birth–death models and tree shape at a glance}
+
+Combining the theories outlined in [Nee et al., 1994], [Louca and Pennell, 2020], [Fischer et al., 2023], and [Faith, 1992], Table 9.1 provides a comprehensive overview of the macroevolutionary branching model, tree-like balance statistics, and key phylogenetic conservation ecology indicators.
+
+Comprehensive Framework for Phylogenetic Diversity Metrics, Tree-Level Balance Indexes, and Stochastic Processes Involving Emergence and Decay Patterns
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.18185\tabwidth}>{\raggedright\arraybackslash}p{0.24656\tabwidth}>{\raggedright\arraybackslash}p{0.21043\tabwidth}>{\raggedright\arraybackslash}p{0.36116\tabwidth}}
+\toprule
+\color{teal}\bfseries Model or statistic & \color{teal}\bfseries Formula or asymptotics & \color{teal}\bfseries Null expectation & \color{teal}\bfseries Interpretation and limits \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Yule pure birth & Waiting time for \cellmath{k} lineages \cellmath{g_k\sim\mathrm{Exp}(k\lambda)} & \cellmath{\ln L(t) \approx \ln 2 + \lambda t} & Constant speciation without extinction. Total lineage time \cellmath{\sum_{k=2}^n k g_k} is sufficient for \cellmath{\lambda} [Yule, 1925] \\[2pt]
+Constant-rate birth–death (CRBD) & Parameters \cellmath{(\lambda,\mu,\rho)}, early slope \cellmath{\lambda-\mu}, recent slope \cellmath{\lambda\rho} & Identifiable combinations \cellmath{r=\lambda-\mu} and \cellmath{\lambda\rho} & With unknown present sampling \cellmath{\rho}, extant trees cannot identify all three \cellmath{(\lambda,\mu,\rho)} [Nee et al., 1994; Stadler, 2010] \\[2pt]
+Louca–Pennell congruence & Pulled rates \cellmath{r_p(t)=r(t)+\frac{1}{\lambda(t)}\frac{\mathrm{d}\lambda}{\mathrm{d}t}\frac{E(t)}{1-E(t)}} determine the likelihood & Infinitely many \cellmath{(\lambda(t),\mu(t))} share \cellmath{\lambda_p(t)} & Extant trees alone may confound slowing speciation with rising extinction. Fossil evidence can separate histories [Louca and Pennell, 2020] \\[2pt]
+Pybus–Harvey \cellmath{\gamma} & \cellmath{\gamma = \frac{\frac{1}{n-2}\sum_{i=2}^{n-1}\sum_{k=2}^i k g_k - T/2}{T\sqrt{\frac{1}{12(n-2)}}},\ T=\sum_{k=2}^n k g_k} & Fully sampled Yule \cellmath{\gamma\stackrel{d}{\approx}\mathcal{N}(0,1)} & \cellmath{\gamma < -1.645} suggests early splits or incomplete sampling. \cellmath{\gamma > 0} suggests recent splits or a pull of the present [Pybus and Harvey, 2000] \\[2pt]
+Sackin \cellmath{I_S} and Colless \cellmath{I_C} & \cellmath{I_S=\sum_{i=1}^n d_i} . \cellmath{I_C=\sum_{u\in V_{\mathrm{int}}}|n_{u,L}-n_{u,R}|} & Yule \cellmath{\mathbb{E}[I_S]=2n(H_n-1)\sim 2n\ln n}, PDA \cellmath{\propto n^{3/2}} & Larger values indicate greater imbalance. Standardize for tip count \cellmath{n} and use an appropriate branching null [Sackin, 1972; Colless, 1982; Fischer et al., 2023] \\[2pt]
+Cherries \cellmath{C_n} & Pairs of tips with one parent & Yule: \cellmath{\mathbb{E}[C_n]=n/3} .PDA: \cellmath{\mathbb{E}[C_n]\to n/4} & Sensitive to terminal branching, with asymptotic normal variance \cellmath{\mathrm{Var}_{\mathrm{Yule}}(C_n)=2n/45} [McKenzie and Steel, 2000] \\[2pt]
+Faith’s PD & \cellmath{\mathrm{PD}(S)=\sum_{e\in T(S)} b_e} & Rarefaction to \cellmath{k} tips \cellmath{\sum_e b_e\bigl[1-\binom{n-n_e}{k}/\binom{n}{k}\bigr]} & Length spanned by a subset. State the root convention. Compare unequal richness by rarefaction or standardized effect size [Faith, 1992; Nipperess and Matsen, 2013] \\[2pt]
+MPD and LBI & \cellmath{\mathrm{MPD}=\frac{2}{k(k-1)}\sum_{i<j} d_{ij}}. \cellmath{\mathrm{LBI}_u(\tau)} uses exponentially weighted local length & Random rarefaction \cellmath{\mathbb{E}[\mathrm{MPD}_k]\equiv\mathrm{MPD}_n} & MPD is unbiased under random rarefaction and emphasizes deep splits. LBI measures dense local branching [Webb et al., 2002; Neher et al., 2014] \\[2pt]
+\end{longtable}
+\endgroup
+
+\section*{Chapter summary}
+
+1. LTT Area Identity and Spectrum Exposure Time: The total number of branches in the time tree over the interval $[0,H]$ is always equal to the area under the LTT curve $\int_0^H L(t)\,\mathrm{d}t = \sum_{k=2}^n k g_k$. This is a fundamental conservation law that serves as a prerequisite for verifying all life-and-death probabilities and for analyzing tree structures. In the case of serial sampling trees, this property can be generalized as the sum of the products of survival coefficients over all intervals between events.
+
+2. Classification-based imputation for artifacts: When using trees that randomly assign species without molecular sequences based solely on classification levels (for example, in the case of a tree of 9993 species across the world, about one-third of the species lack molecular sequences), it is strictly prohibited to directly calculate rates of end-division or local balance indices as molecular empirical conclusions. Independent sensitivity checks must be performed on “pure molecular sequence sub-trees” [Jetz et al., 2012; Title and Rabosky, 2019].
+
+\section*{Exercises and worked solutions}
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 9.1}\quad\ignorespaces
+
+A crown tree with four contemporary tips has $g_2=2,g_3=1,g_4=1$. Compute total branch length and $\gamma$. Increase $g_4$ to three, leaving everything else fixed, and interpret the change.
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+$T=4+3+4=11$. Since $U_2=4,U_3=7$ has mean $T/2$, we obtain $\gamma=0$. Extending the terminal interval gives $T=19$ and $\gamma=(5.5-9.5)\sqrt{24}/19\simeq-1.03$. More exposure accumulates without an event after the last split.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 9.2}\quad\ignorespaces
+
+On the six-tip tree compare unrooted and rooted PD for $\{A,B\}$ and $\{A,C\}$. Does tip count alone determine the amount of history covered?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+For $A,B$ the two definitions give $6,9$. The members of $A,C$ share an ancestor at $t=1$, with minimum connecting length $5+5=10$. Adding one unit to reach the root gives $11$. Two tips can span more history when they cross a deeper split.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 9.3}\quad\ignorespaces
+
+Multiply every edge length by $c>0$. How does $I_C,\gamma,\mathrm{MPD},\operatorname{LBI}_{\tau}$ change? Consider both a fixed $\tau$ and proportional rescaling of $\tau$.
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+The quantities $I_C,\gamma$ remain unchanged and MPD is multiplied by $c$. If $\tau$ is rescaled too, a change of variables multiplies the tree length integral by $c$. With $\tau$ fixed, distant edges receive different discounts as their distances change, so simple multiplication by $c$ fails.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 9.4}\quad\ignorespaces
+
+The proportions of lineage A in three plots are $1/4,1/2,3/4$, with target weights $1/2,1/3,1/6$. Compute the standardized proportion. What additional data would estimate the total number in lineage A?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+$1/8+1/6+1/8=5/12$. We also need the total population size corresponding to the weights or the sizes of all strata. Within-stratum proportions must represent their respective populations.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 9.5}\quad\ignorespaces
+
+To test overall shape, permute tip labels repeatedly on the same tree and calculate $I_C$. What reference distribution results?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Every permutation gives the same $I_C$. Label permutations preserve subtree sizes, so this cannot test overall shape. Draw new topologies from a specified tree-generating null model.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 9.6}\quad\ignorespaces
+
+If every tenth species in alphabetical order is retained on a simulated tree, can we treat this pruning as uniform random sampling?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Only under strong assumptions, such as an independently randomized ordering of labels. Taxonomic information in names can place close relatives next to each other, changing the retention probabilities of shallow splits.
+
+\par\smallskip
+
+\section*{Further reading}
+
+\begin{itemize}
+\item The process of emergence and extinction, as well as the tree-like equilibrium concept, are discussed in several authoritative books and textbooks: [Felsenstein, 2004] Chapter 33, and [Steel, 2016] Chapter 3. These chapters explain the concepts of emergence and extinction processes and tree-like probability distributions. [Fischer et al., 2023] This is currently the most comprehensive academic work on the mathematical properties of all tree-based equilibria and asymmetry indices. [Harmon, 2019] The book also provides detailed descriptions of models for describing the rate of macroevolutional diversity.
+\item The papers on reconstructing life-and-death processes and recognizability: [Yule, 1925], [Nee et al., 1994], [Pybus and Harvey, 2000], and [Stadler, 2010; Stadler, 2011] laid the foundation for defining likelihood functions and simulation specifications for life-and-death processes in both present-time and serial-sampling contexts. [Louca and Pennell, 2020] proved the equivalence class theorem for time-varying life-and-death histories in present-time trees. [Janzen et al., 2015] introduced the nLTT statistic.
+\item Applications of phylogenetic diversity and tree shape. Studies [Faith, 1992], [Webb et al., 2002] and [Nipperess and Matsen, 2013] develop PD, MPD and exact rarefaction for conservation and community ecology. The distribution of sister-tip pairs is derived in [McKenzie and Steel, 2000]. The predictive interpretation of local branching in rapidly evolving populations is discussed in [Neher et al., 2014].
+\end{itemize}

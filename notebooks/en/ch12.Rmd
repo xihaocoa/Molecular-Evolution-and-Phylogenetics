@@ -1,0 +1,648 @@
+---
+title: "Phylodynamics and surveillance"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+RNA and single-stranded DNA viruses, as well as certain bacterial pathogens, undergo rapid evolution. They have an extremely high rate of nucleotide substitution (typically $10^{-4}$–$10^{-2}$ substitutions per year). This means that the time scale over which genetic mutations accumulate in pathogens is similar to that of population epidemiological transmission dynamics and host immune responses. \[Grenfell et al., 2004\] Based on this, the theoretical framework of extbfphylogenetic dynamics was proposed. This framework aims to quantitatively determine parameters such as the effective infection scale, effective reproduction number $R_e(t)$, frequency of cross-regional introductions, and the competitive advantages of mutant strains, by analyzing pathogen sequences over time in a serial sampling context. \[Volz et al., 2009; Frost and Volz, 2010; Stadler et al., 2013\] However, public health genomic surveillance data rarely meet the assumptions of classical statistics regarding simple random sampling. Severe hospital cases, clustered outbreaks, or cases imported from ports tend to have a significantly higher probability of being sequenced and reported. Recent sampling records are often affected by reporting delays, resulting in distortions caused by delayed sequencing and archiving of reports. Additionally, genetic polymorphisms within individuals, along with the presence of un sampled intermediate infectors, mean that the “order of branching within the gene tree” does not correspond exactly to the “directed transmission chain between individuals” \[Didelot et al., 2014; Romero-Severson et al., 2014; Villabona-Arenas et al., 2020\]. This chapter establishes a formal connection between the sampling design, the epidemiological registration baseline, and the time-tree probabilistic model. This allows for the creation of robust guidelines for inferring pathogen genomes, which can withstand audit scrutiny.
+
+# 12.1 Surveillance denominators and missingness
+
+Genomic epidemiology aims to utilize sequencing data from clinical, animal, or environmental settings to accurately track the prevalence and transmission dynamics of mutant strains in real time \[Grenfell et al., 2004; Grubaugh et al., 2019\]. However, the process of filtering samples from actual infected individuals in the community, from diagnosed cases in medical records, to the final genome sequences obtained through amplification sequencing, is highly influenced by factors such as testing capabilities, the layout of sentinel hospitals, and the viral load of the samples. These factors result in a highly non-random distribution of samples during the filtering process. This section defines target populations and denominators in surveillance. We derive direct standardization and inverse probability weighting (IPW) for changes in regional submission patterns and sharp Manski bounds for missing typing outcomes \[Manski, 2003\]. We explain why increasing proportions need not imply rising absolute incidence and how negative controls can reveal bias.
+
+## Observations and denominators in genomic surveillance
+
+### Gene trees, cases, transmission chains and labels
+
+On the gene tree, genetic copies that continue from a common ancestor form a lineage. The monitoring project also uses clear and easy-to-understand classification labels. These labels can be renamed as needed, and can be subdivided or merged when there are changes in the classification system. There may be contact between individuals, indicating possible transmission. It’s possible for multiple genetic copies to exist in a single infection. Applying the same color to the ends of branches means that these samples share a common label under certain definitions. To interpret this color as a single introduction event, it is necessary to define the sample range, the evolutionary model of the geographical state, any missing external samples, as well as the location of the root.
+
+| Element             | Observation unit               | Direct inference                     |
+|:--------------------|:-------------------------------|:-------------------------------------|
+| Gene tree           | Homologous sequences and sites | Copies sharing a recent ancestor     |
+| Case record         | Person, animal or event        | When and where cases were registered |
+| Contact record      | Dated contact                  | Compatibility with the time window   |
+| Surveillance labels | Sample and naming rules        | Samples with a shared label          |
+
+One person may contribute multiple samples. Estimating lineage proportions among weekly cases usually requires a rule for the first sample, a definition of infection episodes or individual-level weights. For within-person diversity, repeated samples are central to the question. Choose deduplication rules to match the estimand.
+
+### Right truncation, sample dates, report dates and typing coverage
+
+$t_s$ indicates the sampling date, while $t_r$ represents the reporting date. The difference between the two, $D=t_r-t_s$, represents the reporting delay. There is a right truncation in the last few weeks calculated using $t_s$: some specimens collected recently have not yet been registered. Using $t_r$, it’s possible to determine “how many results were delivered during the week”, but holidays can lead to spikes in data that have nothing to do with sampling. The dates shown on the tree usually refer to the sampling times. Placing the curves of cases calculated based on the reporting date alongside the trees marked by sampling dates may lead to a false representation of the order of events.
+
+Let $n_t$ count unique individuals successfully typed, $x_t$ those carrying a particular label and $c_t$ all registered cases in the period. Then $x_t/n_t$ is the lineage proportion among typed individuals and $n_t/c_t$ estimates typing coverage if registration and sampling definitions agree. Publish both with their numerators and denominators. The absence of a label in a sample, its absence among all local cases and the absence of infection in a population are distinct claims.
+
+## Nonrandom submission and regional standardization
+
+### How inclusion probabilities distort lineage odds
+
+Let the proportion of elements in the target population that belong to category $A$ be $p$. Let $S=1$ represent the elements that are included in the final tree structure, and $q_A=P(S=1\mid A)$, $q_B=P(S=1\mid B)$ represent the remaining elements. According to the conditional probability, 
+
+$$
+p_{\mathrm{obs}}=P(A\mid S=1) =\frac{q_Ap}{q_Ap+q_B(1-p)}.
+$$
+
+ Taking the odds in the population and sample separately gives 
+
+$$
+\frac{p_{\mathrm{obs}}}{1-p_{\mathrm{obs}}} =\frac{q_A}{q_B}\,\frac{p}{1-p}.
+$$
+
+ If $p=0.20$, $q_A=0.30$, $q_B=0.10$ hold true, then $p_{\mathrm{obs}}=0.06/(0.06+0.08)=0.429$ is also true. In two consecutive periods, only the sampling rules need to be changed, and the proportion of samples at the top of the tree can increase significantly. For $x/n$, it’s necessary to consider a narrower binomial interval, which can help capture the uncertainty in counts under this sampling mechanism. Adding samples of the same type doesn’t solve the problem caused by $q_A/q_B$.
+
+### Example 12.1. Bounds on the size of bias
+
+If $p_{\mathrm{obs}}=0.4$ is true, then the external audit can only constrain the relative selection rate $R=q_A/q_B$ to $[1,3]$. In that case 
+
+$$
+p=\frac{p_{\mathrm{obs}}}{R(1-p_{\mathrm{obs}})+p_{\mathrm{obs}}} \in [0.1818,\,0.4].
+$$
+
+ This interval is based on assumptions regarding the selection mechanism, and therefore does not possess the usual $95\%$ level of coverage. When presenting the results, it is necessary to explain both the fluctuations in sampling and the sensitivity to $R$.
+
+The sequences in the pathogen genome database are not simply random samples from the infected population. Figure 12.1 illustrates this phenomenon using a typical Simpson’s paradox example involving two regions. It shows that even if the actual prevalence rates of variant strains remain unchanged within each region, fluctuations in the sequencing ratio between regions alone can lead to significant pseudo-creasing curves when combined with unweighted aggregation methods. Therefore, it is necessary to apply hierarchical weighting techniques to account for these effects.
+
+![Phylodynamics and surveillance · 95](../images/en-095.webp)
+
+**Figure 12.1** Genome monitoring and sample submission lead to apparent epidemic trends that are influenced by spatial and temporal variations. This phenomenon results in standardized patterns across regions with fixed weights. (a) In both locations A and B, a total of 100 pathogen genomes were sequenced over three consecutive weeks. However, the ratio of samples submitted from each location changed over time: it decreased from $(20,80)$ in the first week to $(80,20)$ in the third week. Nevertheless, the actual proportion of lineages L remained constant throughout the period, both in location A ($80\%$) and location B ($20\%$). (b) Pooling all sequences without stratification (dashed copper) makes lineage L appear to rise from $32\%$ to $68\%$. Direct standardization with fixed population or case weights of one half per region (solid teal) recovers the constant population proportion $50\%$.
+
+### Unequal sampling across sentinel sites and direct standardization
+
+The average values in locations A and B may remain unchanged, while the overall sample ratio will still change. Assume that the proportions of $A$ type in both locations are $0.8$ and $0.2$, respectively. In the first period, $20,80$ units were obtained, and in the second period, $80,20$ units were obtained. If sampling is done according to local expectations, the observed overall proportion will be 
+
+$$
+(16+16)/100=0.32,\qquad(64+4)/100=0.68.
+$$
+
+ The weight assigned to the target area is $w_{\mathrm{A}}=w_{\mathrm{B}}=1/2$. The standardization value remains constant for both periods, which is $0.5$. If the composition of cases in the target population is $1:3$, then using the corresponding weight will result in a value of $0.35$ for both periods. These two standardized results correspond to different scenarios. The choice of method depends on which population we want to represent. It’s still necessary to check whether the classification method depends on the category within the region.
+
+![Phylodynamics and surveillance · 93](../images/en-093.webp)
+
+**Figure 12.2** The same proportion in different regions can lead to different proportions of combined samples. The horizontal axis represents the proportion. All of the movements in the upper row are due to changes in the sampling composition of each region.
+
+#### Coverage when some sites are missing
+
+If there are no classification results for region B during this season, the weight of the target population remains at $0.5$. The precise proportion of region A is known to be $0.8$. Only when the proportion of region B satisfies $0\le p_{\mathrm{B}}\le1$ can the overall proportion be defined as $[0.4,0.9]$. Treating region B as zero would result in selecting the lower end of this range. If region A is considered as part of the analysis, the resulting value would be $0.8$. Any statement that is narrower than this range requires additional information, such as observations from adjacent periods or explicit smoothing priors. This phenomenon is referred to as partial identification.
+
+## Sharp bounds and auditing failed classifications
+
+In a certain region, there are three phases of historical monitoring data available. Fixed monitoring points recorded cases of illness based on the same criteria. For each case, only one index record was kept. The classification scheme categorized all identifiable cases as either category A or B. This analysis utilized artificially constructed aggregates, without considering actual personnel, contacts, or pathogens involved in the events. The question is: “Is the proportion of category A cases in the third phase higher than that in the first phase?” This definition does not currently apply to residents in all regions. Additionally, a single test result is not considered to represent an individual. After determining the target group, we can first address some of these issues, and then clarify which specific information is still needed.
+
+| Period   | Routine records $N$ | Known A | Known B | Unknown $U$ | A among typed |
+|:---------|:--------------------|:--------|:--------|:------------|:--------------|
+| Period 1 | 120                 | 32      | 48      | 40          | 0.400         |
+| Period 2 | 160                 | 64      | 64      | 32          | 0.500         |
+| Period 3 | 140                 | 54      | 36      | 50          | 0.600         |
+
+Check $N=A+B+U$ for each row. The proportion of those who have been identified in three phases is $80/120,128/160,90/140$, which is $66.7\%,80.0\%,64.3\%$. Based on the identified individuals, it seems that A increases smoothly from $40\%$ to $60\%$. If the categories of those who failed to obtain a label differ from those who succeeded, then the curve measures “the proportion of A in regular monitoring events where classification was successfully achieved”. These records have been recorded in the register. When it is unknown what their category is, they can still be included in the denominator of the target.
+
+### Manski bounds without missingness assumptions
+
+Let $u_A$ represent the number of events that are truly belonging to A but have not been determined yet. We only know $0\le u_A\le U$. The actual registration rate is $p=(A+u_A)/N$. Therefore 
+
+$$
+L=A/N\le p\le H=(A+U)/N .
+$$
+
+ Without any further restrictions, both ends can be achieved using a complete classification table. The values with a step size of $1/N$ in the middle can also be achieved. Therefore, this boundary is sharp. This represents the logical boundary for unknown values within the registered population. It does not involve any repeated sampling analysis, nor does it indicate that there is a probability of $95\%$ falling within some randomly determined confidence interval. The first period is $[0.2667,0.6000]$, the second period is $[0.4000,0.6000]$, and the third period is $[0.3857,0.7429]$. The difference between the third period and the first period is allowed to be 
+
+$$
+[L_3-H_1,\ H_3-L_1]=[-0.2143,\ 0.4762].
+$$
+
+ In the first phase, all unknowns belong to category A; in the third phase, all unknowns belong to category B. This allows for the determination of negative endpoints. Conversely, positive endpoints can be determined through reverse allocation. It doesn’t conflict with the fact that among those who have been identified, there is a difference of 20 percentage points between the two phases, and the direction of change compared to the given registration targets remains uncertain.
+
+Suppose an external registry establishes that at least three quarters of the unclassified observations in each period belong to B. Verify the population to which this constraint applies. If it holds separately in all three periods, then $u_A\le \lfloor U/4\rfloor$. The upper bound in period one is $42/120=0.350$ and the lower bound in period three remains $54/140=0.386$, establishing the direction of change under this constraint. Evidence that most unclassified observations belong to B across the three periods combined cannot justify the same bound in each period. The level at which a constraint applies determines which allocations of missing observations remain possible.
+
+Samples with a low viral load (high Ct) may be more likely to fail amplification or sequencing. If viral load is associated with a particular variant, restricting the observed proportion $k/m$ to successfully sequenced samples can introduce bias from nonrandom missingness. Figure 12.3 restores untyped and unsequenced registered cases to the denominator $N$. The resulting sharp, worst-case Manski bounds $[k/N,(k+N-m)/N]$ quantify surveillance uncertainty without distributional assumptions.
+
+![Phylodynamics and surveillance · 96](../images/en-096.webp)
+
+**Figure 12.3** Failed to sequence and classify the records that lack assumptions regarding the Manski identification of sharp bounds. (a) The $N$ cases registered over three months fall into four categories. Teal denotes lineage L ($k$ cases), blue other typed lineages ($m-k$), gold unsuccessful typing and gray no sample. The last two categories account for $N-m$ untyped records. (b) Dots give $k/m$, using only successfully classified cases as the denominator. If the strong assumption of MAR is not applied to the missing mechanisms, and all $N-m$ unclassified cases can either be completely non-L or completely L, then the true proportion of such cases within the entire registered population will strictly fall within the null interval $[k/N,\,(k+N-m)/N]$ (gray horizontal lines, with a width equal to the unclassified rate $1-m/N$).
+
+### Odds-ratio sensitivity to nonrandom failure
+
+It is assumed that among the successful individuals, the proportion of those belonging to category A is $p_s$. Among the failed individuals, the proportion is $p_u$. The parameter $k$ represents the comparative advantage ratio between the two categories 
+
+$$
+\frac{p_u}{1-p_u}=k\,\frac{p_s}{1-p_s},\qquad p_u=\frac{k p_s}{1-p_s+k p_s}.
+$$
+
+ Here $k$ is the odds ratio for A in unclassified versus classified individuals. It measures neither test accuracy nor sampling success nor population growth. Given $k$, the overall proportion is $(A+Up_u)/N$. Setting $k=1$ assumes equal composition. Setting $k>1$ assumes a higher proportion of A among the unclassified. The summary table cannot identify $k$, so the following are scenarios.
+
+| Shared $k$ | Period 1 share | Period 3 share | Period 3 minus 1 |
+|:-----------|:---------------|:---------------|:-----------------|
+| 0.25       | 0.3143         | 0.4831         | 0.1688           |
+| 0.50       | 0.3500         | 0.5388         | 0.1888           |
+| 1.00       | 0.4000         | 0.6000         | 0.2000           |
+| 2.00       | 0.4571         | 0.6536         | 0.1964           |
+| 4.00       | 0.5091         | 0.6918         | 0.1827           |
+
+Each row of the table shows a positive difference because the two periods use the same $k$. With $k_1=4$ in the first period and $k_3=0.25$ in the third, the difference becomes $0.4831-0.5091=-0.0260$ and its sign reverses. A shared $k$ requires comparable classification protocols, reasons for missing classifications, specimen composition and record linkage quality across periods. A claim of robustness over the range from $k=0.25$ to 4 is ambiguous unless it specifies whether $k$ may vary between periods. This example also illustrates that it is important to present parameters that have biological or observational basis regarding the direction of bias. It is not advisable to focus solely on those parameters that contribute to the original conclusions.
+
+### Two-stage sampling of unclassified specimens
+
+In the third phase, out of 50 failed attempts, the data was divided into two groups, with 30 and 20 instances respectively. It is assumed that the project can independently verify the final classification of a small portion of the files. In each group, 12 and 8 samples were randomly selected without replacement. In the first group, there were 3 instances of type A, and in the second group, there were 5 instances of type A. The verification results are considered accurate. Without making any assumptions about representativeness regarding these selected records, it is known that the value of A has increased from 54 to 62, while the unknown value has decreased from 50 to 30. Therefore, the new logical boundary for the ratio is $[62/140,92/140]=[0.4429,0.6571]$. This result applies only to the 20 labeled items that have been confirmed to be valid. Even if the sampling is not random, this result still holds true.
+
+If you prefer to use the prerecorded random sampling design, then the estimated total number of unknown A elements in both layers is $30(3/12)+20(5/8)=20$. Therefore, the estimated proportion of total A elements in the third period is $(54+20)/140=0.5286$. Using the finite population sampling variance estimation method, 
+
+$$
+\widehat{\mathrm{Var}}(\widehat p)=\frac{1}{140^2} \sum_{h=1}^2 N_h^2 (1-n_h/N_h)\frac{s_h^2}{n_h}, \quad s_h^2=\frac{n_h}{n_h-1}\widehat p_h(1-\widehat p_h).
+$$
+
+ The two layers contribute, respectively, 9.205 and 8.036 to the variance of the total number of A’s. The resulting standard error is approximately $0.0297$. This value describes the variability in estimates when sampling repeatedly using the same protocol. However, this standard error cannot be used when the sampling distribution seems uniform due to convenience considerations. Random sampling indeed improves the accuracy of the third estimate, but there still remain unresolved deficiencies in the first estimate. Therefore, the standard error from the third estimate cannot be used to account for all the errors associated with the difference between the two estimates. The information relied on for raw summaries, logical boundaries, scenario estimations, and random checks changes over time. This approach is suitable for presentation at the branch level.
+
+## Relative frequency, incidence and negative controls
+
+When the proportion of a particular lineage increases, while the total number of registration events decreases, the absolute number of records can also decline. Furthermore, if the methods of registration change, the number of records may not change proportionally with the incidence rate among the target population. In this section, the three lines that appear in the same weekly report are broken down into three metrics: the intensity of registrations that meet the case definition, the coverage of categories included in the analysis, and the classification of those who have been identified. If there are relatively stable independent surveys available, they can be used as additional comparison criteria. It is also necessary to indicate which administrative procedures they are affected by.
+
+### A rising proportion as absolute case counts fall
+
+Suppose there are two periods of registration, with the same definition of cases. The number of registrations for each period is 1,000 and 500 respectively. Assume that all categories have been accurately identified. The proportion of A is $0.40,0.60$. The number of registrations for A decreases from 400 to 300, while that for B decreases from 600 to 200. The proportion of A increases by 20 percentage points, while the absolute number decreases by 25%. This indicates that B experiences a faster decline. These numbers only describe the registration system itself. If the population of the target group is also halved, then the registration rate per unit of population will change direction. If the probability of seeking medical care changes, it is not possible to simply refer to the registration rate as the underlying incidence rate. The report should provide information on the number of cases, the observed population or person-hours, the number of individuals meeting the classification criteria, the number of categories identified, and the number of individuals in each category. It is not appropriate to present a percentage curve without any context or scale.
+
+Let’s illustrate the effects of two different baselines by taking an example. Continuously extracted samples from different locations record counts $18/60$ and $21/70$ during the same period, with a ratio of $0.30$. If this result differs from the coverage of conventional markers, definitions of types, or calendar-based segmentation, then this consistent result cannot directly refute the changes caused by conventional markers. It’s possible that the improved consistency can explain some of the differences. If there are still differences, then it’s necessary to compare the levels of uncertainty involved in each case, as well as the mechanisms used for integration. Independence refers to a situation where the process of generating information is sufficiently separated from each other. Exporting weekly reports in two different formats from the same database, where both values are consistent, only proves that the aggregated calculations are compatible.
+
+### Detecting artifacts after a pipeline change
+
+The concept of negative control involves selecting an observation metric that should not be influenced by the target mechanism in specific problems, yet it may share similar patterns of bias. For example, if the goal is to determine whether there is any change in the value of A when switching between different archiving systems, it’s also important to examine the proportion of “source field absence” cases, which may be related to the same processing steps but are unrelated to the target variable. If this proportion changes from $3/150$ to $24/160$ after the switch, meaning it goes from $0.02$ to $0.15$, then it indicates that the processing logic has affected some phenotypic-related outcomes. Even if there are fluctuations in the dates corresponding to element A, this merely indicates that it is necessary to review the rules related to extraction and linking processes. It isn’t possible to quantify exactly how much of the changes in element A are caused by the workflow itself. If the source fields change due to actual service expansions, then they will also be affected by other real sources. Therefore, the assumption that these sources can be excluded needs to be re-evaluated \[Lipsitch et al., 2010\].
+
+It is also possible to select a previously frozen historical queue, and use two versions of the program to re-summarize the same anonymous records before and after the system switch. The input events remain unchanged, while the output changes from $38/100$ to $42/100$. This indicates that at least two different calculation definitions result in a net difference of 4 percentage points. If there are separate tables showing consistency for each item, it becomes possible to determine how many records involved double reversals: six records where the original classification was changed to B, and ten records where the original classification was changed to A. In both cases, the net difference is still 4, but this difference is more significant than the four single reversals. This strategy only takes into account those who have been processed in the input queue; those who haven’t been processed yet cannot be evaluated using this method. When the historical truth cannot be determined, the difference between the two versions cannot be judged solely based on the magnitude of the difference. By comparing the results of “same input, different outputs” with those of “different inputs at different times”, it becomes clear which inconsistencies can be directly replicated as technical facts.
+
+### Example 12.2. Time-shift negative controls for seasonal confounding
+
+Suppose that the proportion of the pattern in the weekly report increases during the sixth week, while the independent baseline only shows changes during the seventh week. This phenomenon can be replicated across several time offsets that are unlikely to have any causal explanations. This approach can be used to identify seasonal trends and periodic patterns. If all of these offsets are significant, it indicates that both sequences share a slow trend. In such cases, it’s difficult to explain individual peak values as being one week ahead of the actual trend. If we only test those offsets that produce the greatest correlations, then the reference values for the maximum values should also be repeated across each simulation or permutation. There is a requirement to maintain appropriate time intervals when analyzing time series data. Randomly breaking up the weekly data will disrupt any correlations that exist within the same season. The presence of negative controls can help explain anomalies, but the absence of such controls does not necessarily mean that all potential biases have been eliminated.
+
+# 12.2 Reporting delay and clustered records
+
+During the real-time analysis of the pandemic situation, there is often a reporting delay of several days to weeks between sample collection, laboratory analysis, sequence generation, and sequence submission. This leads to a systematic right-truncation of the sampling data. If different monitoring channels with varying average reporting delays are aggregated based on the sampling dates, it is easy to create false inflection points in the evolution of variant strains. This section establishes a two-dimensional sampling-report delay triangular table, as well as equations for inverse truncation corrections in case-based forecasting. It also derives the design effect caused by intraclass correlation coefficients (ICC) in household or cluster sampling methods, along with guidelines for reducing the effective sample size. Additionally, it discusses methods for merging multiple source epidemiological inventories and verifying the consistency of periodic sampling techniques.
+
+## Delay triangles and nowcasting
+
+A single record can contain four dates: the date of specimen collection, the date of initial reporting, the date when the specimen was first entered into the analytical database, and the date of the most recent revision. When plotting graphs based on the reporting date, it can be seen that there are peaks on weekends due to the backlog of tasks. When plotting graphs based on the collection date, the curves for the last few days may appear downward because the data has not yet been entered into the database. These two shapes can be produced without any biological processes being involved. To understand the judgments that could be made at that time, it is necessary to freeze the database and the classification rules that were in use at that time.
+
+### Adjusting for right truncation with historical completion rates
+
+The number of weeks of lag in reporting indicates the number of weeks during which data was collected. The “grid” represents the number of individuals whose projects have been successfully categorized. The observation date falls on the end of the fourth week. The dash indicates that the lag has not occurred yet, and this indicates a different meaning compared to zero observations. Below is the detailed breakdown of the statistics.
+
+| Collection week | Same week | 1 week later | 2 weeks later | 3 weeks later | Current total |
+|:----------------|:----------|:-------------|:--------------|:--------------|:--------------|
+| Week 1          | 40        | 28           | 20            | 12            | 100           |
+| Week 2          | 39        | 29           | 18            | —             | 86            |
+| Week 3          | 46        | 31           | —             | —             | 77            |
+| Week 4          | 44        | —            | —             | —             | 44            |
+
+By looking at the cumulative columns, we can see the sequences of 100, 86, 77, and 44. It is assumed that many earlier and more mature batches have provided cumulative probability reports $F(0)=0.40,F(1)=0.68,F(2)=0.88,F(3)=1$. The final total number for a given week is determined based on $N_t$. Under a mechanism where each record is reported independently, the cut-off point is calculated as $Y_{t,d}\sim {\mathrm{Bin}}(N_t,F(d))$. By reversing this process $Y_{t,d}/F(d)$, we can obtain the values from old to new in the order $100,97.7,113.2,110$. The downward trend disappears. This correction applies to the classification samples that will be reported later; it does not take into account individuals who never participated in the process at all.
+
+#### Two levels of variance in delay adjustment
+
+With $F$ known and fixed, $\operatorname{Var}(Y/F\mid N)=N(1-F)/F$. For the latest week, approximate $N$ by $110$ to obtain standard error $\sqrt{110\times0.6/0.4}\simeq12.85$. Estimating $F$ from historical data introduces additional uncertainty. A recent change in reporting procedures can also bias the use of historical $0.4$. The reconstructed count of 110 has less certainty than the complete first-week observation. A study on prioritized sampling and delayed reporting for the year 2025 provides examples of joint modeling approaches \[Karcher et al., 2016\].
+
+#### Class-specific reporting delays
+
+There are 50 samples in each of the two categories: Category A and Category B. If the reporting probabilities for the same week are $0.8,0.2$, then the expected number of reports is $40,10$. Category A initially accounted for $80\%$ of the total samples, and in the mature samples, it accounted for $50\%$. When using the overall reporting probability of $0.5$, dividing both quantities gives $80,20$. The initial proportion remains $80\%$. It is necessary to calibrate the reporting mechanisms within categories, regions, and processes, and then compare the results across the same denominator. When there is insufficient external data available, the results can be published considering different delay assumptions.
+
+## Within-cluster correlation and effective sample size
+
+In region $j$, let $n_j$ be the number of individuals successfully typed, $x_j$ the count in the category of interest and $W_j$ the region’s share of the target population. Assuming random sampling among typable individuals within each region and independence across regions, the directly standardized estimator and its approximate variance are 
+
+$$
+\widehat p=\sum_jW_j\widehat p_j,\qquad \widehat{\operatorname{Var}}(\widehat p)\simeq \sum_jW_j^2\frac{\widehat p_j(1-\widehat p_j)}{n_j}, \quad \widehat p_j=x_j/n_j .
+$$
+
+ This formula ignores corrections for finite populations and errors in weight estimation. Let $W=(0.5,0.3,0.2)$ be taken as the value, and $8/20,24/40,8/40$ be the values recorded in the three regions. The combination ratio is $0.4$, and the standardization process yields $0.42$. The variance of the three items is approximately $0.00300,0.00054,0.00016$, while the standard error is about $0.061$. If we use the binomial standard error for $40/100$, the result would be $0.049$ — this corresponds to another sampling design. The low sample size in regions with high weights is the main cause of increased variance.
+
+### Case counts, Kish effective size and coalescent $N_e$
+
+For the measurement of independence and homoscedasticity $Y_i$, the sum of normalized weights $a_i$ equals 1, as stated in $\operatorname{Var}(\sum_i a_iY_i)=\sigma^2\sum_i a_i^2$. According to this definition 
+
+$$
+n_{\mathrm{eff,w}}=\frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
+$$
+
+ When the weights of the four individuals are $1,1,1,7$, the number of equivalent independent and homoscedastic samples is $100/52\simeq1.92$. This represents a design parameter for weighted mean estimation. It’s important to distinguish this concept from the effective sample size in MCMC algorithms, as well as the size of the effective population for common ancestors. These are three distinct concepts that need to be considered carefully.
+
+### Design effects from clustered observations
+
+Each location contributes $m$ observations with correlation $\rho$ within locations and independence between them. Under equal observation variances the variance of a location mean is $\sigma^2[1+(m-1)\rho]/m$, from $m$ diagonal and $m(m-1)$ off-diagonal terms. For 20 locations with five samples each and $\rho=0.3$, the design effect for 100 samples is $2.2$, giving about $45.5$ independent equivalents. If 20 samples are taken from each of the 5 sites, the design effect becomes $6.7$, and the number of independent equivalents decreases to $14.9$. When studying diversity within the same population, the repeated samples themselves are also considered as part of the research subject. It is necessary to determine at which level the sampling actually occurs, and then decide how to incorporate these repeated samples into the analysis.
+
+## Deduplication, overlapping sources and periodic sampling
+
+Joint reports often incorporate data from conventional monitoring systems, incident-based investigations, and centralized data collections. A field labeled “cases” may refer to individuals who have undergone their first medical examination, been first archived in a database, received a certain diagnosis, or undergone a repeat follow-up visit. If anonymized aggregated data is used, readers cannot determine whether the same individual appears in both sources based on the monthly totals. At the stage where original records can be linked and processed legally, it is essential to maintain sufficient aggregated evidence for review purposes. For subsequent analysis, only anonymous counting and consistency information should be used throughout the process.
+
+### The union of sentinel and outbreak records
+
+The regular table X contains 90 registered events, while the event-specific table Y has 60 events. Both sources have been deduplicated within their respective structures. The documentation indicates that there are 20 common events, resulting in a total of $90+60-20=130$ unique events. Table X contains 42 instances of type A, while table Y contains 24 instances of type A. It is assumed that both sources use the same classification system for the same events. If there are $m_A$ instances of type A in the intersection, then the number of instances of type A in the unique events would be $42+24-m_A$. It is only when the total overlap count is 20 that $m_A$ can range from 0 to 20 in this case. The ratio range is $[46/130,66/130]=[0.354,0.508]$. When an event has two source labels, it is not possible to simply add the numerators and denominators of the two tables together. If the file side provides an overlap count of 8, then the ratio becomes $58/130=0.446$.
+
+Before merging, it is simply considered as $66/150=0.44$. This is quite similar to the case in example $0.446$. This indicates that the overlapping categories are close to being identical. Therefore, it cannot be concluded that duplicates are insignificant. In extreme cases, if all overlapping categories belong to either category A or category B, then both scenarios could occur. If the category codes of the two sources differ, then even the concept of “number of events belonging to category A” loses its meaning. In such cases, it’s necessary to create a classification table that includes both versions of the data, and then decide how to handle any conflicts that arise. Regarding historical data, the management can disclose four categories: “fully consistent, capable of being mapped according to old definitions, non-unique mappings, and absence of original records.” The last category is left undefined, in order to avoid turning data-deficient cases into one of the three biological categories.
+
+#### Deduplication windows for prolonged shedding and reinfection
+
+It is assumed that the protocol for cases treats repeated registrations within the same monitoring unit over a period of 14 days as one event. Another institution uses a 30-day window; therefore, both will count differently when a second record is recorded on the 20th day. If the window is changed, only the denominator for regular registrations needs to be recalculated, while the type count remains unchanged under the old rules. This situation results in variations in both classification matching and event segmentation. For a sensitivity analysis, apply consistent rules to individual records where permitted, producing a complete numerator and denominator for each definition. Report both anonymized summaries and their difference. Aggregate statistics show changes in event counts but cannot resolve whether an individual had one infection or two. Without individual linkage, define the target as registered events or separate submissions. Clarify whether independence refers to distinct record keys or independent biological events.
+
+### Aliasing of sampling cycles and attendance patterns
+
+Suppose there is a monitoring point where, over four consecutive weeks, there are 10 events that meet the criteria each day. On the first day of each week, there are 8 instances of “A”; for the remaining six days, there are 2 instances of “A” per day. The total proportion of “A” occurrences over the week is $(8+6\times2)/70=2/7=0.286$. If we only consider the data from the first day of each week, the overall figure will still be $32/40=0.80$. Even if all requirements are met every week, this design still reflects the situation on the first day of each week. The reasons for any structural differences could be related to service scope or opening hours, or they could simply be due to observational habits. The values alone cannot identify the cause.
+
+If one day is chosen randomly from seven weeks at the beginning of the project, and then the same day is chosen every week thereafter, then the expected recovery from the randomly chosen starting point is $0.286$. However, since there is a consistent pattern within four weeks, the same starting point is reused each time. In this case, the average value remains either $0.80$ or $0.20$. If instead, each week uses a different day chosen randomly, then the expected value will remain the same, but the variance due to weekly sampling will decrease. The first design allows for reliable tracking of a fixed outpatient pattern. The second design, on the other hand, provides a better representation of the entire week. Which approach is more appropriate depends on the objectives of the study. If only a certain number of events are recorded each week, it becomes difficult to determine the exact week of sampling. Additionally, the effect of aliases within a week is hard to isolate from the resulting curves. By keeping track of both the week of sampling and whether sampling was conducted as planned, it becomes possible to assess whether the trends observed later on are related to changes in the composition of working days.
+
+### Inverse-probability weights for clustered records
+
+Consider six independently registered clusters of sizes $20,8,3,2,1,1$. For ease of calculation, all members within a cluster belong to the same category. The cluster of size 20 and one singleton belong to A. Sampling a registered member uniformly gives a proportion of $21/35=0.60$ in A. Sampling a registered cluster uniformly gives a proportion of $2/6=0.333$ containing A. These quantities describe the composition of the members and of the clusters investigated, respectively. The former assigns a high weight to large groups, while the latter assigns the same weight to every cluster. In this case, if we select one person from each cluster, we can accurately reproduce the second statistic. However, it’s impossible to recover the weighted proportions of individual members, unless we consider the size of each cluster differently.
+
+If both A and B are present within a real-world cluster, the “proportion of clusters containing A” still depends on how many members are selected from each cluster. If the actual proportion of A within a cluster is $0.2$, for the sake of illustrating the role of sampling, we assume that sampling is done with replacement, and that the probability of detecting a member is $0.2$. The probability of encountering A at least once among ten people is $1-(0.8)^{10}=0.893$. The same member composition and number of clusters can lead to different proportions of positive clusters, depending on the number of members selected from each cluster. For finite small groups where sampling without replacement is used, it should be treated as a hypergeometric probability. When comparing different regions or periods, it’s possible to present both the distribution of sample sizes per group, whether each group covers all possible cases, as well as results regarding member weighting and event weighting. This design problem can be solved simply by adding one or two additional groups that are easier to analyze.
+
+# 12.3 Bottlenecks and transmission histories
+
+One of the most common and dangerous misconceptions in phylodynamics analysis is the assumption that the time tree reconstructed from the consensus sequences of pathogens among infected individuals can be directly equated with the transmission tree that depicts how pathogens are transmitted between hosts \[Romero-Severson et al., 2014; Hall et al., 2015\]. A wide transmission bottleneck can allow multiple viral lineages to evolve within a host. Transmission chains can also include many unsampled asymptomatic hosts. Coalescence may then substantially predate transmission, and the order of branching can be misleading about the actual direction of infection \[Didelot et al., 2014\]. This section rigorously proves the multi-to-one compatibility between gene trees and transmission trees. It also provides precise formulas for calculating the upper bound on the maximum common evolution time and the direct transmission rate, using the Poisson molecular clock, when two clinical isolates share identical genomes (with zero SNP differences).
+
+## Pathogen genealogies and host transmission trees
+
+### Unsampled hosts and within-host ancestry
+
+It is assumed that all three samples contain the same short sequence, with the sampling order being A, B, C. Chain transmission, common origin, and several unsampled intermediate individuals could all be compatible with these three samples. Even if there are measurable differences between the three sequences, the genetic copies may have a common ancestor within the host organism, and this ancestor could have existed before the sequences became separated between the hosts. Didelot et al. (2014) explicitly incorporated both levels into the model. Villabona-Arenas et al. (2020) discussed the challenges posed by early samples with low diversity in terms of time and direction estimation.
+
+![Phylodynamics and surveillance · 94](../images/en-094.webp)
+
+**Figure 12.4** If a, b, and c carry exactly the same observed characters, then both host histories can be used to explain these characters. The absence of information regarding the time of infection and contact between hosts determines whether further distinctions can be made. U represents a common source that has not been identified.
+
+Given the independent epidemiological records $E$ and sequence alignments $Y$, if $H$ represents the host transmission history, and $G$ represents the gene tree, then a schematic decomposition of the combined data is as follows: 
+
+$$
+p(H,G,\eta\mid Y,E)\propto p(Y\mid G,\eta)\, p(G\mid H,\eta)\,p(E\mid H,\eta)\,p(H,\eta).
+$$
+
+ $\eta$ Includes model parameters. This decomposition assumes that the conditions of independence hold for each observation layer, given the corresponding latent variables. If some of the data comes from tracking sequences of clusters, this option should be considered in the model; otherwise, the same evidence would be processed twice. The identities of actual contacts, their movement records, and exposure times involve privacy concerns. The public graph should be presented at an aggregated level, only when authorized.
+
+### Example 12.3. Evidence from identical sequences
+
+In the simplified comparison, the conditional probabilities of observing the same sequence under both assumptions are $0.8$ and $0.4$, respectively. This observation results in a relative advantage of the former over the latter, multiplied by $2$. If the prior advantage is $1:19$, and the posterior probability is $2:19$, then the probability is simply $2/21$. If the prior advantage is $1:1$, the posterior probability becomes $2/3$. The prior information must come from sources that are independent of the current sequence outcomes. This example shows that a distance of zero provides relative evidence. Additional records are needed to establish the direction.
+
+In molecular epidemiological investigations of outbreaks, it is strictly prohibited to claim that the coalescence nodes within the pathogen’s gene tree represent moments of transmission between hosts. Similarly, it is incorrect to conclude that the daughter nodes of the gene tree indicate who transmitted the infection from whom. Figure 12.5 illustrates how the presence of ancestral polymorphisms within hosts, combined with the absence of samples from intermediate hosts, allows the same virus tree to be compatible with multiple distinct transmission pathways.
+
+![Phylodynamics and surveillance · 97](../images/en-097.webp)
+
+**Figure 12.5** The genetic diversity within the host organism, along with the multi-to-one mapping of gene lineages and transmission trees due to the absence of samples from intermediate hosts, results in the following scenario: (a) From three infected individuals $A,B,C$, pathogen samples were collected on days 12, 14, and 16. The resulting gene trees show that the nodes representing the combined virus lineages occur on days 2 and 5 respectively. (b) One compatible history. Host $A$ carried two viral lineages that diverged on day 2 and transmitted directly to hosts $C$ and $B$ on days 6 and 8, respectively. (c) Another compatible history. Host $A$ infected an unsampled intermediate host $X$ on day 6. Host $X$ then transmitted to $C$ on day 10. Two completely different host-to-host transmission chains generate identical sample gene trees. This indicates that the branching points in the gene trees alone cannot be used to determine the exact point of transmission or the time of infection.
+
+## Clock bounds and identity probabilities
+
+The leaves of a sequence tree represent sampled genetic copies, while the vertices of the network represent hosts, locations, or events. The branches in the tree indicate where the copies of the ancestor split off; arrows on the network represent directional interactions or transmissions. Even when using a sufficiently accurate genetic model and it is almost certain that two sequences are identical, there still remains a lack of a mapping that specifies when and by which host a genetic copy belongs. Models that explicitly describe this mapping introduce uncertainties regarding un sampled units, temporal windows, and common ancestors within hosts. Do not simply consider adjacent nodes or nodes with the same color on the tree diagram as network arrows \[Romero-Severson et al., 2014\].
+
+### Probability of no changes in a short chain
+
+Consider a closed set that is used solely for illustrative purposes. There are four anonymous events, denoted as A, B, C, and D. Here, the letters represent the event numbers, and they have nothing to do with the earlier A and B categories. The observation sequences of the four files are identical. It is assumed that the actual order of the events is known to be A, B, C, D. A is the only initial source within the set. Each of the remaining events can only have one parent event within the set, and the temporal order allows all earlier events to be considered as potential candidates. Under these favorable conditions for identification, B has only one possible parent, which is A. C can be either A or B. D can be A, B, or C. In total, there are $1\times2\times3=6$ directed trees that are compatible with the given facts. If we consider U as a parent for each event, since it occurs before all other events, then U becomes A’s parent. B has two candidates, C has three, and D has four. In total, there are $1\times2\times3\times4=24$ candidates. This count does not assign equal probabilities to these candidates. The number of compatible graphs and their posterior probability mass are distinct quantities.
+
+The order in the actual archives is often based on the sequence of reports or samples. However, this order cannot replace the actual sequence of events that was deliberately established in this example. If the order is not certain, then more historical data is allowed. Only when there are independently verified time windows and precise records of common exposures, will some historical data be excluded. In any case, the non-resolving star subtrees that contain the same sequence will not automatically make one tip the ancestor of another tip. If the graph attempts to make the zero-length branches appear more visually appealing by breaking them down into binary structures, then such visualizations should be explained separately from those that involve observations that may not be based on historical data.
+
+### Background matching and pair-search bias
+
+If the observation results are divided into three distinguishable patterns, the probability of having such patterns in the background is $0.5,0.3,0.2$. If two records are randomly selected from this background, the probability of obtaining records with the same pattern is $0.5^2+0.3^2+0.2^2=0.38$. If it is known that the first record belongs to the rare third type, then the probability of obtaining another record with the same pattern from the same background is $0.2$. The probabilities of encountering “a pair of identical records” and “finding another record of the third type after specifying the third type in advance” are different. If we need to select the pair that is most similar from among many candidates, we certainly cannot rely solely on the probability of individual pairs. Taking 10 independent background records as examples, the expected number of pairs with the same pattern is $45(0.38)=17.1$. Since adjacent pairs share the same record, this expectation allows for linear calculations. However, the variance of these 45 pairs cannot be considered as independent Bernoulli processes.
+
+The same pattern frequency should originate from backgrounds that are consistent with the research area, period, and sampling methods. When samples are taken from different markets, forests, or outpatient settings, using a global average often fails to capture the types that are actually common in those specific contexts. In cases where the background is extremely rare, the estimation of the probability of identical patterns based on limited data becomes inaccurate. At this point, a prudent question to ask is: “Is the similarity among samples in the matched backgrounds actually common?” To assign a unique source identity to a particular person, organization, or location, it is also necessary to be able to identify directions and exclude any common external sources. Public reports typically use cluster IDs, sampling time windows, and uncertain source categories, thereby maintaining necessary boundaries while still preserving the privacy of individuals.
+
+# 12.4 Coalescence, geography and timing
+
+A mathematical framework is established between the branching density of microscopic virus gene trees and the dynamics of macroscopic infectious processes, such as SIR/SEIR effective reproduction numbers $R_e(t)$ and actual number of infected individuals $I(t)$. This framework is constructed using nonlinear epidemiological coalescence risk equations and the BDSKY model \[Volz et al., 2009; Volz et al., 2013; Stadler et al., 2013\]. This section covers the pairwise coalescence rate $\lambda_c(t)\approx 2f_{SI}(t)/I(t)^2$ as a function of transmission and infection prevalence, joint point process models for preferential sampling \[Karcher et al., 2016\], lower bounds on introductions from discrete geographic states (`MASCOT`) and conflicts among segment histories \[Müller et al., 2018\]. We also examine joint credible bands for effective population size and critically interpret the temporal kernel distance approach in `phylowave` \[Lefrancq et al., 2025\], including its estimates of relative lineage growth and the distinction between statistical associations and causal effects.
+
+## Coalescent hazards and preferential sampling
+
+### Effective infection size and transmission rates
+
+Suppose there are $k(u)$ ancestral lineages on the backtracking time $u$. The merging rate between two lineages is defined as $1/N_c(u)$. Here, $N_c$ represents the unit of time. If we measure in generations, then the effective size can be used to represent the corresponding scale under the haploid constant model. Additionally, the duration of each generation must be taken into account in calendar time. The time interval without any merging events $[a,b)$ contributes to the survival probability. 
+
+$$
+\exp\!\left[-\int_a^b \frac{\binom{k(u)}{2}}{N_c(u)}\,du\right].
+$$
+
+ The total event density during a merger must be multiplied by the overall risk rate at the time of the event. The tree structure indicates the moment of merger, while the external parent support represents the number of cases. These two factors are related to the propagation and sampling processes. In particular, in infection dynamics models, newly infected individuals and existing infected individuals play different roles in the merger rate expression (Frost and Volz, 2010). If we simply label the vertical axis of any given “skyline” as “number of infected individuals,” then this model loses its meaning.
+
+### Example 12.4. Observing no coalescences
+
+If $k=4$ or $N_c=60$ days pass, the probability of no mergers occurring within 5 consecutive days is $\exp[-6\times5/60]=0.607$. If $N_c=15$ days elapse, the same probability remains at $0.135$. A period of empty windows can occur under both models. Serial sampling causes the value of $k$ to change due to the addition of new nodes. It is necessary to split the interval at each sampling moment and perform integration over segments.
+
+### Joint point-process models of preferential sampling
+
+In the joint model, the sampling time can be considered as a non-homogeneous point process. Let the event occurrence time be $s_j$, the window size be $W$, and the sampling intensity be $\rho(s)$. Then, its time factor would be 
+
+$$
+L_s=\exp\{-\textstyle\int_W\rho(s)\,ds\}\prod_j \rho(s_j).
+$$
+
+ Karcher et al. (2016) discussed the consequences of considering sampling intensity and effective population size in relation to dynamics. A fixed sampling schedule can address the issues related to sampling at those times. However, when sampling times themselves serve as information about population dynamics, it becomes necessary to consider factors such as laboratory capacity, expansion of sampling sites, and policies regarding sample submission. Expanding the capacity of two laboratories simultaneously does not necessarily mean that these represent two independent epidemiological signals.
+
+#### Checking against independent incidence data
+
+Summarize the number of cases registered for supervision, the number of samples classified, and the number of successful classifications, both at the same location and over different weeks. If the number of successful classifications doubles suddenly, while the numbers at the previous levels remain unchanged, prioritize investigating the success rate of classification or addressing the backlog of reports. If the success rate of classification is related to the genetic spectrum, it is necessary to provide additional information on the background distribution of failed classification samples. Only the successful samples should be retained for further analysis; information on missing levels cannot be recovered.
+
+## Regional introductions and conflicting segment histories
+
+In the timeline, locations are considered as discrete states. The value $q_{ab}$ represents the instantaneous rate of transition from $a$ to $b$ over a unit of time. For branches with length $\Delta$, $P(\Delta)=\exp(Q\Delta)$ represents the transition probabilities between states $q_{aa}=-\sum_{b\ne a}q_{ab}$. The matrix element $P_{ab}$ represents the transition probabilities between endpoints. Multiple transitions can occur consecutively along the same branch. The expected number of transitions given the given tree and the observed location requires path integral calculations. Only transitions between nodes with different colors are considered; transitions back to the original region are excluded.
+
+If the bidirectional migration rates in both regions are $0.2$ times per year, and after 2 years, $P_{AA}=(1+e^{-0.8})/2\approx0.725$ events occur, with no transitions taking place at all, the probability becomes $e^{-0.4}\approx0.670$. The difference between these two values is approximately $0.054$. This represents the unconditional probability of occurring an even number of transitions, with ultimately returning to $A$ being the final destination. When two regions are combined into one area, these events are considered as internal changes within that area. The number of transitions required should be provided along with the regional scale.
+
+#### Sampling density and discrete geography
+
+In a database that consists almost entirely of samples from region A, the posterior probability that the root node belongs to region A can be quite high. De Maio et al. (2015) discussed the deviations in the position of the root node and migration rates under discrete trait models, using various sampling conditions. When reading the paper, consider three points: whether the sampling location coincides with the exposure location, whether there are sequences from neighboring regions included in the analysis, and what effects changing the region division and sample conditions might have. If the posterior probabilities of the root positions under two reasonable models are respectively $0.92$ and $0.54$, then the weighted average is $0.73$. This represents the scenario with equal weights. To achieve Bayesian model averaging, it is necessary to have corresponding weights assigned to the posterior models.
+
+#### Local trees for recombination and reassortment
+
+Recombination can result in different ancestors for various segments of the genome. Segmented genomes may also have different histories. Two trees may not split in the same way at the same tip, which only indicates potential conflicts. Insufficient sequence information, incompatible models, incorrect names, or differences in coverage can all lead to apparent conflicts. It is necessary to consider factors such as shared-tip sets, branching support, branch length units, and alignment quality before attempting to explain local histories. By combining all the segments together, it is possible to reduce the standard error. However, the resulting structure still follows the common topological assumptions.
+
+## Residence times and geographic jumps
+
+Let the two states $A,B$ have symmetric jump rate $q$ on a branch, with jump count $N\sim{\mathrm{Poisson}}(z)$ and $z=qt$. Equal endpoints imply an even count and different endpoints an odd one. Taking the sum and difference of the probability generating function $E[s^N]=\exp[z(s-1)]$ evaluated at $s=1,-1$ yields $P(\text{even})=(1+e^{-2z})/2$ and $P(\text{odd})=(1-e^{-2z})/2$. Differentiating the generating function then gives 
+
+$$
+E[N\mid\text{even}]=z\tanh z,\qquad E[N\mid\text{odd}]=z\coth z .
+$$
+
+ Choose $z=0.4$. Endpoints of the same color still correspond to approximately $0.152$ conditional expected jumps, while endpoints of different colors correspond to approximately $1.053$ jumps. The expected value can be non-integer, as it is calculated over a variety of complete paths. For each actual path sample, the number of jumps remains an integer. For scenarios with multiple states, different rates, or multiple branches, generalizations using stochastic mappings or matrix integrals can be used \[Minin and Suchard, 2008b\].
+
+#### Spatial aggregation and the Markov property
+
+Let the states be North City, South City, and Other Regions. Combine North and South into one state, referred to as “Local”. If the rate of movement from North City to Other Regions is 0.2, and the rate from South City to Other Regions is 1.0, then the departure rate from the Local state depends on the internal structure of that region. In general, the two states after aggregation cannot be accurately represented using a Markov chain with a fixed rate. If the rates of movement from North and South to Other Regions are the same, then this obstacle becomes ineffective in determining the overall departure rate. After the administrative boundaries have been changed, it is not sufficient to simply change the color of the map and then include the migration rate of the old model in the new report.
+
+## Simultaneous bands and multiple peak searches
+
+Researchers often ask whether a trajectory continuously crosses a certain threshold, or when the turning points occur. These events involve the combined distribution of the entire curve. If events within a twelve-month period are independent of each other, then the probability of all events occurring at the same time is $0.95^{12}\simeq0.54$. However, since actual months are interdependent, we cannot simply apply the principle of independent events. This counterexample suffices to illustrate the logical difference between point-based coverage and simultaneous coverage.
+
+### Proposition 12.1. Probability bounds for joint events involving peaks, monophyly and dates
+
+Suppose the statistic must exceed $0.2$ in three consecutive periods. For complete posterior draw $b$, calculate $p_{b1},p_{b2},p_{b3}$ and record $I_b=\mathbf{1}\{\min_t p_{bt}>0.2\}$. The mean of $I_b$ estimates the joint probability. Given marginal probabilities $0.8,0.9,0.9$, the joint probability is at most $0.8$ and at least $\max(0,0.8+0.9+0.9-2)=0.6$. Independence would give $0.8\times0.9\times0.9=0.648$. The three marginal probabilities alone cannot determine the joint value. By calculating three phases simultaneously on the same posterior tree, it is possible to maintain the correlation between the shared ancestors.
+
+#### Correcting for post hoc peak selection
+
+After reviewing the charts, identify the month with the greatest increase. Then, use the usual method of analyzing monthly changes to determine whether there has been a significant increase in that month. The selection process also utilizes the same data. You can define predefined windows, or repeat the entire selection process in a simulation scenario. For descriptive reports, provide the numerator and denominator for the highest proportionate increase, and also show the values for the remaining months. This way, it becomes possible to distinguish between hypotheses that are set forth in advance and those that are proposed based on observations.
+
+## Posterior predictive checks in phylodynamics
+
+In simulation one, a fixed real-world sampling calendar and the number of samples per iteration are used to generate trees based on the fitted common ancestor process. In simulation two, both the sampling time and the number of samples are re-generated. Simulation one can be used to check whether the waiting intervals, tree height, or imbalance levels are abnormal under these conditions. However, it is not possible to assess the impact of a sudden increase in the number of samples, as this parameter remains constant throughout each simulation. Simulation two, on the other hand, can be used to examine the sampling process, but it does not provide information about changes in laboratory coverage and intensity \[Duchêne et al., 2019\].
+
+#### Joint diagnostics of height, balance and sampling
+
+The maximum distance from the root to a leaf in the observed trees is 12.1 time units. The median length of terminal branches is 0.7, and the proportion of samples from the nearest time window is 0.42. In the first simulation, if the root height range $[9,15]$ and the median length of terminal branches $[1.0,2.5]$ are provided, the model can reproduce the overall structure, but it results in overly long terminal branches. The third parameter, which is fixed at 0.42 during the simulation, cannot be used to evaluate the sampling model. It is possible to analyze the differences in the location of terminal branches based on their sampling sources. If deviations occur only in areas where duplicate samples are concentrated, it indicates that the model may lack correlation within those areas. If deviations occur in all sources, it’s also necessary to examine the resolution of the bell model and the short branch. The failure of a statistical measure cannot solely determine the faulty components of the model.
+
+## Time-weighted distances and lineage fitness (`phylowave`)
+
+In the continuous monitoring of pathogen evolution, such as SARS-CoV-2, seasonal H3N2 influenza virus, Bordetella pertussis, or Mycobacterium tuberculosis, public health policymakers urgently need to obtain objective answers to three questions based on a timeline determined by molecular clocks: Which new lineages have emerged within the current population, characterized by common evolutionary dynamics? What is the relative advantage of each lineage in terms of transmission? And which key amino acid substitutions drive these adaptive shifts? Traditional manual naming conventions — such as fixing a minimum branch support threshold, setting SNP thresholds based on subjective judgments, or assigning evolutionary branches based on prevalence levels — are highly dependent on expert experience. These methods become ineffective when dealing with pathogens that are sparsely sampled or whose sampling intensity varies significantly.
+
+The authors of \[Lefrancq et al., 2025\] proposed `phylowave`, a framework for modeling lineage dynamics from the changing geometry of a time tree without an arbitrary prespecified threshold. The statistical model comprises three linked components.
+
+1.  Time-weighted phylogenetic composition index (Phylowave Index): Let the given time-tree include all tips and internal nodes $V$. The calendar time of node $i\in V$ be denoted as $t_i$. The evolutionary path distance between nodes $i$ and $j$ (or the time-scaleed mutation distance) be defined as $d_{ij}$. To describe the genetic proximity of node $i$ to lineages circulating around time $t_i$ and the timing of lineage expansion, define the kernel-weighted distance index $D_i$ with temporal bandwidth $\tau$ as 
+
+$$
+D_i = \frac{\sum_{j \in \mathcal{S}(t_i)} w(t_i - t_j;\,\tau)\, K(d_{ij})}{\sum_{j \in \mathcal{S}(t_i)} w(t_i - t_j;\,\tau)},
+$$
+
+ Among them, the time window weight $w(\Delta t;\tau)$ focuses on the active lineages that became popular during the same period as $t_i$. The degree of evolutionary clustering between these lineages and the core lineage $K(d_{ij})$ is measured accordingly. When a new branch line carrying advantageous mutations begins to expand rapidly within the population and replaces the old lineages, the nodes in the entire tree will exhibit clear, distinct “phylogenetic waves” along the $(t_i, D_i)$ two-dimensional plane. This phenomenon is highly robust when measured as the kernel-weighted mean, regardless of random sampling or temporal variations.
+
+2.  Hierarchical lineage partitioning by deviance reduction. The model treats index trajectories $D_i$ as responses that evolve along a tree and vary smoothly over time. A generalized additive model (GAM) with splines measures how much deviance falls when a candidate descendant group is allowed a separate trajectory. The optimal set of boundary nodes is determined automatically through information criteria or cross-validation criteria. This process allows for an objective division of the entire time tree into $L$ distinct lineages with respective cohesive index trajectories, thereby creating $\{1,2,\dots,L\}$ separate or closely related functional lineages.
+
+3.  Bayesian multiple logistic regression adaptation dynamics and mutation attribution: On the automatically identified $L$ lineages, let the observed isolated strain counts for the $t$ nd calendar time window for each lineage be denoted as $\boldsymbol{y}_{\cdot,t}=(y_{1,t},\dots,y_{L,t})$. The total number of sequences analyzed is $N_t=\sum_{l=1}^L y_{l,t}$. A hierarchical Bayesian multiple logistic regression growth model is established: 
+
+$$
+\boldsymbol{y}_{\cdot,t} \sim \mathrm{Multinomial}\bigl(N_t,\,\boldsymbol{p}(t)\bigr),\qquad \log\frac{p_l(t)}{p_{\mathrm{ref}}(t)} = \alpha_l + \beta_l t,
+$$
+
+ The slope parameter $\beta_l$ directly quantifies the advantage of effective fitness improvements for lineages $l$ relative to those in the reference lineage. This advantage is multiplied by the infectious generation time, resulting in a relative ratio of effective reproduction numbers $\Delta \log R_e$. By further mapping non-synonymous substitutions on the ancestral branches at various thresholds to the transition nodes in $\beta_l$, it becomes possible to systematically identify amino acid mutations that are significantly associated with fitness improvements across the entire genome \[Lefrancq et al., 2025\].
+
+# 12.5 Mutation-annotated trees and surveillance reporting
+
+Facing the need to track near-real-time outbreaks involving tens of thousands to millions of pathogen genomes worldwide, traditional simple incremental trees fail to account for Bayesian uncertainties related to time and rate of transmission. Additionally, traditional MCMC methods based on Felsenstein pruning are constrained by computational limitations $\mathcal{O}(NL)$. This section introduces `UShER`, a fast placement method based on parsimony and mutation-annotated trees (MATs) \[Turakhia et al., 2021\]. It then derives the exact Poisson reformulation used in `Delphy` \[Varilly et al., 2026\]. Data augmentation with explicit mutation-annotated trees (EMATs) and continuous timestamps has enabled reported speedups of two to three orders of magnitude in full Bayesian phylodynamic sampling at scales approaching 100,000 genomes. The section concludes with a checklist for evaluating the evidence in surveillance bulletins and a guide to the models in this chapter.
+
+## Mutation-annotated trees and version history
+
+Nextstrain connects data organization and analysis results with temporal and geographical visualization techniques. UShER investigated methods for incorporating new samples into existing trees. Incremental updates reduce computational overhead. The uncertainty associated with existing trees is also transmitted to new samples. When multiple locations achieve optimal results, it’s important to indicate this in the figure captions. For trees that are dynamically updated, it’s necessary to store data points, the latest sampling dates, tree versions, and named versions simultaneously. Two snapshots from the same quarter may differ due to historical sample replenishment, classification adjustments, or changes in the skeleton tree structure. The 2026 paper published on the Nextstrain platform provides examples of how public analyses can be automatically updated across different pathogens.
+
+In environmental monitoring, observations typically involve the analysis of signals from many individuals. If the effective contribution weights of the two groups are $w_i$, and the proportions of each category are $p_i$, then the ideal mixing ratio would be 
+
+$$
+p_{\mathrm{mix}}=\frac{w_1p_1+w_2p_2}{w_1+w_2}.
+$$
+
+ Weighting factors can reflect both traffic, emissions, and coverage levels. If both conditions $w_1:w_2=3:1$ and $p_1=0.8,p_2=0.2$ are met, the mixing ratio becomes $0.65$. If the two groups of people have equal numbers of individuals, the weighted average will be $0.5$. The environmental mixed signals and clinical individual samples are measured in different units. To ensure synchronization between the two, it is necessary to align the sampling space and reporting cycles.
+
+#### Archiving time-stamped snapshots
+
+A March sample uploaded in June is available for a June retrospective analysis but was unavailable when the April report appeared. Suppose the 40 typed March records available in April give $8/40=20\%$. In June, 36 of 60 additional March records carry the label, giving $44/100=44\%$ overall. Label real-time and retrospective curves separately to make the changing information set visible. If the two batches originate from two different sources, then the difference between them will also reflect changes in the composition of the samples.
+
+## Explicit mutation-annotated trees and scalable Bayesian inference (`Delphy`)
+
+The parsimony mutation annotation tree (MAT), represented by `UShER`, can efficiently incorporate newly sequenced samples into the million-vertex virus tree within seconds. However, it only provides a single, time-independent estimate of the minimal topology. This approach fails to provide information on divergence dates, molecular clock rates of evolution, effective population history $N_e(t)$, or even the Bayesian posterior confidence intervals related to the topology itself. On the other hand, traditional Bayesian phylodynamics platforms (such as `BEAST`) are limited by the fact that each MCMC proposal requires complex Felsenstein dynamic programming algorithms to be applied to $L$ sites within the entire genome $\mathcal{O}(NL)$. This makes it difficult to handle thousands of outbreak sequences, which often require days or weeks of computational resources. As a result, these platforms cannot meet the needs of real-time analysis in situations where rapid response is essential.
+
+\[Varilly et al., 2026\] The approach proposed in `Delphy` involves using an Explicit Mutation-Annotated Tree (EMAT) as the core state space for Bayesian data augmentation. This approach ensures that the continuous-time Markov substitution model and the coalescence/molecular clock-based Bayesian posterior probability are maintained with high precision Reported benchmarks show an MCMC speedup by a factor of $10^2\text{--}10^3$ on large surveillance datasets. Examples include Bayesian dating and skyline inference for $100,000$ genomes in a day and interactive summaries of thousands of influenza, mpox, Ebola or SARS-CoV-2 genomes in minutes using WebAssembly in a local browser.
+
+### Definition 12.1. Explicit mutation-annotated trees (EMAT) and augmented Poisson likelihoods \[Varilly et al., 2026\]
+
+A explicit mutation annotation tree is uniquely defined by a quartet $\mathcal{E} = (\mathcal{T},\,\boldsymbol{t},\,\mathcal{M},\,\mathcal{I}_{\mathrm{miss}})$: where $(\mathcal{T},\boldsymbol{t})$ represents a rooted binary tree topology with explicit node timestamps $t_u$, $\mathcal{I}_{\mathrm{miss}}$ explicitly records the precise subtree ranges where each missing or unsequenced genomic segment is obscured within the tree, while $\mathcal{M}=\{(e_m,\,s_m,\,a_m\to b_m,\,t_m)\}_{m=1}^{|\mathcal{M}|}$ indicates the exact occurrence times along the tree branches $t_m$ The event set records site coordinates $s_m$ and nucleotide changes $a_m\to b_m$. Given the root sequence $\boldsymbol{x}_{\mathrm{root}}$ and $\mathcal{M}$, the state $x_s(\tau)$ at any tree position $\tau$ and site $s$ is determined and agrees with every unmasked tip observation. Under the relative site rate $\nu_s$ and the instantaneous generation matrix $\mathbf{Q}(t)$, the precise joint likelihood of the complete enhancement evolution path $(\boldsymbol{x}_{\mathrm{root}},\mathcal{M})$ simplifies to a simple non-homogeneous Poisson process density: 
+
+$$
+p(\boldsymbol{x}_{\mathrm{root}}, \mathcal{M} \mid \mathcal{T}, \boldsymbol{t}, \mathbf{Q}, \boldsymbol{\nu}) = \left(\prod_{s=1}^{L} \pi_{x_{\mathrm{root},s}}\right) \exp\!\left(-\sum_{s=1}^{L} \nu_s \int_{\mathcal{T}_{\mathrm{obs}}(s)} \bigl|q_{x_s(\tau),\,x_s(\tau)}(\tau)\bigr|\,\mathrm{d}\tau\right) \prod_{m \in \mathcal{M}} \nu_{s_m}\, q_{a_m,\,b_m}(t_m),
+$$
+
+ Here, $\mathcal{T}_{\mathrm{obs}}(s) = \mathcal{T} \setminus \mathcal{I}_{\mathrm{miss}}(s)$ represents the observable valid tree regions where $s$ is not missing.
+
+In outbreak surveillance, the total mutation count $|\mathcal{M}|$ on the tree is often of the same order as the sample size $N$ and much smaller than $N \times L$. Grouping total branch exposure by nucleotide state allows updates to the integrated term in the exponential with incremental cost $\mathcal{O}(1)$. For local subtree slides or subtree pruning and regrafting (SPR) proposals, `Delphy` uses Markov bridges conditional on the endpoints to resample explicit mutation events on affected branches. The cost of a likelihood ratio calculation changes from $\mathcal{O}(L)$ under conventional pruning to $\mathcal{O}(|\Delta \mathcal{M}|)$, which depends on local mutation differences. After calculating the marginal integrals for the enhanced mutation set $\mathcal{M}$, the stable posterior distribution of EMAT converges strictly to the true Bayesian posterior distribution defined by the traditional Felsenstein pruning likelihood. This approach seamlessly combines the speed advantages of real-time mutation annotation trees with the quantification of complete Bayesian time trees, branch support, and population dynamics uncertainties \[Varilly et al., 2026\].
+
+## Reviewing the evidence in surveillance reports
+
+Each cell represents the number of people with certain labels/valid categories. The registration data from the same period can be used to determine regional weights, but it cannot guarantee random sampling within each region.
+
+| Region | Earlier | Later   |
+|:-------|:--------|:--------|
+| A      | $6/30$  | $18/60$ |
+| B      | $35/70$ | $14/20$ |
+
+The combined count has changed from $41/100$ to $32/80$, which means $41\%$ and $40\%$ are now combined. Meanwhile, the numbers within these two regions have increased from $20\%$ to $30\%$, and from $50\%$ to $70\%$. The fixed regional composition remains unchanged at $(0.3,0.7)$. The standardized proportions for both periods are $0.41$ and $0.58$, respectively. If the question asks about what was observed in the actual samples tested, then the first group should be given priority. If the question involves determining the proportion of changes in regional composition after elimination, it is necessary to provide the standardized results and weights, along with an explanation of the sampling assumptions within each region.
+
+What can a tree help to determine? If multiple branches under the same label support the same category, genetic heterogeneity within that category can be reported. If the internal branches are short and weakly supported, it can be indicated that the tree has limited ability to distinguish sample sequences. To determine whether more people in the entire region are infected, it’s necessary to consider the number of cases, tests performed, and the denominator of those who sought medical treatment. The number of samples, their proportion, the number of times the pedigree was split, and the overall incidence rate should all be presented with appropriate units.
+
+## Reporting genomic surveillance statistics
+
+A report that can be reviewed should begin by listing the total number of cases, the observation points, and the units involved. Next, it should specify the proportions, denominators, and the number of failures. Finally, the conditions for making extrapolations should be stated. For example, it could be written as follows: “In the regular registration events under the three-phase fixed-term agreement, the proportions of those who were identified as having succeeded are $32/80,64/128,54/90$. Additionally, there were 40, 32, and 50 cases that were not identified.” After conducting a stratified random inspection of the failed records from the third phase, it was estimated that the A proportion for all 140 registered events is $0.529$. The standard error of the inspection design was $0.030$. The missing data from the first phase has not yet been verified using the same method. The overall difference between the two phases still depends on the mechanism behind the missing data. This text can be calculated step by step using the original table and the inspection design. It also explains why a line graph ranging from $0.40$ to $0.60$ cannot serve as a reliable representation of the overall trend among the entire population.
+
+When the monitoring chart shows changes in both the composition of samples, the size of clusters, the timeline, and the source fields, it is possible to provide separate explanations based on the relevant data. If we want to distinguish between failed classification and actual changes in composition, we need verifiable sub-samples from those instances where classification failed. If we want to distinguish between events caused by specific sampling methods and general changes in sample points, we need data on both groups separately. Finally, if we want to distinguish between cases originating from different sources, we need independent data on exposure, contact, and timing. The World Health Organization’s Global Genomic Surveillance Strategy emphasizes the importance of maintaining connectivity between surveillance data and public health systems. This section translates this connectivity into verifiable fields and statistical entities. It provides methods for interpreting publicly available data. However, the examples provided in this document do not represent empirical findings from any specific region \[World Health Organization, 2022\].
+
+### Worked calculations with overlapping sources and missing types
+
+In another period at that checkpoint, there were a total of 200 registered incidents. Among them, 60 were classified as “A”, 90 as “B”, and 50 were not classified. Additionally, 30 incidents were reported through cluster surveys, of which 18 were classified as “A”. The documentation department confirmed that 10 of these incidents were also registered at that checkpoint. Please answer the three questions first, and then write a report that doesn’t exceed three sentences. (1) What is the proportion of “A” among those who successfully underwent classification, and what is the overall logical classification rate for all regular registrations? (II) If it is assumed that the advantage of A among those who have not been determined is twice that of successful individuals, then what is the proportion of A among all those who registered conventionally? (III) How many unique events arise from the combination of these two sources? Can we obtain an accurate estimate of the proportion of A after combining the data from both sources?
+
+Among the successful cases, $60/(60+90)=0.40$ are included. The logical boundary for all conventional registrations is $[60/200,110/200]=[0.30,0.55]$. Assuming a dominance ratio of 2, then $p_u=2(0.4)/[0.6+2(0.4)]=4/7$ occurs. The overall proportion is $(60+50\times4/7)/200=0.4429$. This is an estimated composition after setting $k$; it is allowed for the number of A to appear as a decimal value. The number of unique events from both sources combined is $200+30-10=220$. However, the composition of categories in the overlapping regions, as well as the true categories of those records that have not been classified, remain unknown. Therefore, an accurate proportion of A cannot be determined. If the cluster records can be supplemented independently from overlapping areas, it would be more appropriate to update the joint table first, and then recalculate the boundaries. In three sentences, we can describe the denominator of $0.40$, the non-parametric ranges for $0.30$ to $0.55$, as well as the scenario upon which $0.443$ is based. This approach prevents mistaking the supplementary information from cluster surveys for additional 30 repetitions of the random sampling process.
+
+## Phylodynamic models at a glance
+
+Drawing on \[Volz et al., 2009; Volz et al., 2013\], \[Stadler et al., 2013\], \[De Maio et al., 2015\], \[Karcher et al., 2016\] and \[Grubaugh et al., 2019\], Table 12.1 summarizes major models of infectious disease phylodynamics and approaches to four systematic biases in surveillance.
+
+Pathogen Phylodynamics Models, Epidemiological Parameter Mapping, and Genomic Monitoring Bias Correction Summary Table
+
+| Framework or bias                                                 | Model or likelihood                                                                               | Tools                              | Interpretation and limitations                                                                                                                                                                               |
+|:------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------|:-----------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Skyline / Skygrid                                                 | Piecewise or Gaussian Markov smoothing for $\lambda_{\mathrm{coal}}(t)=\binom{k(t)}{2}/N_e(t)$    | `BEAST 1/2` , `TreeTime`           | Under SIR, $N_e(t)$ scales with $I(t)/[2f_{SI}(t)/I(t)]$. Changes in prevalence and transmission can separate its peak from the case peak \[Drummond et al., 2005; Volz et al., 2009; Frost and Volz, 2010\] |
+| Birth–death skyline (BDSKY)                                       | Time-dependent transmission $\lambda(t)$, removal $\delta(t)$ and sampling $s(t)$                 | `BEAST 2 (BDSKY)`                  | Uses sampling intensity to estimate $R_e(t)=\lambda(t)/\delta(t)$. Sensitive to assumptions on sampling \[Stadler et al., 2013\]                                                                             |
+| Preferential sampling                                             | Joint process with Poisson intensity $\gamma N_e(t)^\beta$ for sampling times                     | `BEAST` , `phylodyn`               | Can reduce bias from sampling effort that tracks incidence \[Karcher et al., 2016\]                                                                                                                          |
+| Discrete traits (DTA) and structured coalescence (MASCOT / BASTA) | DTA fits a location CTMC. Structured coalescence models regional $N_{e,i}$ and backward migration | `BEAST DTA` vs. `MASCOT` , `BASTA` | DTA is fast but sensitive to unequal sampling. Examine population structure and sampling by region \[Lemey et al., 2009a; De Maio et al., 2015; Müller et al., 2018\]                                        |
+| Transmission histories                                            | Host genealogies and priors on infection windows                                                  | `TransPhylo` , `SCOTTI`            | Generation times and coverage $\pi_{\mathrm{samp}}$ inform missing intermediates. Sequence identity cannot establish direct transmission \[Didelot et al., 2014; Romero-Severson et al., 2014\]              |
+| Large incremental trees                                           | Mutation-annotated trees store changes and place new tips                                         | `UShER` , `Nextstrain`             | Scalable updates and checks of inconsistent histories (`RIPPLES`). Dating and deep rate comparisons require further checks \[Hadfield et al., 2018; Turakhia et al., 2021\]                                  |
+| Time-weighted lineage statistics                                  | Time-weighted index $D_i$, GAM partitioning and multinomial growth                                | `phylowave`                        | Estimates relative lineage growth $\beta_l$ under sampling assumptions. Lineage markers alone do not establish causation \[Lefrancq et al., 2025\]                                                           |
+| Bayesian inference on annotated trees                             | Augmented Poisson model with timed changes and missing intervals                                  | `Delphy`                           | Joint posterior inference on rates, dates and $N_e(t)$ avoids $\mathcal{O}(NL)$ pruning. Reported benchmark gains are $10^2$–$10^3$ fold \[Varilly et al., 2026\]                                            |
+
+# 12.6 Genetic and phenotypic distances
+
+## Random variables behind data matrices
+
+Genetic distances typically involve comparing two sequences. A row in the serological cross-reaction table represents an antigen, while a column represents a serum sample. The cells within each row and column indicate the intensity of the reaction between different pairs of samples. The number of rows and columns can vary, and the matrix does not need to be symmetric. Missing values are not equal to zero. Even if the same symbol $d$ is used to represent these two types of data, they cannot be directly exchanged.
+
+## The log dilution scale
+
+In the simplified representation of classical antigen mapping, let $H_{ij}$ represent the titer ratio between the $i$ nd antigen and the $j$ rd serum sample. $H_j^*$ represents the reference value for that column. \[Smith et al., 2004\] represents the highest valid accurate reading in that column, which is used as the reference value. 
+
+$$
+D_{ij}=\log_2 H_j^*-\log_2 H_{ij}=\log_2(H_j^*/H_{ij}).
+$$
+
+ When the reference value is set to 160, readings of 160, 80, and 40 correspond to 0, 1, and 2 logarithmic units respectively. If all values in this column are multiplied by 2, the difference remains unchanged. If the column lacks the value with the strongest response, using the observed maximum value as a reference may change the scale of the entire column. There is still a residual error between the target distance indicated in the original table and the distance calculated from the low-dimensional graph.
+
+### Example 12.5. Censored, missing and exact readings
+
+If the reference value is 160, and one cell only reports values less than 20, it means that the corresponding target distance is greater than 3. Treating this as exactly 3 would result in the loss of direction information. Another cell being empty indicates that this target was not observed, meaning there is no lower limit for this target. If the reporting range is 20 to 40, then the corresponding distance range is 2 to 3. The order of sizes is reversed due to the use of negative numbers in the calculation.
+
+## Orientation and identifiability in low-dimensional maps
+
+Use $x_i$ and $y_j$ to represent the coordinates of the two types of objects. The typical least squares comparison is performed between $\|x_i-y_j\|$ and $D_{ij}$. For any orthogonal matrix $R$ and common translation $a$, it can be stated that 
+
+$$
+\|(Rx_i+a)-(Ry_j+a)\|^2=(x_i-y_j)^\top R^\top R(x_i-y_j)=\|x_i-y_j\|^2.
+$$
+
+ So, even when the diagram is rotated, translated, or flipped, the data still fits perfectly. The directions to the right or up on the diagram actually have no meaningful evolution. If there are no correlations between the two sets of measurements, then each set can be rotated and translated independently. Even a small number of common measurements may not be sufficient to stabilize the relative directions of the two sets. Indicating the year of creation helps to clarify the chronological order of events, but it’s not possible to determine the actual historical paths based solely on these connections.
+
+#### Checking a map
+
+First, it’s necessary to distinguish between anti-origin points and serum points. Then, we need to check the units, missing data markers, cross-batch relationships, and residuals. The intervals between anti-origin points are estimated indirectly through common reaction relationships. Genetic trees, low-dimensional antigen maps, and observation reaction tables represent three levels of representation: inheritance, geometric approximation, and measurement.
+
+## Classical ratios of polymorphism to divergence
+
+In the McDonald-Kreitman framework, $P_N,P_S$ refers to the number of non-synonymous and synonymous polymorphisms within species. $D_N,D_S$ represents the number of non-synonymous and synonymous fixed differences between species. Both quantities are counts, rather than distances at the individual site level, as described in Chapter 6, \[McDonald and Kreitman, 1991\]. If the corresponding neutral proportions are the same across species and lineages, then it is expected that $D_N/D_S$ will be close to $P_N/P_S$. The estimated excess proportion is 
+
+$$
+\widehat\alpha=1-\frac{D_SP_N}{D_NP_S}.
+$$
+
+ For example, $D_N=20,D_S=30,P_N=10,P_S=30$ is estimated to be $0.5$. This estimate can be negative, and it may not be defined when the denominator is zero. Weak harmful polymorphisms, changes in population size, uncertain ancestral states, and synonymous site selection all affect the interpretation of these results. Frequency differences between samples over short periods of time do not necessarily indicate stable differences.
+
+# 12.7 Weights and uncertainty
+
+## Defining the population for weighting
+
+Suppose the target proportion of a population is $p=N^{-1}\sum_i y_i$. $y_i$ represents values of 0 or 1. $I_i$ indicates whether the $i$ th unit has been observed, and the probability of a unit being included in the sample is $\pi_i>0$. If all probabilities and the size of the population are known, then a well-designed unbiased estimator would be 
+
+$$
+\widehat p_{\mathrm{HT}}=\frac{1}{N}\sum_i\frac{I_i y_i}{\pi_i}.
+$$
+
+ From the perspective of sampling from a finite population, $y_i$ remains constant, and the randomness arises from the choice of samples. Since $E(I_i)=\pi_i$, it follows that $E(I_i y_i/\pi_i)=y_i$. The derivation of unbiasedness relies solely on the linearity of expectations. To obtain variance, it is necessary to consider the probability of two units being sampled at the same time. If $\pi_i=0$ holds true, then this group of individuals has no chance of being included in the data set. Therefore, weighting alone cannot restore them to the dataset.
+
+### Example 12.6. Interpreting weights
+
+The data covers two regions. In Region A, 50 out of 100 people were randomly selected, and among them, 10 individuals had the target label. In Region B, 90 out of 900 people were randomly selected, and again, 9 of them had the target label. The combined sample size is $19/140=13.57\%$. According to the design, each representative from Region A represents 2 people, while each representative from Region B represents 10 people. Therefore, the total number of people with the target label is estimated to be $10\times2+9\times10=110$. Dividing this number by 1,000 gives $11\%$. This is equivalent to direct standardization using the population sizes of the two regions.
+
+## Geographic inference depends on the model
+
+The locations where leaves are collected can be considered as discrete states. Alternatively, regions can be incorporated into the population structure, thereby determining the chances of samples meeting and merging with each other based on their locations. The first approach emphasizes the changes in traits that occur after a given tree has been established, while the second approach allows geographical processes to contribute to the formation of trees. The rates involved in both methods do not necessarily have the same direction and denominator. It is important to note whether the time is measured in calendar days or in terms of ancestry \[Lemey et al., 2009a; Müller et al., 2018\].
+
+#### Endpoint differences and changes along a path
+
+Suppose two regions exchange states symmetrically at rate $q$ in each direction on a branch of duration $t$. Both states have the same exit rate, so the total number of jumps $K$ is Poisson with mean $qt$. The endpoints differ exactly when the number of jumps is odd. Thus 
+
+$$
+P(\text{different endpoints})=e^{-qt}\sum_{j=0}^\infty\frac{(qt)^{2j+1}}{(2j+1)!} =e^{-qt}\frac{e^{qt}-e^{-qt}}2=\frac{1-e^{-2qt}}2.
+$$
+
+ The average number of jumps is $qt$. When $qt=2$, the probability of having different endpoints is only 0.491, which is much lower than the average number of jumps. In a symmetric model, any even number of jumps will cause the end point to return to its original position. If we only consider the two most likely endpoints, we fail to take into account the uncertainty associated with the intermediate steps between these endpoints.
+
+## Averaging rates under nonlinear transformations
+
+Suppose the posterior assigns equal probabilities to values 0 and 2 of $qt$. Calculating the quantity above for each draw and then averaging gives a probability of different endpoints of $(0+0.4908)/2=0.2454$. Substituting the posterior mean $qt=1$ instead gives 0.4323. The function $f(z)=(1-e^{-2z})/2$ has second derivative $-2e^{-2z}<0$. For a concave function, Jensen’s inequality gives $E[f(Z)]\le f(E[Z])$. This explains why we calculate the target quantity for each posterior draw before summarizing.
+
+# Chapter summary
+
+1\. The principle of prioritizing the denominator and the law of dominance distortion: The observed dominance ratio of certain variants at the tree top satisfies $\frac{p_{\mathrm{obs}}}{1-p_{\mathrm{obs}}} = \frac{q_A}{q_B}\frac{p}{1-p}$. As long as these target variants have a higher testing rate due to targeted screening or cluster investigations ($q_A > q_B$), it is impossible to eliminate selection bias solely based on the proportion of variants at the tree top. Therefore, reports must include information on the denominator of conventional sentinel cases, the denominator of successfully sequenced cases, as well as the upper limit of unclassified cases.
+
+2\. Gene tree bifurcations do not coincide with actual transmission events: Even when there are no un sampled third hosts, the moment of gene tree bifurcations generally occurs earlier than the actual transmission events between hosts. This delay is related to the coalescence time of effective precursors within each host. Additionally, incomplete lineage sorting can lead to a reversal of the gene tree topology compared to the actual transmission sequence \[Romero-Severson et al., 2014; Villabona-Arenas et al., 2020\].
+
+3\. The objects corresponding to different distances vary depending on the context. The length of phylogenetic paths and the target distances for titration calculations should be reported separately, as well as the distances between points on the low-dimensional graph. The temporal sequence of samples cannot be used alone to determine the direction of transmission or the specific mechanisms behind phenotypic changes.
+
+# R · Weights and target populations
+
+```{r demo-ch12, echo=TRUE}
+p <- c(0.1,0.7)
+c(population=weighted.mean(p,c(0.8,0.2)),
+  sample=weighted.mean(p,c(0.3,0.7)))
+```
+
+# Exercises and worked solutions
+
+### Q1
+
+A label is absent from $n=20$ independent random observations. Find the exact one-sided $95\%$ upper confidence bound for its true proportion. Explain the limitations if the observations are highly clustered within five sampling sites.
+
+<details>
+<summary>Show solution</summary>
+
+Set $(1-p)^{20}=0.05$ to obtain $p=1-0.05^{1/20}\approx0.139$. Strong clustering calls for information on how sites were sampled. The question gives too little information for a unique correction.
+
+</details>
+
+### Q2
+
+In two regions a category has proportions $0.1,0.7$, population weights $0.8,0.2$ and sample weights $0.3,0.7$. Calculate the two target proportions.
+
+<details>
+<summary>Show solution</summary>
+
+Population weighting gives $0.22$ and sample weighting $0.52$. Population inference still requires representativeness within each region.
+
+</details>
+
+### Q3
+
+A symmetric two-state chain has transition rate $q$ in either direction. Derive the probability of different endpoints and its short-branch approximation.
+
+<details>
+<summary>Show solution</summary>
+
+The jump count is Poisson with mean $q\Delta$. The probability of an odd count is $e^{-q\Delta}\sinh(q\Delta)=(1-e^{-2q\Delta})/2=q\Delta+O(\Delta^2)$.
+
+</details>
+
+### Q4
+
+A node age satisfies $P(T<2018\mid C,Y)=0.94$, where $C$ denotes a specified clade, and $P(C\mid Y)=0.70$. Find the posterior probability of joint support for the clade and the age bound.
+
+<details>
+<summary>Show solution</summary>
+
+The multiplication rule gives $0.658$. The MRCA of the tip set exists even when the set is not monophyletic. An analysis of its age should include those trees too.
+
+</details>
+
+### Q5
+
+A label $L$ used in March was divided into $L_1,L_2$ in April. How can we compare the two months?
+
+<details>
+<summary>Show solution</summary>
+
+If reclassification is possible, apply a common version and identify samples that cannot be relabeled. Otherwise combine the April labels into $L$ and compare only under the old definition.
+
+</details>
+
+# Further reading
+
+- Textbooks and reviews of phylodynamics and genomic epidemiology. Chapters 17–19 of \[Lemey et al., 2009b\] and Chapters 3 and 6 of \[Drummond and Bouckaert, 2015\] discuss heterochronous viral time trees, skyline coalescent models and biogeography. The following studies and reviews provide the methodological and ethical foundations for interpreting modern genomic surveillance of infectious diseases \[Grenfell et al., 2004\], \[Volz et al., 2013\], \[Grubaugh et al., 2019\], \[Villabona-Arenas et al., 2020\], \[World Health Organization, 2022\] and \[Hassler et al., 2023\].
+
+- The theory of coalescence/life-and-death dynamics and sampling correction: \[Volz et al., 2009\], \[Frost and Volz, 2010\], and \[Stadler et al., 2013\] provide a mathematical framework for understanding the dynamics of nonlinear infectious diseases and the concepts of coalescence/life-and-death patterns. \[Karcher et al., 2016\] It addresses issues related to preferential sampling biases. \[Lipsitch et al., 2010\] This paper also explains the use of negative control designs in epidemiological studies.
+
+- Propagation chain inference, structured coalescence, and real-time monitoring platforms: \[Didelot et al., 2014\] and \[Romero-Severson et al., 2014\] clearly distinguish between propagation trees and pathogen gene trees. \[Lemey et al., 2009a\], \[De Maio et al., 2015\], and \[Müller et al., 2018\] develop Bayesian phylogenetic methods that are similar to structured coalescence techniques. \[Sagulenko et al., 2018\], \[Hadfield et al., 2018\], and \[Turakhia et al., 2021\] create global real-time infrastructure for tracking the evolution of pathogens.

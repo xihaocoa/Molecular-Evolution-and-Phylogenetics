@@ -1,0 +1,177 @@
+---
+title: "Bacterial genome histories"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+# 17.1 Pan-genomes, horizontal transfer and clonality
+
+## Core and pan-genome accumulation curves
+
+In 2005, \[Tettelin et al., 2005\] it was discovered that various strains of Streptococcus agalactiae shared only approximately $80\%$ genes. Each time a new isolate was sequenced, dozens of previously unknown strain-specific genes were identified. This discovery led to the development of the concept of a “pan-genome” framework for understanding microbial genomes. The pan-genome of a bacterial species consists of three parts: (1) the core genome: a set of essential genes that are present in all strains of the species (or $\ge 95\%\text{--}99\%$). These genes are essential for basic metabolic processes and provide a basis for constructing phylogenetic trees at both the species-level and within species. (2) Accessory/dispensable genome: A set of genes that are present only in certain subpopulations or clinically isolated strains. These genes include genes related to the synthesis of capsular polysaccharides, antibiotic resistance genes, genes responsible for tolerance to heavy metals, and genes involved in adhesion to host tissues. (3) Strain-specific genes: Genes that are unique to a particular strain.
+
+After the addition of the $n$ st genome, the total number of families in the pan-genome is recorded as $G(n)$. Within a certain observation range, an exponential curve can be used as an empirical approximation. In the formula below, $\kappa>0$, the number of new families $\Delta G(n)=G(n)-G(n-1)$ can be approximated as the derivative of the curve. 
+
+$$
+G(n) = \kappa\, n^{\gamma}, \qquad \Delta G(n) \approx \kappa\gamma\, n^{-\alpha}\quad (\alpha = 1 - \gamma). \qquad (17.1)
+$$
+
+## Convergence of family accumulation curves
+
+When $0<\gamma<1$ occurs, the number of new additions decreases along with $n$. However, the total number remains unbounded according to the model. Do not confuse this cumulative number model with another parameterization where “the number of new additions follows a power law.” Let the average value of the $j$ rd newly introduced element be $cj^{-\alpha}$. Then, the total number of new additions involves the series $\sum_{j=1}^n cj^{-\alpha}$. The decreasing curve can be determined using integral convergence techniques. 
+
+$$
+\int_1^n x^{-\alpha}\,dx= \begin{cases} (n^{1-\alpha}-1)/(1-\alpha),&\alpha\ne1,\\ \ln n,&\alpha=1. \end{cases}
+$$
+
+ When $\alpha>1$ is satisfied, the series converges; when $\alpha=1$ is met, the series still diverges slowly. If negative exponents are directly applied to cumulative functions without constant terms, it will be predicted that the number of samples increases, while the number of families observed decreases. This violates the monotonicity property of unions. It’s difficult to distinguish between extremely slow growth and asymptotic stability with limited data. Both models can produce very different results when observed beyond the range of data available.
+
+### Example 17.1. The order of sampling
+
+The gene families in samples A, B, and C are respectively represented by $\{a,b,c\}$, $\{a,b,d\}$, and $\{a,b,c,e\}$. The intersection of these three sets is $\{a,b\}$, while the union of the three sets is $\{a,b,c,d,e\}$. When we add up the numbers of families in each sample, we get 3, 4, 5 respectively. If we add up the numbers of families in C, A, and B, we get 4, 4, 5 respectively. Finally, the union of the sets remains unchanged, but the order of the sets has changed. If the materials from the same region are placed at the top of the list, it’s possible that the early ranking only reflects the order of the samples.
+
+# 17.2 Horizontal movement and local ancestry
+
+The genetic information transmitted during bacterial division forms a vertical lineage of inheritance. Horizontal gene transfer refers to the transmission of genetic material across this direct parent-child relationship. In technical terms, natural transformation involves foreign free nucleic acids, transduction involves bacteriophages, and conjugation involves direct cell-to-cell communication. These terms describe the sources and pathways of genetic material. Homologous recombination describes the exchange of homologous sequences, which can overlap with the above classifications. It is not sufficient to simply assume a certain pathway based on the similarity of a sequence in two genomes.
+
+## Recombination, mutation ($r/m$) and the continuum of bacterial population structure
+
+Are bacteria truly asexual clones that follow a binary tree branching pattern, or are they actually mixed populations that undergo sexual recombination? \[Smith et al., 1993\] Through multi-site enzyme electrophoresis and linkage analysis, it was demonstrated that different bacterial species exist across a continuum of distributions, ranging from strictly clonal structures to epidemic clonal expansions, and finally to panmictic populations with free recombination. In modern whole-genome analyses, a key metric for quantifying this continuous spectrum is the ratio of the number of base substitutions caused by recombination and point mutations ($r/m$). In a common parameterization scheme, if $\rho/\theta$ represents the event intensity ratio, $\delta$ represents the average length of introduced mutations, and $\nu$ represents the average difference per position, then under the homogeneous approximation, $r/m=(\rho/\theta)\delta\nu$ can be considered. If there is a correlation between the length of mutations and the distance between them, it is necessary to take into account the expected value of the product (\[Didelot and Wilson, 2015\]).
+
+### Example 17.2. Events and resulting differences
+
+Abstractly, $N_r$ represents the number of import events, while $N_m$ represents the number of point change events. Each import contributes an average of $\bar d$ observable differences. If each point change contributes one difference and there are no duplicate hits, then the ratio of differences caused by recombination and mutation is approximately $(N_r/N_m)\bar d$. If two imports each bring about 12 differences, along with 8 additional point changes, then the ratio of events to differences would be $2/8=0.25$, and the ratio of differences to total changes would be $24/8=3$. In studies, the value $r/m$ tends to be closer to the latter category. It’s necessary to check the parameter definitions carefully when reading the information.
+
+#### Clusters of differences on a branch
+
+At the observation level, it can be seen that there are many discrepancies at different positions within a given continuous interval. The reasons for this may include issues related to data importation, varying local rates of change, difficulties in aligning homologous relationships, or errors in readings. It’s important to consider the entire chromosome as having the same history, rather than focusing solely on the clone background when answering different questions. When comparing trees in the literature, it’s necessary to specify which type of history the authors are attempting to estimate \[Croucher et al., 2015; Didelot and Wilson, 2015\].
+
+# 17.3 Ribosomal markers and sequence types
+
+Different markers serve as measuring tools with varying levels of precision. Their comparability across different species, their resolution in recent times, and their portability across various databases cannot necessarily be achieved by using the same marker for all purposes.
+
+![Bacterial genome histories · 103](../images/en-103.webp)
+
+**Figure 17.1** Ribosome markers and units for gene group typing. The resolution varies depending on the organism, reference database, and measurement range. The structures shown represent common arrangements; however, they cannot fully describe all organelles and specific groups of organisms.
+
+## Ribosomal markers 16S, 18S and ITS
+
+1.  16S rRNA is a commonly used marker for bacteria and archaea’s small subunit ribosomes. Common ribosomal transcription units include 16S, 23S, and 5S rRNA genes. The more conserved regions support comparative analysis based on genetic similarity, while those with greater variability help distinguish between some closely related groups of organisms. The copy number and resolution vary significantly among different groups of organisms \[Woese and Fox, 1977\].
+
+2.  18S rRNA is the RNA marker of the small subunit of the eukaryotic ribosome. It is often used to compare the closer relationships between fungi and various protists. The conserved sequence makes it easier to compare closely related groups, but it can also make it difficult to distinguish between some closely related species. Eukaryotic samples may also contain other ribosomal sequences from organelles and symbiotic microorganisms.
+
+3.  The Internal Transcription Spacer (ITS). In eukaryotic ribosomal units, ITS1 is located between 18S and 5.8S, while ITS2 is situated between 5.8S and 28S. Changes in these regions often occur faster than those in the mature rRNA coding regions. In fungal studies, ITS is widely used as a barcode \[Schoch et al., 2012\]. However, its ability to distinguish between species varies depending on the taxonomic group. Bacterial ribosomal genes also possess spacer regions. Therefore, simply using the abbreviation “ITS” is not sufficient to identify the species of the material.
+
+## Resolution of MLST, cgMLST and core-genome SNPs
+
+Figure 17.1 shows several types of markers. The differences between markers based on gene location and those based on individual base pairs will be discussed in the context of real-world research.
+
+- Classical multilocus sequence typing (MLST) uses seven conserved, single-copy housekeeping genes distributed across the bacterial chromosome \[Maiden et al., 1998\]. Approximately $450\text{--}500\ \mathrm{bp}$ per locus gives a total of about $3.5\text{ kb}$. A difference of even one nucleotide at a locus defines a distinct integer allele identifier. The ordered tuple of seven identifiers defines a sequence type (ST). The specific number of gene loci and the definition of cloning complexes depend on the specific typing scheme used.
+
+- Core and whole genome multilocus sequence typing (cgMLST and wgMLST). Genome sequencing allowed the extension of gene-by-gene allele numbering to thousands of single-copy genes \[Maiden et al., 2013\]. Examples include schemes of 1,701 loci in Listeria, 3,002 in Salmonella enterica and 2,891 core loci in the Mycobacterium tuberculosis complex \[Kohl et al., 2018\]. Before comparing allele profiles, it is necessary to ensure that the list of loci, definitions of alleles, and versions are consistent. wgMLST can also include additional loci that are variable in nature.
+
+- Core SNP differences. Maintaining differences at each comparable position allows for more detailed information than just allele numbers. Only retaining the variable columns will change the distance denominator. The selection criteria for variant sites also affect the likelihood, as described in Chapter 2.
+
+| Input      | Comparison unit                        | Limitation                                                 |
+|:-----------|:---------------------------------------|:-----------------------------------------------------------|
+| 16S or 18S | Homologous small-subunit rRNA columns  | A conserved region cannot establish genome identity        |
+| Fungal ITS | Ribosomal repeat spacers               | Copy variation, reference coverage and variable resolution |
+| MLST       | Allele IDs at specified loci           | Numerical differences between IDs carry no distance units  |
+| cgMLST     | Core allele profile                    | Match schemes and comparable locus counts                  |
+| Core SNPs  | Variable columns of comparable regions | Missingness, ascertainment and recombination               |
+
+# 17.4 Two lines of dating evidence in the tuberculosis complex
+
+## Clonal structure and deep dating
+
+Many modern samples of the Mycobacterium complex exhibit significant clonal structure \[Gagneux, 2018\]. This phenomenon facilitates the understanding of the core components within a common framework. However, the low rate of external recombination observed in other bacteria does not necessarily mean that the probability of external exchanges is zero throughout all historical periods and at all genetic locations. Some early studies focused on the geographical patterns of host migration and bacterial lineages, proposing explanations that relate to the migration of modern humans out of Africa, with dates ranging from tens of thousands of years ago \[Comas et al., 2013\]. Other studies utilized ancient genomes with accurate dating methods, leading to estimates that are much younger and related to the Neolithic period \[Sabin et al., 2020\]. The differences between these two results are useful for reviewing the issues related to the unreliability of rates and timing in Chapter 5. It’s not appropriate to simply use one of these numbers as a definitive date for the origin of humans.
+
+## Independent evidence for dates
+
+If we can determine the age of a microbial node based on a certain population migration event, and later find that this age matches the time of the migration, then this match cannot be considered as independent evidence. Independent historical samples can alter the structure of the evidence. Nevertheless, it is still necessary to carefully verify each aspect, such as the scope and duration of the ancient samples, the clock model used, the lineages involved, and the definition of common ancestors.
+
+## Conservation and convergence
+
+\[Comas et al., 2010\] Genetic variations were compared between human T cell epitopes and other regions. It was reported that certain epitope sets exhibit high levels of conservation. Conservation can be related to functional constraints, the composition of sample lineages, and the way known epitopes are selected. However, this cannot be used as a sole explanation for adaptation. It is important to determine whether this conservation is due to a single ancestral mutation, or if multiple independent branches have contributed to this phenomenon. The frequency of such phenomena depends on the reliability of root analysis, ancestral inference, and the shared tree structure.
+
+# 17.5 Missing characters and distance
+
+## Missed annotations shrink the strict core
+
+Assume that a certain family actually exists in all samples. In each genome, there is a probability of $s$ that it is correctly recorded. If all families are required to be recorded, then the probability that a true core family will be identified as part of the observed core set is $s^n$. Let $s=0.99$ be the parameter representing this probability. At $n=10$, the probability is 0.904; at $n=100$, it drops to 0.366. This example shows that the decline in the strict intersection value can be due to both the addition of new diversity and the accumulation of measurement errors. 
+
+$$
+P(\text{recorded at least once }k\text{ events})= \sum_{j=k}^n \binom nj s^j(1-s)^{n-j}.
+$$
+
+ Relaxing the definition can reduce the impact of omissions, and at the same time, it allows for the inclusion of some families that are not commonly present. If omissions are related to specific batches, then the above independent binomial model becomes insufficient. When interpreting graphs related to the number of core genes and sample size, it’s important to ensure that the definitions used for family segmentation and omissions are consistent.
+
+## Pairwise deletion and the triangle inequality
+
+Look at a set of artificial characters used solely for illustration purposes. The question mark is missing, and columns where individual elements have been removed cannot be compared with each other.
+
+| Record | Position 1 | Position 2 | Position 3 |
+|:-------|:-----------|:-----------|:-----------|
+| A      | 0          | ?          | 0          |
+| B      | 0          | 0          | ?          |
+| C      | ?          | 0          | 1          |
+
+A and B can only be compared in the 1st column, with a difference of 0. C and B can only be compared in the 2nd column, with a difference of 0 as well. A and C can only be compared in the 3rd column, with a difference of 1. Therefore, on the respective denominators, $d_{\text{AC}}=1>d_{\text{AB}}+d_{\text{BC}}=0$. A tree with a non-negative branch length cannot accurately represent the relationships among these three elements. If we switch to a global deletion approach, then no columns will remain, and thus the calculated distances cannot be set to 0.
+
+## Comparing typing tables with trees
+
+The same sequence type can occur at multiple positions within a tree. This phenomenon is caused by factors such as limited marker resolution, repeated occurrences of similar states, differences in local history, or data errors. Conversely, a group of closely related samples on a tree can also have multiple different identifiers. When using a specified tree and a set of markers, it is necessary to determine whether each label has complete observations. Only then can we determine whether the differences in gene content and core positions belong to the same information layer. If two different solutions share the same number, then these solutions will be considered as belonging to the same category. This will render subsequent statistical analyses meaningless.
+
+# Chapter summary
+
+The classification of individual markers is based on distances measured in different units, such as distances in relation to seat numbers and core base distances. Ancient genomes provide evidence for different patterns of host history.
+
+# R · Increments and accumulation
+
+```{r demo-ch17, echo=TRUE}
+n <- c(10,100,1000,10000)
+data.frame(n, last=1/n, total=sapply(n,function(k) sum(1/seq_len(k))))
+```
+
+# Exercises and worked solutions
+
+### Q1
+
+If $\Delta G(n)\propto1/n$, does the number of new observations tending to zero imply a finite limit for the cumulative count?
+
+<details>
+<summary>Show solution</summary>
+
+No. The harmonic series diverges and the cumulative total grows approximately as $\ln n$.
+
+</details>
+
+### Q2
+
+Do identical sequence types imply identical genetic material throughout the genome?
+
+<details>
+<summary>Show solution</summary>
+
+Only the reliably observed allele identifiers in the defined scheme agree. Other genomic regions may differ.
+
+</details>
+
+### Q3
+
+If 50 tips share one state, must at least 50 changes have occurred?
+
+<details>
+<summary>Show solution</summary>
+
+No. All descendants could inherit one change in a shared ancestor.
+
+</details>
+
+# Further reading
+
+For details on the measurement units used in classification, please refer to \[Maiden et al., 2013\]. For comparisons of chronological evidence, please refer to the chronological evidence in \[Comas et al., 2013; Sabin et al., 2020\].

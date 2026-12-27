@@ -1,0 +1,145 @@
+\chapter*{Biological foundations}
+\runhead{Biological foundations}
+\section*{1. Genetic material and gene expression}
+
+Molecular evolution studies how genetic information passes from one generation to the next and how it changes along the way. A nucleic acid sequence records the order of nucleotides. A protein sequence records the order of amino acid residues. To relate the two, we need the coding region, the reading frame and the genetic code.
+
+\subsection*{Nucleotides and strand orientation}
+
+A nucleotide consists of a nitrogenous base, a five-carbon sugar and a phosphate group. The four common bases in deoxyribonucleic acid (DNA) are adenine (A), guanine (G), cytosine (C) and thymine (T). Ribonucleic acid (RNA) usually contains uracil (U) in place of thymine. A and G are purines. C, T and U are pyrimidines.
+
+Adjacent nucleotides are joined by $3'$–$5'$ phosphodiester bonds. Sequences are conventionally written from $5'$ to $3'$. The strands of double-stranded DNA run in opposite directions, with A paired to T and G to C. For example, the strand complementary to $5'$-AGTC-$3'$ is $3'$-TCAG-$5'$. Writing that strand from $5'$ to $3'$ gives the reverse complement, $5'$-GACT-$3'$.
+
+\subsection*{Genes, coding sequences and the genetic code}
+
+A gene is a unit of inheritance that produces functional RNA or a protein. During transcription, RNA is synthesized using the template strand. The unprocessed transcript follows the base order of the nontemplate strand across the transcribed region, with U in RNA in place of T in DNA. In mature eukaryotic messenger RNA, the coding sequence may join portions of several exons.
+
+During translation, the ribosome reads successive triplet codons in a defined reading frame. Of the $4^3=64$ codons in the standard genetic code, 61 specify amino acids and three signal termination. More than one codon can specify the same amino acid. This property is called degeneracy of the genetic code.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig001.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure I-1} Nucleotides, codons and amino acids in a continuous coding sequence\end{minipage}\par\medskip
+
+\subsection*{Mapping nucleotide and amino acid coordinates}
+
+Number the first nucleotide of the first complete codon as 1. For nucleotide $j$, divide $j-1$ by 3. The integer quotient counts the complete codons before this nucleotide. The remainder gives its offset from the first position within its codon. The codon number $c$ and the position within that codon $r$ are therefore 
+\eqline{c=\left\lfloor\frac{j-1}{3}\right\rfloor+1,\qquad r=((j-1)\bmod 3)+1,\qquad j=3(c-1)+r .}
+ In Figure I-1, nucleotide 8 occupies the second position of codon 3. Changing T to C at nucleotide 6 converts GCT to GCC. Both encode alanine. These coordinate formulas assume an uninterrupted coding sequence with a known reading frame. Introns, protein processing and alignment gaps require separate coordinate maps.
+
+\section*{2. Homology and sequence alignment}
+
+\subsection*{Homology, identity and similarity}
+
+Homology is a relationship of common ancestry between sequences or structures. Genes whose divergence traces to speciation are orthologs. Genes whose divergence traces to duplication are paralogs. The distinction depends on the event at which the two copies diverged in the gene tree [Fitch, 1970].
+
+Sequence identity is the fraction of comparable positions with identical characters. Sequence similarity can also account for the relatedness of distinct characters through a substitution scoring matrix. Identity can provide evidence of homology, but homology itself is not a percentage.
+
+\subsection*{Alignment matrices and position indices}
+
+Suppose $n$ sequences form $L$ columns after alignment. Write the alignment matrix as $X=(x_{i\ell})_{n\times L}$, with $i$ indexing sequences and $\ell$ indexing columns. Each column represents positions hypothesized to be homologous. A gap is written \texttt{-} and an unknown nucleotide N. Distinguishing insertions from deletions generally requires an ancestral state or outgroup information.
+
+Table I-1. Example of a sequence alignment with gaps and unknown bases
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-12\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.19155\tabwidth}>{\raggedright\arraybackslash}p{0.16169\tabwidth}>{\raggedright\arraybackslash}p{0.16169\tabwidth}>{\raggedright\arraybackslash}p{0.16169\tabwidth}>{\raggedright\arraybackslash}p{0.16169\tabwidth}>{\raggedright\arraybackslash}p{0.16169\tabwidth}}
+\toprule
+\color{teal}\bfseries Sequence and column & \color{teal}\bfseries 1 & \color{teal}\bfseries 2 & \color{teal}\bfseries 3 & \color{teal}\bfseries 4 & \color{teal}\bfseries 5 \\
+\midrule
+\endhead
+\bottomrule\endfoot
+A & A & C & G & T & A \\[2pt]
+B & A & \cellcode{-} & G & C & A \\[2pt]
+C & A & C & N & T & A \\[2pt]
+\end{longtable}
+\endgroup
+
+\subsubsection*{Example I-1 Converting alignment coordinates}
+
+In Table I-1, sequence B is AGCA before alignment. Its third nucleotide C appears in column 4 of the alignment. If column $\ell$ contains a nongap character, its original coordinate equals the number of nongap characters in columns 1 through $\ell$. Treating gaps and unknown bases as missing leaves three matches in four comparable positions between A and B, giving identity $3/4=75\%$.
+
+\subsection*{Ambiguity codes and conditional likelihood}
+
+In a four-state model ordered A, C, G, T, R represents A or G and Y represents C or T. Coding only for compatibility with the observation, we can represent resolved, ambiguous and unknown bases as follows 
+\eqline{\boldsymbol{\ell}_{\mathrm A}=(1,0,0,0),\quad \boldsymbol{\ell}_{\mathrm R}=(1,0,1,0),\quad \boldsymbol{\ell}_{\mathrm N}=(1,1,1,1).}
+ Each component gives the likelihood contribution of the observation conditional on a particular true state. The components need not sum to one. In a model with explicit measurement error, the corresponding observation probabilities can replace the compatibility indicators.
+
+\subsection*{Recursion for global alignment}
+
+Let $F(i,j)$ be the optimal global alignment score for prefixes of lengths $i$ and $j$. Let $s(x_i,y_j)$ score a pair of characters and $g>0$ be the penalty per gap. The three possible types of final column give the recurrence [Needleman and Wunsch, 1970] 
+\eqline{F(i,j)=\max\{F(i-1,j-1)+s(x_i,y_j),\ F(i-1,j)-g,\ F(i,j-1)-g\}.}
+ The boundary conditions are $F(0,0)=0$, $F(i,0)=-ig$ and $F(0,j)=-jg$. If both sequences start with A and the match score and gap penalty are both 2, then $F(1,1)=\max\{2,-4,-4\}=2$.
+
+\section*{3. Molecular variation and sequence polymorphism}
+
+\subsection*{Mutations, substitutions and differences}
+
+A mutation is a change in genetic material. Changes between two purines or two pyrimidines are transitions. Changes between a purine and a pyrimidine are transversions. In a coding region, a codon change is synonymous if it preserves the encoded amino acid and nonsynonymous if it changes that amino acid. This classification concerns the genetic code. It does not determine the effect on fitness.
+
+In population genetics a substitution often means that a new allele replaces the ancestral allele in a population. Phylogenetic substitution models describe changes of state along lineages. Observed sequence differences compare endpoints. A site that undergoes $\mathrm{A}\to\mathrm{G}\to\mathrm{A}$ changes twice on the path but contributes zero differences between the endpoints.
+
+\subsection*{Column patterns and their information content}
+
+Fix the sample order. The vector of states down one alignment column is its site pattern. A column is constant when all states agree and variable when two or more states occur. A parsimony-informative site contains at least two states each occurring at least twice. At a biallelic site, a state that occurs only once defines a singleton.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig002.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure I-2} State distribution in columns 33–40 of an alignment of four simulated moss specimens\end{minipage}\par\medskip
+
+\subsubsection*{Example I-2 Comparing all sites with variable sites}
+
+The complete alignment in Figure I-2 contains 40 columns. The first 32 are constant, with eight occurrences of each constant pattern for A, C, G and T. Columns 33–36 each have two states represented twice. Columns 37–40 are singletons. Thus eight sites are variable and four are parsimony-informative.
+
+Specimens A and B differ only in columns 37 and 38. Dividing by all comparable sites gives $2/40=0.05$. Restricting the denominator to variable sites gives the conditional proportion $2/8=0.25$. The latter depends on the rule used to select sites.
+
+Specimens A and C differ in columns 33–37 and 39, giving $6/40=0.15$ over all sites. If the base for A at column 37 is unknown, pairwise deletion removes one comparable position and one difference, giving $5/39$. When different pairs use different sets of sites, report the denominator with each distance.
+
+\section*{4. Genotypes, allele frequencies and diversity}
+
+\subsection*{Units of analysis in population genetics}
+
+A locus is the genomic position of a gene or marker. Alleles are alternative forms at a locus. An individual’s genotype describes its genetic composition at one or more loci. Ploidy counts the sets of chromosomes in a cell. A haplotype records the alleles at several sites on the same genetic copy. A diploid multilocus genotype need not determine the two haplotypes uniquely.
+
+Consider two heterozygous loci. Genotype $AaBb$ can consist of haplotypes $AB$ and $ab$, or of $Ab$ and $aB$. The arrangement of alleles on the same chromosome is called haplotype phase.
+
+\subsection*{Allele frequency and observed heterozygosity}
+
+Consider a biallelic autosomal locus in $n$ diploid individuals. Let the counts for the three genotypes be $n_{AA}$, $n_{Aa}$ and $n_{aa}$. If both copies can be called in every individual, the sample frequency of A $\hat p$, the proportion of individuals carrying A $\hat c$ and the observed heterozygosity $H_O$ are 
+\eqline{\hat p=\frac{2n_{AA}+n_{Aa}}{2n},\qquad \hat c=\frac{n_{AA}+n_{Aa}}{n},\qquad H_O=\frac{n_{Aa}}{n}.}
+
+Table I-2. Counting genotypes and alleles in a diploid sample
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-8\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.23928\tabwidth}>{\raggedright\arraybackslash}p{0.25357\tabwidth}>{\raggedright\arraybackslash}p{0.25357\tabwidth}>{\raggedright\arraybackslash}p{0.25357\tabwidth}}
+\toprule
+\color{teal}\bfseries Genotype & \color{teal}\bfseries Individuals & \color{teal}\bfseries Copies of A & \color{teal}\bfseries Copies of a \\
+\midrule
+\endhead
+\bottomrule\endfoot
+\cellmath{AA} & 1 & 2 & 0 \\[2pt]
+\cellmath{Aa} & 2 & 2 & 2 \\[2pt]
+\cellmath{aa} & 1 & 0 & 2 \\[2pt]
+Total & 4 & 4 & 4 \\[2pt]
+\end{longtable}
+\endgroup
+
+The four individuals in Table I-2 contribute eight copies in total, giving $\hat p=4/8=0.5$, $\hat c=3/4=0.75$ and $H_O=2/4=0.5$. If the sample instead contains two $AA$ and two $aa$ individuals, $\hat p$ remains 0.5 while $H_O$ falls to zero.
+
+\subsection*{Random union of gametes and expected heterozygosity}
+
+Suppose two gametes combine independently and each carries A with probability $p$ and a with probability $q=1-p$. Two mutually exclusive combinations produce a heterozygote, giving 
+\eqline{P(AA)=p^2,\qquad P(Aa)=pq+qp=2pq,\qquad P(aa)=q^2 .}
+ The three genotype frequencies sum to $(p+q)^2=1$ and form the Hardy–Weinberg proportions. For multiple alleles with frequencies $p_i$, the probability that two independently drawn copies differ is $H_E=1-\sum_i p_i^2$ [Hartl and Clark, 2007].
+
+\subsection*{Sampling without replacement}
+
+Draw two of the eight copies in Table I-2 without replacement. The probability that they differ is 
+\eqline{\frac48\frac47+\frac48\frac47=\frac47.}
+ More generally, for a sample of $m>1$ copies the probability is $\frac{m}{m-1}(1-\sum_i\hat p_i^2)$. The correction arises because only $m-1$ copies are available at the second draw. Interpreting this quantity as an unbiased estimate of population diversity also requires independent random sampling.

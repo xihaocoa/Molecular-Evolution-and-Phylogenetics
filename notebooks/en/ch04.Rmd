@@ -1,0 +1,1037 @@
+---
+title: "Phylogenetic inference"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+Given an alignment of $n$ taxa and $L$ homologous sites represented by $Y=(y_{ij})$, phylogenetic reconstruction infers a discrete topology $T$, continuous branch length vector $\boldsymbol{b}$ and substitution model parameters $\theta$ \[Felsenstein, 2004; Yang, 2014\]. The number of labeled unrooted binary trees grows as a double factorial $(2n-5)!!$. For $n=10$ there are already $2{,}027{,}025$ trees and for $n=50$ more than $10^{74}$. Exhaustive search quickly becomes infeasible \[Semple and Steel, 2003; Warnow, 2017\]. Four broad approaches to phylogenetic inference have emerged over the past half century. Distance methods compress the alignment to pairwise distances and construct a tree by greedy merging in polynomial time \[Saitou and Nei, 1987\]. The concept of maximum parsimony (MP) refers to the minimum number of evolutionary changes required to explain the observed character states \[Fitch, 1971; Sankoff, 1975\]. The maximum likelihood method involves using dynamic programming algorithms to accurately compute the sums over all unobserved internal ancestor states, thereby maximizing the probability of generating the observed data under the given model \[Felsenstein, 1981\]. Bayesian inference (BI) involves leveraging prior distributions and using Markov Chain Monte Carlo methods to sample the joint posterior distribution of tree topologies and continuous parameters \[Huelsenbeck and Ronquist, 2001; Yang, 2014\]. This chapter presents precise, computable examples and complete pruning calculations, revealing the optimization objectives, algorithm complexity, statistical consistency boundaries, and uncertainty measures associated with the four paradigms.
+
+# 4.1 Distances and the number of trees
+
+As the number of taxonomic units increases to $n$, the total number of possible topologies for rooted binary phylogenetic trees explodes exponentially according to the factorial function $(2n-5)!!$ (exceeding $2.2\times 10^{20}$ at $n=20$). This makes exhaustive searches completely infeasible for medium to large-scale datasets \[Felsenstein, 1978b; Felsenstein, 2004\]. The distance-matrix-based tree construction method involves compressing multiple sequence alignments into $\binom{n}{2}$ pairs of evolutionary distances. Then, using polynomial-time clustering methods or minimum evolution criteria, it is possible to quickly reconstruct the rooted tree \[Saitou and Nei, 1987; Gascuel and Steel, 2006\]. This section establishes the geometric dimensions of the joint parameter space of discrete topologies and continuous branch lengths. It also provides a rigorous derivation of the matrix-star decomposition theorem for the Neighbor-Joining method $Q$, along with the conditions under which this decomposition is statistically consistent \[Atteson, 1999\].
+
+## The parameter space and its topology count
+
+Let $Y=(y_{ij})$ represent the alignment, row index $i$ indicates the tip, while column index $j$ denotes the homologous position. The tree topology $T$ describes which-tip sets are connected by the same edge. The branch length vector $\boldsymbol b$ measures the evolutionary magnitude of each edge. Parameters $\theta$ include mutation rates, equilibrium frequencies, or inter-site heterogeneity. In phylogenetic methods, divergence often begins with the input data: the distance method compresses distances between leaf pairs, while parsimony approach preserves character patterns and minimizes the cost of changes. Maximum likelihood and Bayesian methods, on the other hand, require a probability model for character transitions along branches. For reversible stationary substitution models, sequence likelihoods are typically calculated without considering unrooted relationships. The computational roots chosen for pruning trees do not automatically become ancestral nodes with historical significance.
+
+### Proposition 4.1 Counting labeled binary trees with and without roots
+
+$n$ The number of rooted binary trees with labeled tips is $(2n-5)!!$. In a rooted binary tree with $n-1$ leaves, when adding a new leaf, one of the $2n-5$ edges must be selected. A new node is created, and the new leaf is attached to it. Thus, the total number of trees ranges from $n-1$ to $n$ multiplied by $2n-5$. There are only 3 types of four-tip trees, while there are already $11!!=10\,395$ types of eight-tip trees. In each topology, there can be an infinite number of sets of branch lengths. This explains why finding the tree with the highest likelihood, given a given tree structure, and finding a tree where the likelihood is maximized, are two problems with significantly different complexities.
+
+## Distance matrices and neighbor joining
+
+The distances between the four hypothetical species are defined as follows, with units being the same evolutionary length units. If it is desired for all values to fall within the range of shallow divergence, then each entry can be multiplied by $0.01$. All subsequent topological conclusions remain unchanged in this case. 
+
+$$
+D=\begin{pmatrix}0&7&3&8\\7&0&8&13\\3&8&0&7\\8&13&7&0\end{pmatrix}, \qquad \text{tip order }A,B,C,D.
+$$
+
+ A distance matrix is additive if each pairwise distance equals the sum of nonnegative edge lengths on a tree path. For four tips with true split $AB\mid CD$, the three pairing sums satisfy 
+
+$$
+d_{AB}+d_{CD}< d_{AC}+d_{BD}=d_{AD}+d_{BC}
+$$
+
+ (When the internal branch length is zero, all three values are equal.) This is because the two larger branches involve two traversals of the internal edge. In this case, the three values are $14,16,16$; thus, the internal edge length becomes $(16-14)/2=1$, and the branch splits into $AB\mid CD$. However, the matrix’s smallest element $d_{AC}=3$ crosses the internal edge. Even if two very short branches do not form a single branch, they can still bring the two species closer to each other in terms of numerical values.
+
+### Definition 4.1 UPGMA and ultrametric distances
+
+UPGMA combines the two clusters with the smallest average distance between steps $U,V$. The height of the new node is set to $d(U,V)/2$, and the distance to the other cluster $W$ is updated accordingly: 
+
+$$
+d(U\cup V,W)=\frac{|U|\,d(U,W)+|V|\,d(V,W)}{|U|+|V|}.
+$$
+
+ The weight is determined by the number of original leaves within each cluster. This differs from the algorithm that divides two clusters equally. If the height of node $U,V$ is non-zero, the new branch length should be calculated by subtracting the height of the corresponding sub-cluster from the node’s height. This algorithm produces a hypermetric rooted tree, which is suitable for situations where sampling is performed simultaneously, and where hypermetric properties are maintained over time. Applying this algorithm to the example above involves merging nodes $A,C$ first, resulting in a height of $1.5$. The new distances between nodes $B$ and $D$ are both equal to $7.5$. The first merge already differs from the actual splitting process. Even if there is no error in the distance itself, incorrect constraints can still alter the tree structure.
+
+### Proposition 4.2 Consistency of the neighbor-joining $Q$ criterion for additive distances
+
+When there is still $m$ active nodes, set $r_i=\sum_k d_{ik}$. The neighbor joining method \[Saitou and Nei, 1987\] will be used to select the appropriate nodes. 
+
+$$
+Q_{ij}=(m-2)d_{ij}-r_i-r_j
+$$
+
+ The smallest pair. Intuitively, this criterion compensates for members that are far away from other leaves. Its theoretical basis lies in the tree length criterion, and under additive distances, the corresponding topology can be restored. Let the selected member be $i,j$, and the common neighbors be $U$. The formulas for the two new branches and updates are as follows: 
+
+$$
+b_{iU}=\tfrac12 d_{ij}+\frac{r_i-r_j}{2(m-2)},\quad b_{jU}=d_{ij}-b_{iU},\qquad d_{Uk}=\tfrac12(d_{ik}+d_{jk}-d_{ij}).
+$$
+
+ In this example, there is $r=(18,28,18,28)$, and $Q_{AB}=Q_{CD}=-32$. All other pairs are $-30$. When $AB$ is chosen, $b_{AU}=1,b_{BU}=6$ results, and $d_{UC}=2,d_{UD}=7$ is obtained. The three-tip structure $U,C,D$ has a tri-center $V$ that satisfies $b_{UV}+b_{CV}=2$, $b_{UV}+b_{DV}=7$, and $b_{CV}+b_{DV}=7$. The solution is $b_{UV}=1,b_{CV}=1,b_{DV}=6$. In this case, if $CD$ is chosen first, the resulting rooted tree remains the same. Real-world data may contain errors, and sometimes negative algebraic branch lengths may be obtained. Directly truncating to zero will cause changes in the path fitting. Please indicate the method used during reporting.
+
+Figure 4.1 illustrates, through the calculation of the complete values using a five-leaf non-uniform velocity addition distance matrix, why the Nearest Neighbor method does not simply merge the pair of classification units with the smallest original distances. Instead, it accurately identifies true unrooted topological neighbors by minimizing the criterion $Q_{ij}$ adjusted for net divergence.
+
+![Phylogenetic inference · 31](../images/en-031.webp)
+
+**Figure 4.1** The neighbor-joining method involves using a $Q$ matrix criterion and additive tree branch length inversion techniques. This demonstration demonstrates the first iteration of the neighbor-joining method, based on a distance matrix derived from five plant teaching samples. (a) Although the pair with the smallest original distance is $(D,E)$ ($d_{DE}=3$), after deducting the total divergence from each tip to the remaining nodes $r_i$, the modified neighbor-joining matrix $Q_{ij}=(n-2)d_{ij}-r_i-r_j$ achieves a unique global minimum value $Q_{AB}=-50$ at $(A,B)$. (b) Reduce $A,B$ to new internal nodes, and use the branching length formula to determine the lengths of the unequal-length branches $2$ and $3$. After iterative processing, the rooted tree accurately reproduces all ten pairs of original leaf-to-leaf distances. This approach overcomes the problem of topological misjudgment that occurs in UPGMA-based clustering methods when the processing speeds differ between nodes.
+
+# 4.2 Parsimony and long branches
+
+Maximum parsimony (MP) applies Occam’s razor by seeking the topology that explains an observed alignment with the fewest changes of character state \[Fitch, 1971; Sankoff, 1975\]. The unweighted Fitch recursion and weighted Sankoff algorithm are efficient. Parsimony does not explicitly model the dependence of parallel changes and reversals on branch length. This section demonstrates the intersection-and-join algorithm proposed by Fitch, along with the recursive approach used in Sankoff’s cost matrix formulation. We also provide a rigorous proof of the asymptotic statistical inconsistency of the maximum parsimony within the four-leaf asymmetric evolution rate space (Felsenstein region). This phenomenon refers to the phenomenon where, as the sequence length approaches infinity, the system tends to converge towards a wrong topological structure with a probability of $1$. This phenomenon is known as the Long-Branch Attraction (LBA) phenomenon \[Felsenstein, 1978a; Susko and Roger, 2021\].
+
+## Maximum parsimony and set recursion
+
+For the given tree $T$, the minimal score for the $j$ nd column is 
+
+$$
+s_j(T)=\min_{\mathbf a}\sum_{(u,v)\in E(T)}c(a_u,a_v),\qquad S(T)=\sum_j s_j(T).
+$$
+
+ $\mathbf a$ Traverse the ancestor states that match the observations at the tips. $c$ This represents the cost of transitioning to the desired state. The Fitch algorithm \[Fitch, 1971\] calculates the state of two child nodes by merging them from the tip towards the root. If the intersection set is non-empty, simply take the intersection without increasing the number of steps. If the intersection set is empty, take the union set and add one more step. The resulting sequence represents the minimum number of steps required. The internal sets have not yet been assigned states to all ancestors. In cases of tie-breaking situations, there may be multiple ancestors that are equally simple and require the same assignment of states.
+
+### Example 4.1 Fitch scores for six binary characters on four taxa
+
+In the two-state alignment, there are three columns: $0011$, one column $0101$, and two columns each containing a single instance with a deviation character. For split cases $AB\mid CD$, each column $0011$ retains its corresponding state on both sides, requiring only one transition across the internal branches. Column $0101$ needs to change on both sides, requiring two steps. Each instance requires one step. The total number of steps for the three trees is therefore $3(1)+1(2)+2=7$, $3(2)+1(1)+2=9$, $3(2)+1(2)+2=10$, with the order being $AB\mid CD,AC\mid BD,AD\mid BC$. If the same pattern appears in three identical columns, it will only be counted once. The weight can be adjusted accordingly. When compressing in unique mode, it is necessary to keep track of the number of times each pattern appears in the original alignment.
+
+#### The short-edge limit
+
+If two long branches that are not adjacent to each other accumulate many different states over time, then parallel changes and reversals can result in the ends of these branches ending up in the same state. The simplicity criterion only considers how many steps are required to reach the final state, and does not assign different probabilities to paths based on the likelihood of replacing long and short branches. In some parameter regions, even when the number of independent sites approaches infinity, the system still tends to prefer incorrect topologies (long branch attraction). With a probability model, repeated changes can be taken into account. However, if the model is severely misconfigured or if sampling lacks key short branches, the likelihood may also be incorrect. The choice of method must be determined in conjunction with the alignment mode, branching rate differences, and missing value distributions.
+
+Figure 4.2 illustrates, through a four-leaf six-column alignment, the recursive rules for determining the intersection and union of Fitch sets without maximum parsimony constraints. It clearly shows that only those parsimony-informative sites that occur at least twice in at least two different states can lead to differences in the number of steps required for reduction between different four-leaf topologies.
+
+![Phylogenetic inference · 32](../images/en-032.webp)
+
+**Figure 4.2** Comparison of the maximum parsimony Fitch state set with the number of candidate topological steps involved. (a) A four-species teaching nucleotide alignment matrix with 6 sites. The first column (C, C, A, A) represents sites that have parsimonious information. (b) On the topology $AB\mid CD$, apply Fitch’s recurrence to site 1: The intersection of the left and right subtree states is non-empty (specifically, $\{\mathrm{C}\}$ and $\{\mathrm{A}\}$). Since the intersection at the root node is empty, we take the union $\{\mathrm{A,C}\}$. This results in a total of $1$ steps of substitution. The cumulative number of steps for column 6 is $6$. (c) On the alternative topology $AC\mid BD$, both internal nodes require a union at a cost of $1$ step each. Site 1 requires $2$ changes, raising the total over six columns to $8$. Parsimony therefore favors $AB\mid CD$.
+
+## Weighted parsimony and Sankoff recursion
+
+The classic Fitch algorithm records the transitions between different states as one step. For states that follow a natural sequence, such as “unformed, initially formed, fully formed”, transitioning from the initial state to the final state may require a higher cost compared to transitions between adjacent states. Sankoff’s recurrence relation allows for the arbitrary specification of the transition cost matrix $C=(c_{ij})$. First, define $V_v(i)$ as the minimum cost for the subtree below a given node $v$, when the state of that node is fixed at $i$. If the leaf is confirmed to be in state $j$, then $V_v(j)=0$. For other states, they are denoted as $+\infty$. If the specimen can only be classified under $\{0,1\}$, then both values can be set to zero, leaving uncertainty intact. For nodes with multiple sub-nodes, the process is repeated accordingly. 
+
+$$
+V_v(i)=\sum_{u\in{\mathrm{children}}(v)}\min_j\{c_{ij}+V_u(j)\}.
+$$
+
+ Once the state of the parent node is determined, each subtree has its own optimal choice. Since the subtrees do not share any edges, the costs can be added together after making independent choices. The lowest cost at the root is $\min_i V_r(i)$. If the root state has external constraints, the cost should be minimized among all allowed states. The optimal value is determined by calculations from the leaves to the root. To determine exactly where the change occurs, it’s necessary to trace back from the root to the leaves, keeping track of all equally optimal states.
+
+### Example 4.2 Sankoff recursion with unequal transition and transversion costs
+
+A three-tip plant tree is $((A,B),C)$ with observations $(0,2,2)$. Set $c_{ij}=|i-j|$. At the ancestor $u$ of $A,B$, the minimum costs for all three states equal 2. Assigning state 0 to root $r$ costs 2 toward $u$ and another 2 toward $C$, for a total of 4. States 1 and 2 give totals 3 and 2. Trace back from root state 2 to obtain the minimum at $u=2$. Although $u$ allows three optimal states within isolated subtrees, this condition is violated when the overall optimal solution requires considering the edge costs between it and its parent node. By choosing only one of the local optima at each internal node, it becomes easy to achieve a configuration that is not globally optimal.
+
+#### Asymmetric costs and the root
+
+If researchers believe that a certain structure cannot be restored after it has been completely lost, they can use asymmetric costs or state constraints. In this case, the costs involved in moving from state $i$ to $j$ may differ from those involved in moving from state $j$ to $i$. For the same rooted graph, choosing different roots can change the direction of certain branches, thereby affecting the minimum cost involved. Such processes must be supported by independent reasons. Indicating whether each row of the cost matrix represents ancestors or descendants is also more reproducible than simply writing “using weighted parsimony”. Changing the hard constraints from infinite to a finite number essentially allows for rare reversals. By comparing whether the optimal topology changes as a result of this decision, we can determine how much the results depend on the assumption of irreversibility.
+
+#### The tropical semiring and sum–product recursion
+
+Assign total cost $E(\mathbf x)$ to state assignment $\mathbf x$ and define the weights of all feasible configurations by $\exp[-\beta E(\mathbf x)]$. If the minimum cost is $E_\star$ and $m$ configurations attain it, then 
+
+$$
+-\beta^{-1}\log\sum_{\mathbf x}e^{-\beta E(\mathbf x)} =E_\star-\beta^{-1}\log\!\left(m+\sum_{E>E_\star}e^{-\beta(E-E_\star)}\right) \longrightarrow E_\star .
+$$
+
+ This extreme interpretation explains why only the optimal configurations are retained. However, under finite weights, many paths that are not optimal but still have a large number of nodes can also contribute to the overall solution. Only when the transition probabilities are defined and normalized can the summation of weights be interpreted as a probability model. It cannot be concluded that the simplified tree is always identical to the ML tree of some standard substitution model. Sankoff’s original paper provides a classic starting point for dynamic programming using trees \[Sankoff, 1975\].
+
+## Long-branch attraction and misspecification
+
+On four tips we can enumerate all observations. Before generating a sample we can compute the probability of every pattern and determine the limit of an estimator as sequences grow longer. The characters here are abstract states 0 and 1. The tree, branch parameters and sample sizes are illustrative. The accompanying script `lab/quartet_experiments.py` uses only the Python standard library to reproduce the probabilities, losses and tree distributions below.
+
+### Sixteen patterns on a binary quartet
+
+Let the unrooted relationship be denoted as $AB\mid CD$. For ease of calculation, we consider the left inner node as the root. The probability of choosing either 0 or 1 as the root is equal, at 50%. Along a single edge, the child state differs from the parent state with a probability of $q$. Here, we first define the flipping probability at the endpoints. If we convert this into a continuous time, two-state symmetric process, we need $q=(1-\exp(-2t))/2$. Here, $t$ represents the expected number of transitions along that edge. These values become close to zero when the branching length approaches zero. Given the parent state, the transitions between different branches are independent of each other. The multiplication of probabilities along the path essentially represents the addition of probabilities of various internal states. Therefore, the probability of generating a sequence of $x=(x_A,x_B,x_C,x_D)$ is 
+
+$$
+p_x=\sum_{u=0}^1\sum_{v=0}^1\tfrac12 P_{u,x_A}(q_A)P_{u,x_B}(q_B)P_{uv}(b) P_{v,x_C}(q_C)P_{v,x_D}(q_D).
+$$
+
+ Here, $b$ represents the probability of internal edge flipping, while $P_{ii}(q)=1-q$, $P_{ij}(q)=q$ (and $i\ne j$) represent other probabilities. The root frequency and transition probabilities are symmetric with respect to the permutation 0,1. Therefore, $p_{0011}=p_{1100}$ holds true. The equivalence relation does not imply that the actual counts of these two patterns must be equal in the experiment. If there are $m$ independent sites, then the sixteen-dimensional counting vector follows a multinomial distribution with total degrees of freedom equal to $m$. According to this generation mechanism, the sum of all probabilities should be exactly 1. The marginal frequency of any individual position should be $1/2$. These provide two independent checks on the implementation.
+
+#### Checking marginal stationarity
+
+Observing only the $A,B$ node and ignoring the other two nodes is equivalent to performing a sum over the $x_C,x_D$ nodes. The row probabilities of the last two branches each sum to 1; after eliminating the right-hand side, only two branches remain. The $A,B$ node is different from the $P(A\ne B)=q_A(1-q_B)+(1-q_A)q_B$ node only if one of these two branches is flipped. Therefore, $q_A=0.32,q_B=0.025$ becomes $0.329$. If we interpret the observed differences as instances of consecutive time substitutions, then the even-numbered transitions along the edge are overlooked.
+
+### Comparing expected parsimony scores
+
+The sixteen columns are categorized into constant columns, pairs of columns, and pairs of pairs of columns. The first two types always contribute 0 or 1 steps in three types of rooted topologies. For any pair of pairs of columns, the topology that supports this type contributes 1 step; the other two types each contribute 2 steps. If the unconditional probability of three splits in the generative model is $f_1,f_2,f_3$, then the total probability for pairs of columns is $s$. The average number of steps per column for the candidate $j$ is 
+
+$$
+E[S_j]=s+2(f_1+f_2+f_3)-f_j .
+$$
+
+ Therefore, the infinite-length alignment will choose the maximum value of $f_j$ as the split. This conclusion does not require any assumptions about which model is true; it simply relies on the parsimony scoring rule for columns. To determine consistency, it is necessary to determine which of the $f_j$ values is the largest under the actual generative model.
+
+| Lengths                     | $f_{AB}$ | $f_{AC}$ | $f_{AD}$ | $E S_{AB}$ | $E S_{AC}$ | $E S_{AD}$ |
+|:----------------------------|:---------|:---------|:---------|:-----------|:-----------|:-----------|
+| Balanced tips               | 0.06831  | 0.00636  | 0.00636  | 0.29391    | 0.35587    | 0.35587    |
+| Two nonsister long branches | 0.02133  | 0.09546  | 0.01278  | 0.67933    | 0.60521    | 0.68788    |
+| Symmetric star limit        | 0.01620  | 0.01620  | 0.01620  | 0.37620    | 0.37620    | 0.37620    |
+
+In row one, all terminal flip probabilities are $0.06$ and the internal probability is $0.08$. In row two, the terminal probabilities in order $A,B,C,D$ are $(0.32,0.025,0.32,0.025)$ and the internal probability is $0.025$. In row three, all terminal probabilities are $0.10$ and the internal probability is zero. Row two still uses generating split $AB\mid CD$, yet the smallest expected score is in column $AC\mid BD$. More data stabilize the average score and increase confidence in the wrong split. The counterexample in \[Felsenstein, 1978a\] explains why. The parameters and values in the table are generated independently using the code provided in the book.
+
+#### The contribution of informative patterns
+
+If 10,000 columns come from the second row, then the expected values for the three informational totals are approximately 213,955,128. Additionally, approximately 8,704 columns are constant, or consist of three elements per column. However, these columns should not be excluded from the likelihood analysis, as they still provide useful information for estimating the branch length and character models. The denominator in the above table $f_j$ represents all columns combined. If we only consider data with two pairs of columns each, then the conditional ratio $AC$ would be approximately $0.09546/(0.02133+0.09546+0.01278)=0.737$.
+
+### Deriving the Felsenstein-zone inequality
+
+By fixing both of the aforementioned long terminal branches, we only need to change the internal flipping probability $b$. The probability of the four-leaf pattern acts as a function of $b$, and it is linear. This is because the internal edges appear only once, and the elements of the transition matrix are linear functions of $b$. Let $g(b)=f_{AB}-f_{AC}$ be defined. Then $g(b)=g(0)+b[g(1)-g(0)]$ can be achieved using any two different $b$ values to restore the line. In a continuously time-reversible two-state model $b$, only $[0,1/2)$ is taken into consideration. The algebraic extrapolation to 1 is used to represent linear relationships. It cannot be interpreted as a continuous time-based branching length.
+
+| $b$   | $f_{AB}$ | $f_{AC}$ | $f_{AD}$ | Limiting parsimony preference |
+|:------|:---------|:---------|:---------|:------------------------------|
+| 0     | 0.01061  | 0.09763  | 0.01061  | $AC\mid BD$                   |
+| 0.025 | 0.02133  | 0.09546  | 0.01278  | $AC\mid BD$                   |
+| 0.080 | 0.04493  | 0.09067  | 0.01757  | $AC\mid BD$                   |
+| 0.120 | 0.06209  | 0.08719  | 0.02105  | $AC\mid BD$                   |
+| 0.150 | 0.07496  | 0.08458  | 0.02366  | $AC\mid BD$                   |
+| 0.200 | 0.09641  | 0.08023  | 0.02801  | $AB\mid CD$                   |
+| 0.250 | 0.11786  | 0.07588  | 0.03236  | $AB\mid CD$                   |
+
+By using linear interpolation with the last adjacent points of different types, the intersection point is approximately determined to be $b=0.169$. This isn’t a universally applicable threshold for long branches. Changing the parameters at the ends of the four branches results in changes in the intersection points as well. The actual change on the shorter internal branches is minimal, while the probability of two non-sister long branches producing the same end point is significant. This can lead to incorrect splits in the graph. In $b=0$, the true relationship degenerates into a star shape. The data may still show preferences for certain simplifications, indicating that statistical simplification and biological reality are distinct concepts.
+
+![Phylogenetic inference · 28](../images/en-028.webp)
+
+**Figure 4.3** Two non-sister long branches in a four-tip model. When the internal flipping probability exceeds approximately 0.169, the order of probabilities for the two pairs of two-element configurations is reversed. The curve is obtained by precisely summing the probabilities of all sixteen configurations.
+
+### Kullback–Leibler divergence and consistency
+
+If the true mode distribution is $p$, and we use the candidate $q$, then the difference in the average log-weights of each column, obtained through infinite independent observations, is: 
+
+$$
+\sum_xp_x\log p_x-\sum_xp_x\log q_x =D_{\mathrm{KL}}(p\Vert q)\geq0 .
+$$
+
+ The probabilities of flipping the four ends of the four candidates in each of the three topologies, as well as the probability of flipping the inner edges, are set to their actual values. Only the splitting mechanism is changed. In the two-long-branch configuration, the KL loss per column for the two alternative topologies compared to the actual topology is $0.006595$ and $0.004379$, respectively. For 1,000 columns, the expected total log-likelihood differences are approximately 6.60 and 4.38. Finite implementation may result in temporary reversals. What is calculated here is a comparison of candidates with fixed parameters. If the branch length needs to be re-estimated for each topology, it is necessary to find the minimum KL for each parameter. Therefore, these two fixed values cannot be used to predict the results of the formal topology testing.
+
+#### Accounting for parallel evolution on long tips
+
+The two-out-of-two scoring method provides a concise summary of the information available in this tree structure. However, it does not contain all the necessary details, including information related to branch lengths. In the two-branch setting $p_{0010}\simeq0.10108$, as well as $p_{0001}\simeq0.00930$. Both scenarios involve a single instance per category; they contribute equally to the simplified score. Nevertheless, the end dynamics described in $C$ and $D$ differ significantly. Likelihood is also used to identify uneven branch lengths by taking into account constant columns and probabilities associated with each instance. By combining all instances into a single total score, information that might be useful for the candidate model is intentionally omitted.
+
+### Exact probabilities of choosing a tree with a finite alignment
+
+Let $N_1,N_2$ represent the mode count that supports two candidate splits. The probability of having $a,c$ for a single column is considered. The remaining columns are compensated for in the difference between candidate steps. First, determine randomly how many columns will be used in the comparison process, $K=N_1+N_2\sim\operatorname{Bin}(m,a+c)$. Then, based on $K=k$, we have $N_1\sim\operatorname{Bin}(k,a/(a+c))$. Therefore 
+
+$$
+P(N_1>N_2)=\sum_{k=0}^m P(K=k) P\!\left\{\operatorname{Bin}\left(k,\frac{a}{a+c}\right)>k/2\right\}.
+$$
+
+ When calculating the probability of a draw, only the probability of achieving a result equal to $k/2$ is considered, specifically for even numbers like $k$. The total probability of all three outcomes must equal 1. If we simply ignore the draws and normalize the remaining two outcomes, then the objective becomes the probability of making a choice under conditions of discernibility.
+
+| Scenario          | Sites | $AB$ ahead of $AC$ | Tie     | $AC$ ahead of $AB$ |
+|:------------------|:------|:-------------------|:--------|:-------------------|
+| Balanced          | 20    | 0.71198            | 0.25423 | 0.03379            |
+| Balanced          | 50    | 0.93136            | 0.05457 | 0.01407            |
+| Balanced          | 200   | 0.99977            | 0.00017 | 0.00006            |
+| Two long branches | 20    | 0.07419            | 0.18389 | 0.74192            |
+| Two long branches | 50    | 0.03003            | 0.04938 | 0.92060            |
+| Two long branches | 200   | 0.00034            | 0.00043 | 0.99923            |
+
+The table above only compares $AB$ and $AC$, and does not require them to be ahead of the third split. Therefore, the probability in the first column cannot be directly referred to as the effectiveness of restoring the original tree. To solve the “choose one from three” problem, we need to use a joint multinomial probability distribution for three categories, and determine whether to fold or randomly break in case of ties. In a balanced scenario, only about one-fourth of the rows result in ties. Summarizing the results where only one outcome is possible will lead to the loss of complex problems. In the case of two long branches, increasing the number of sites will make it more stable for errors to score points. The simulation evaluation of the new algorithm should include results for success, errors, inconclusive situations, and failures.
+
+### Fitting a single rate to heterogeneous sites
+
+Slow types account for $0.7$ of the total population. The flipping probability of each of the five branches is $0.01$. Fast types account for $0.3$ of the total population; all five branches have a flipping probability of $0.28$. Each column shares the same category across the entire tree, and each column operates independently. If we use a weighted average of $0.7(0.01)+0.3(0.28)=0.091$ to represent the parameters associated with each edge, we obtain another data model. Sharing categories means that differences that occur on multiple leaves can originate from the faster evolution of the same column.
+
+| Pattern | Shared class by column | One mean parameter | Interpretation             |
+|:--------|:-----------------------|:-------------------|:---------------------------|
+| 0000    | 0.36595                | 0.31096            | All tips identical         |
+| 0001    | 0.02144                | 0.03452            | One discordant tip         |
+| 0011    | 0.02375                | 0.03729            | Matches the internal split |
+| 0101    | 0.01226                | 0.00684            | Conflicts with the split   |
+
+Assume that each branch independently selects a category, and that the transition probabilities are linear with respect to $q$. In this case, calculating the expectation for each branch matrix and then pruning those branches constitutes another effective method of computation. The difference between the two approaches lies in their dependence on the structure of the system. In practical software applications, when discussing rate mixing, it’s necessary to consider the extent to which categories are shared across sites, branches, or partitions.
+
+#### A chi-squared test for the pattern frequencies
+
+For 10,000 columns, the shared category model expects approximately 3,659 columns of patterns. In contrast, the single-parameter model expects around 3,110 columns. For 0101, the corresponding numbers are 123 and 68 columns respectively. A mere match in the average flipping rate cannot guarantee the reproduction of both scenarios. Multiple summaries are interconnected, and using the same set of data for both parameter estimation and testing can affect the tail probabilities. It is necessary to specify whether re-parameterization was performed during the simulation process \[Bollback, 2002\].
+
+### Analytical checks on Monte Carlo simulation
+
+A cherry represents two adjacent leaves that share the same parent node. During a uniform division process, given $n$ leaves, one leaf is randomly selected for division, resulting in $n+1$ leaves in total. If there are $c$ cherries, then $2c$ of these leaves belong to cherries. Dividing these leaves will destroy one old cherry and create a new one; the number of cherries remains unchanged. Dividing other leaves, however, will result in one additional leaf. Therefore 
+
+$$
+P(C_{n+1}=c\mid C_n=c)=2c/n,\qquad P(C_{n+1}=c+1\mid C_n=c)=1-2c/n .
+$$
+
+ Starting from $C_2=1$, when the number of elements is less than twenty, a precise distribution can be obtained through dynamic programming. To calculate the mean, we refer to $E C_{n+1}=(1-2/n)E C_n+1$. From $n=3$ onwards, there are $E C_n=n/3$ elements. If we change the distribution to one where all unrooted topologies have equal probability, or if we use sampling methods that favor certain groups of survivors, then the null distribution will change.
+
+| $n$ | $P(C=1)$ | $P(C=2)$ | $P(C=3)$ | $P(C=4)$ | $P(C=5)$ | $P(C=6)$ |
+|:----|:---------|:---------|:---------|:---------|:---------|:---------|
+| 8   | 0.01270  | 0.36190  | 0.57143  | 0.05397  | 0        | 0        |
+| 12  | 0.00003  | 0.01299  | 0.21867  | 0.53244  | 0.22701  | 0.00886  |
+
+A tree with eight leaves contains four cherries. Under this null model, the right-tailed probability is approximately $0.054$. If the problem involves data from both ends of the distribution, it’s necessary to define the concept of discrete data’s bilateral extremity. If there is posterior uncertainty in the topology, counting can be performed on each remaining tree, resulting in a proportion of $C=4$ within the set of trees. This proportion corresponds to the uncertainties in inference and the generative process, as described by $P(C=4)$ in the null model.
+
+### Repeating the long-branch calculation
+
+1.  Move the two long branches from $A,C$ to $A,B$. First, predict which two-out-of-two patterns will increase, then modify the script to recalculate the results. It’s important to distinguish whether the similarities caused by the two long branches are the same as those caused by real internal splits.
+
+2.  If the priors of the two fixed models are equal, and the total log-likelihood for the ten columns is 1.2, then the posterior odds are $\exp(1.2)\simeq3.32$. When these two simple models exhaust all possible candidates, the corresponding probability is approximately $0.769$. If the branch length for each topology is unknown, why can’t we use this probability? It’s necessary to calculate the marginal likelihood for each unknown parameter of each topology.
+
+3.  Testing the Eight-Leaf Yule simulator: It was run independently 1,000 times. We observed that the value $C=4$ appeared approximately 54 times. The standard deviation was around $\sqrt{1000(0.05397)(0.94603)}=7.15$. If 80 occurrences are observed, it is necessary to examine how the leaves are selected, whether the root node is suppressed, whether the runs are independent of each other, and determine the source of any differences.
+
+#### Running the quartet experiment
+
+The article \[Felsenstein, 1978a\] discusses the inconsistencies in the methods used under long branches. The branch parameters and probability tables used in this section were constructed independently. Running `python lab/quartet_experiments.py` allows for the reconstruction of the expected number of steps for three different topologies, as well as the likelihood loss due to fixed parameters, and the combination of two types of rates. Additionally, the cherry distribution is conditioned on the number of leaves.
+
+# 4.3 Likelihood by pruning
+
+The Maximum Likelihood method involves explicitly introducing a continuous-time Markov substitution model and a distribution of site-to-site rate heterogeneity. This approach allows for the precise calculation of marginal probabilities for all unobserved internal ancestral states and parallel substitution pathways. When the model is properly set up, it exhibits asymptotic consistency and high statistical efficiency \[Felsenstein, 1981; Yang, 2014\]. This section details the post-processing techniques used in Felsenstein’s algorithm, the dual-view-based rerooting method, the local branch length update using Newton-Raphson methods. It also covers the empirical Bayesian attribution for site-rate categories, as well as techniques for handling floating-point underflow issues through logarithmic scaling and site pattern compression. The paper further analyzes the likelihood acceleration algorithms used for propagating sparse differences across millions of genes in highly divergent populations `MAPLE` `CMAPLE` \[De Maio et al., 2023; Ly-Trong et al., 2024\]. Additionally, it provides a systematic examination of NNI-related techniques SPR and TBR heuristic topological search algorithms, as well as the formation of multi-peak ridges in phylogenetics \[Guindon et al., 2010; Minh et al., 2020b; Sanderson et al., 2011\].
+
+## Maximum likelihood by pruning
+
+Normalize generator $Q$ by its expected rate. The transition matrix on edge $e$ is $P_e=\exp(Qb_e)$. For one site, $f_v(i)$ is the conditional probability of all descendant observations below $v$ given that node $v$ has state $i$. Contrast this with the posterior probability that $v$ takes state $i$ after observing the data. For a tip observed without ambiguity as $a$, initialize $f_v(i)=\mathbf1(i=a)$. If the state is known to belong only to set $A$, then use $\mathbf1(i\in A)$. Proceed recursively for internal nodes: 
+
+$$
+f_v(i)=\prod_{c\in{\mathrm{child}}(v)}\sum_{k=1}^{K} P_{vc}(i,k)\, f_c(k),\qquad L_j=\sum_i\pi_i f_{\mathrm{root}}(i). \qquad (4.1)
+$$
+
+ First, sum over all possible states of the child nodes. Then, multiply the products of the subtrees that are independent of each other. The state of the root node is determined by the prior frequency $\pi$. Finally, sum up all the results. For a tree with $n$ tips and $K$ states, the computational effort required for one site is approximately $O(nK^2)$. This is much less than the amount of work required to enumerate $K^{n-2}$ unrooted internal states. Felsenstein (1981) used this recursive approach in phylogenetic maximum likelihood estimation. If any node is chosen as the calculation root, under a stationary and reversible model, detailed balance ensures that the resulting likelihood does not depend on the position of the root.
+
+### Example 4.3 Pruning a binary quartet by hand
+
+Select $AB\mid CD$. Use the internal node $u$ connected to $A,B$ as the root of the computation, and the other internal node as $v$. The probability of the same state on all terminal branches is $0.9$, and the probability of state change is $0.1$. The probabilities for two nodes on the internal edges are $0.8,0.2$ respectively. The model is symmetric, with both states of the root being equally likely. Observation mode: $A=B=0,C=D=1$. The contributions from both sides of the leaves can be expressed as follows: 
+
+$$
+g_u=(0.9^2,0.1^2)=(0.81,0.01),\qquad f_v=(0.1^2,0.9^2)=(0.01,0.81).
+$$
+
+ Passing the message on the right to the root along the internal branch gives 
+
+$$
+P_{uv} f_v = \begin{pmatrix}0.8&0.2\\0.2&0.8\end{pmatrix} \begin{pmatrix}0.01\\0.81\end{pmatrix} =\begin{pmatrix}0.170\\0.650\end{pmatrix}.
+$$
+
+ The total probability of this pattern is therefore 
+
+$$
+L_{0011}=\tfrac12(0.81)(0.170)+\tfrac12(0.01)(0.650)=0.07210 .
+$$
+
+ If the topology is changed to $AC\mid BD$, and the same internal and external branch transition matrices are used, both sides will have one 0 and one 1. The condition vector remains $(0.09,0.09)$, and the single-row likelihood is $0.00810$. Given these parameters, the likelihood of the previous topology for explaining this pattern is approximately $8.90$ times that of the subsequent topology. If site is set to $0000$, the calculated value is $0.26410$. The probability of a constant column varies with branch length and must be taken into account in the overall likelihood. By substituting the number of comparison operations for the entire segment $n_x$ into $\ell=\sum_x n_x\log L_x$, it is possible to preserve all constant columns and duplicate columns, while avoiding overflow due to repeated multiplication of small numbers.
+
+![Phylogenetic inference · 29](../images/en-029.webp)
+
+**Figure 4.4** Two-state likelihood recursion. The conditional vectors are calculated at the two tips on the right side, and after undergoing internal transitions, they are sent to point $u$. They are then multiplied element by element with the vectors on the left side. Finally, the results are weighted by the root frequency. The arrows indicate the order of computation.
+
+#### Root weights and marginal likelihood
+
+The contributions of the two root states mentioned above to the joint likelihood are $0.06885,0.00325$ respectively. Given the entire observation sequence and the tree along with the specified transition matrix, the posterior probability for the root with an index of 0 is $0.06885/0.07210=0.955$. Reporting only the root state with the highest probability would conceal the remaining posterior information. To make the same inference for the internal node $v$, it is necessary to propagate the information provided by the root and the rest of the tree to $v$. Only $f_v$ utilized the two tips on the right side. Selecting a set of ancestor states with the highest combined probability from a single tree, versus selecting the state with the highest marginal probability for each node individually, represents two different optimization problems.
+
+Figure 4.5 illustrates step-by-step the calculation process for the conditional likelihood vector of the Felsenstein pruning algorithm, specifically for a single nucleotide site. It clearly shows how dynamic programming allows for the exhaustive enumeration of exponential-order ancestor states to be compressed into a matrix multiplication operation that grows linearly with the number of classification units.
+
+![Phylogenetic inference · 33](../images/en-033.webp)
+
+**Figure 4.5** Felsenstein’s dynamic programming pruning algorithm involves a recursive calculation of likelihoods at each node. In the case of a three-tip tree structure composed of humans (state A), chimpanzees (state G), and gorillas (state C), the likelihood is calculated from the leaf to the root using the JC69 symmetric transition probability matrix, where the probabilities of retaining the original base sequence at each edge are denoted as $0.75,0.75,0.70,0.85$. (b) The four columns show the conditional likelihood vector $L_U(i)=P_{iA}P_{iG}$ for the four bases at internal node $U$, the marginalized message $\sum_j P_{ij}L_U(j)$ passed to root $R$ along the internal branch, the message from the gorilla branch and the joint conditional likelihood vector at the root. Weighting by the uniform root prior $1/4$ and summing gives site likelihood $L=0.00534722$, exactly as in explicit enumeration of $4^2=16$ ancestral state combinations.
+
+## Two partial likelihoods for an edge update
+
+Pruning gives the likelihood of the entire alignment. When optimizing the length of edge $e=(u,v)$, recomputing from the tips at each trial would discard useful subtree calculations. In a stationary reversible model place the computational root at $u$. At one site let $A_i$ be the product, given $u=i$, of the remaining subtree likelihoods on the $u$ side, multiplied by $\pi_i$. $B_j$ represents the conditional likelihood of the data on side $v$ given $v=j$. None of them contains the parameter $t_e$ that needs to be optimized. Therefore 
+
+$$
+L_e(t)=\sum_{i,j}A_iP_{ij}(t)B_j =\mathbf A^\mathsf{T}e^{Qt}\mathbf B.
+$$
+
+ It is necessary to ensure that the root frequency is multiplied only once. If both sides are multiplied by $\pi$, it will distort the relative weights of each combination of endpoints. If the model is non-stationary or non-invertible, then the simplification of calculating the root may not be effective. Nevertheless, both internal and external conditional messages can still be transmitted on the original directed graph.
+
+The matrix exponential derivative is $P'(t)=QP(t)=P(t)Q$, and the second-order derivative is $Q^2P(t)$. For multiple independent site patterns $s$ and their respective frequencies $w_s$, the log-likelihood derivative is 
+
+$$
+\ell'(t)=\sum_s w_s\,L'_s(t)/L_s(t),\quad \ell''(t)=\sum_s w_s\left\{L''_s(t)/L_s(t)-[L'_s(t)/L_s(t)]^2\right\}.
+$$
+
+ Numerical solutions can be found within the non-negative interval $\ell'(t)=0$. These solutions are then compared with the boundary conditions $t=0$ and the platforms on the longer branches. Since the likelihood surface becomes very flat under certain partitions, it’s not uncommon for the Newton steps to cross the interval. Using bounded one-dimensional optimization techniques or adaptive step sizes can help avoid misclassifying negative branch lengths as high-likelihood biological explanations.
+
+#### A derivative from both sides of an edge
+
+Under the symmetric binary model with $q_{01}=q_{10}=1$, the probability of different states at two contemporaneous tips is $p(t)=(1-e^{-2t})/2$, where $t$ is their path length. For 20 differences in 80 independent columns the log likelihood up to a constant is $\ell=20\log p+60\log(1-p)$. An interior optimum satisfies $\hat p=1/4$, giving $\hat t=(\log 2)/2=0.34657$. At $t=0.20$, $p=0.16484$ falls below the observed proportion and the derivative is positive. At $t=0.60$, $p=0.34940$ gives a negative derivative. If there are only two branches, then it is estimated that there will be one likelihood contour for each of the two independent terminal branches. This is because only the combination of the two branches is subject to constraints. The above example demonstrates both the sign of the derivatives and provides a minimal indication of the direction of the parameters that cannot be identified.
+
+#### Likelihood peaks and information
+
+Under local approximation, the curvature near the parameters reflects information related to estimation accuracy. If we create a one-dimensional likelihood profile, it is necessary to fix each horizontal axis value of the parameters being considered, while optimizing the other free parameters. The slices obtained by fixing these parameters at the global optimal values tend to be steeper than those obtained using a profile method. When the branch length approaches zero, non-negative boundaries may also be encountered. A small likelihood difference and a normal standard error cannot by themselves establish equivalence between two topologies. Topology space is discrete, and changing topology also changes the correspondence among branch length parameters.
+
+## Mixture likelihoods and rate assignments
+
+Let’s assume that the same set of branch lengths is used, with the number of substitutions per site being calculated based on average values. There are $K$ observable rate categories for sites, with weights of $w_k$, and a multiplier of $r_k$ that satisfies the condition $\sum_k w_kr_k=1$. Given that a certain column belongs to category $k$, multiply all branch lengths by $r_k$. Apply pruning to the entire tree, resulting in $L_{sk}$. The marginal likelihood for column $s$ is $\sum_k w_kL_{sk}$. If the pattern appears $n_s$ times in that column, the complete log-likelihood becomes 
+
+$$
+\ell=\sum_s n_s\log\left(\sum_{k=1}^K w_kL_{sk}\right).
+$$
+
+ First, calculate the category scores for each column, and then compute the product of these columns. This is determined by the generative model’s rules: “Each site selects a category once, and the history of its state is shared across all branches of the tree.” If we switch to method $\sum_k w_k\prod_s L_{sk}^{n_s}$, then all genes together select one category. If we apply method $P(r_kt)$ before pruning each branch, then each branch will select its own category. All three approaches can use the same discrete weight table, but they answer three different questions.
+
+### Example 4.4 Why the rate sum precedes the logarithm
+
+Suppose two equally weighted classes assign probabilities $L_{11}=0.8,L_{12}=0.2$ to the first column and $L_{21}=0.2,L_{22}=0.8$ to another. Independent classes across sites give joint probability $(0.5)(0.5)=0.25$. A shared class gives $[0.8(0.2)+0.2(0.8)]/2=0.16$. Two copies of column one contribute $0.25$ if their classes are drawn independently and $(0.8^2+0.2^2)/2=0.34$ if they share one hidden state. Compressing identical patterns reuses numerical calculations without forcing the sites to have identical hidden rates. Weights for repeated columns belong outside the log of the mixture.
+
+#### Quantiles and means for discrete gamma rates
+
+A common model uses $R\sim{\mathrm{Gamma}}(\alpha,\alpha)$ in the shape–rate parameterization, with $E(R)=1$ and variance $1/\alpha$. Divide the distribution at quantiles into intervals of equal probability and use each conditional mean. The weighted mean remains one even with finitely many classes. For the exponential case $\alpha=1$, the median is $c=\log2$. The conditional mean above the median is $c+1=1.6931$. The overall mean of one then gives a lower-half mean of $1-\log 2=0.3069$. If the median representative value is used without re-normalization, the category means may differ from 1. When using a set of multipliers in the model, it is necessary to specify the definition of the representative values and the normalization of branch lengths. \[Yang, 1994\] The concept of using a few discrete categories to approximate a continuous rate distribution was discussed in this context.
+
+#### Empirical Bayes rate assignment
+
+After the model parameters are determined, the posterior probability that the row $s$ belongs to category $k$ is $w_kL_{sk}/\sum_jw_jL_{sj}$. In the two examples mentioned above, the probability that the first row belongs to category one is $0.8$, and the second row belongs to category $0.2$. These numbers can be used to understand which rows contribute more to the slow or fast categories. It’s not appropriate to force any of these rows to be grouped into hard categories, or to ignore the classification errors by treating these hard categories as known truths. To plot a mean relative rate, use the posterior weighted mean over all classes. State that the overall mean rate across sites is scaled to one.
+
+## Scaling and pattern compression
+
+The deep structure of the tree and the large number of tips lead to a continuous multiplication of conditional likelihoods, resulting in values that become too small for computers to represent. For each site pattern, rate category, and node, vectors $\mathbf f_v$ are stored separately. If the maximum value or sum of the elements in each vector is used for scaling $c_v>0$, then the local recursion process involves using the scaled subvectors first, followed by the accumulation of the extracted values $\log c_v$. For a single rate category, the true logarithmic probability at the root is calculated as the logarithm of the scaled root probability, plus the logarithms of all corresponding scaling factors in that tree. When dealing with multiple categories, each category may have a different accumulated scaling factor. It is necessary to restore them to the same logarithmic scale before applying category weighting.
+
+#### Preventing numerical underflow
+
+If the empirical log probabilities of the two categories are $-900$ and $-902$, with equal weights, then the mixed log probability of the site is 
+
+$$
+-900+\log[(1+e^{-2})/2]=-900.5662 .
+$$
+
+ First, calculate $e^{-900}$, then take the logarithm. In double-precision floating point notation, results might be zero or negative infinity. The normalized vectors of the roots have a maximum component of 1; however, they cannot be averaged directly, as the actual scales behind the maximum components of the two categories differ by $e^2$. It’s necessary to use a stable log-sum-exp method for $\log w_k+\ell_{sk}$. Listing all possible leaf patterns for a given column and checking that the overall probability is approximately one is a highly effective method for testing small trees during implementation.
+
+#### Weighting identical columns by frequency
+
+If two columns have consistent observations at all terminal positions, and still use the same substitution model, partitioning parameters, and missing code values, then their values for each type of conditional likelihood are consistent. In this case, simply multiply the values together and calculate the total for each model. However, if one column corresponds to partitions based on the first codon position, while the other column corresponds to partitions based on the third codon position, even if the character arrangements appear to be the same, there may still be differences in base frequency and rate of occurrence. Therefore, these columns cannot be merged without further consideration. If the observations involve probabilistic states with errors, rather than individual letters, then different sequencing likelihoods for the same most likely state can also affect the tip vector. The equivalence relationships in the compression scheme must be defined both for the input data and the statistical model.
+
+#### Why an all-ones vector drops out
+
+A condition vector where a tip is completely unobserved will have a value of one. Since the sum of the elements in each row of the matrix $P(t)$ is one, the factor transmitted from this tip to its parent node through its adjacent edges remains constant. Therefore, the absence of a tip at a particular site does not provide any evidence of state differentiation. If a entire subtree is absent at a given site, then the contribution of that subtree is also eliminated. However, this elimination only applies to specific sites. A sample that is still observed at other sites can still contribute topological information. If there are characters with gaps, they are defined as the fifth state, and their meanings are different. Consequently, the transition matrix also changes. Combining both approaches leads to a higher likelihood, but there is no common definition for observations.
+
+## Large trees at low divergence with `MAPLE` and `CMAPLE`
+
+In scenarios involving infectious disease genome monitoring and intensive intra-species sequencing, the dataset typically contains $N \sim 10^5\text{--}10^6$ genome sequences, with each genome being $L \sim 3\times 10^4\,\mathrm{bp}$ long. However, the majority of these sequences differ from the reference genome by only a few to a dozen single nucleotide polymorphisms. The expected number of substitutions per branch is $b_e \ll 10^{-3}$. Standard maximum likelihood implementations such as `RAxML-NG` and `IQ-TREE` store and update dense conditional likelihood arrays of dimension $4 \times L$ at internal nodes. Time and memory per topology scale as $\mathcal{O}(N L)$, which becomes demanding for millions of genomes.
+
+\[De Maio et al., 2023\] Proposed `MAPLE` (Maximum Parsimonious Likelihood Estimation) and its integrated implementation in `IQ-TREE`’s high-performance C++ framework `CMAPLE` \[Ly-Trong et al., 2024\]. This approach involves sparse interval reconstruction for the Felsenstein pruning algorithm, particularly effective for short divergence intervals. Its core idea is to select a global reference sequence $\boldsymbol{R}=(R_1,\dots,R_L)$. Any node $u$’s partial likelihood vectors can be represented as a concise genome list of constant differences along the genome coordinates. 
+
+$$
+\mathcal{L}_u = \bigl\{\bigl([a_r, b_r),\; \sigma_r,\; \boldsymbol{p}_r\bigr)\bigr\}_{r=1}^{M_u},
+$$
+
+ In the vast majority of continuous genomic segments that did not undergo mutations $[a_r, b_r)$, all the leaves of the subtree retained the same base sequence as the reference sequence $\sigma_r = R_s$. When the branching length is $b \ll 1$, a first-order Taylor expansion can be applied to the continuous time transition matrix $\mathbf{P}(b) = \mathbf{I} + b\mathbf{Q} + \mathcal{O}(b^2)$. The residual likelihood of the non-mutated reference segments during branching propagation decays only on a $\mathcal{O}(b)$-order scale. Therefore, there is no need for repeated calculations site by site. Instead, the total residence exposure term can be multiplied by the interval length $(b_r - a_r)$ in one go $\exp\bigl(b\sum_{s\in[a_r,b_r)} q_{R_s, R_s}\bigr)$. Split intervals and evaluate the four-base likelihood vector exactly only at sparse breakpoints associated with a mutation, missing sequence or overlapping intervals of differences in the two subtrees. Thus, the average number of intervals per node $M_u$ is directly proportional to the average difference between samples and reference sequences $\bar{d} \ll L$. This results in a significant reduction in both total memory requirements and time required for likelihood updating, from $\mathcal{O}(NL)$ to $\mathcal{O}(N\bar{d})$. By maintaining the accuracy of the maximum likelihood statistics, even when dealing with complex substitution matrices that include non-reversible UNREST models and rate variations, high-precision phylogenies can be generated for genomes of millions of pathogens \[De Maio et al., 2023; Ly-Trong et al., 2024\].
+
+## Parameter optimization and model choice
+
+For each candidate topology, first define its profile log likelihood 
+
+$$
+\ell^\star(T)=\max_{\boldsymbol b,\theta}\sum_j \log L_j(T,\boldsymbol b,\theta),\qquad \widehat T=\arg\max_T \ell^\star(T).
+$$
+
+ After determining the topology, it is necessary to ensure that parameters such as branch length, frequency, and site rate distribution satisfy positive values and certain scale constraints. When comparing different topologies, if the branch length obtained from the first tree is always used as a reference, then the likelihoods derived from the other topologies are merely assigned to the branch length. It cannot be claimed that the maximum likelihoods of these topologies have been compared. A common approach is to start with a distance tree or a parsimony tree, then alternately update the local topology and branch length, and repeat this process from multiple starting points. Neighborhood Node Exchange (NNI) involves pairing the four subtrees located near a given internal edge. Subtree Pruning and Reattachment (SPR) involves reattaching one subtree to another location, allowing for connections across larger tree structures. Large-scale searches often cannot be proven to have achieved global optimality.
+
+#### Curvature at fixed topology
+
+The symmetric two-state chain has a difference probability of $p(b)=(1-e^{-2b})/2$ for paths of length $b$. $m=100$ independent sites are observed, with $x=10$ differences detected. Constants that have nothing to do with $b$ are ignored. $\ell(b)=x\log p(b)+(m-x)\log(1-p(b))$. Since $p$ increases monotonically with $b$, the maximum of the binomial likelihood gives $p(\widehat b)=0.1$. Therefore, 
+
+$$
+\widehat b=-\tfrac12\log(1-2x/m)=0.11157.
+$$
+
+ When $x/m\ge1/2$, the upper limit of allowable variation probabilities for the model is $1/2$. The maximum likelihood length approaches infinity. In such cases, the output value being extremely large may simply represent the upper limit set by the optimizer. Continuous parameter estimates on given trees can also encounter boundaries; it’s necessary to consider both the likelihood curve and the actual difference between estimates.
+
+#### Information criteria and effective sample size
+
+The candidate models that fit well to the same data and based on the same likelihood criteria can be compared using AIC or BIC. If $k$ represents the number of free parameters, and $m$ represents the number of sites used as independent observations, then 
+
+$$
+{\mathrm{AIC}}=2k-2\ell_{\max},\qquad {\mathrm{BIC}}=k\log m-2\ell_{\max}.
+$$
+
+ Improving the likelihood reduces both criteria, but they penalize additional parameters differently. For $m=500$, suppose model A has $k=8,\ell=-1300$ and model B has $k=12,\ell=-1294$. Their AIC values are $2616,2612$ and their BIC values approximately $2649.72,2662.58$. AIC favors B and BIC favors A. Count shared branch length parameters consistently so their common penalty cancels in the difference. It is not possible to directly compare these two indicators across different samples, missing data handling methods, or selection criteria. ModelFinder combines multiple substitution models and site rate models to generate candidate comparisons (Kalyaanamoorthy et al., 2017). The actual report should specify the selection criteria and partitioning strategy used.
+
+#### Relative ranking and absolute fit
+
+After selecting the candidate model, it is necessary to simulate data with the same length and sampling design as the original data. This allows for the comparison of characteristics that cannot be directly modeled, such as genetic diversity, distance between branches, or site patterns. If repeated simulations fail to reveal any differences in base composition between lineages, then considerations should be given to mechanisms related to stability, partitioning, or missing data. Simply increasing the number of simulations within the original candidate set will not address the issue of potential omissions in the overall model. If different genes cannot share the same history, it is necessary to determine whether the target is a common topology, a specific gene tree, or a species tree that allows for differences between trees.
+
+Figure 4.6 profiles the log likelihood against internal branch length $b\ge 0$ for all three unrooted quartet topologies. The curves join at the star tree $b=0$, illustrating how a constrained maximum likelihood estimate $\widehat{b}=0$ can occur on the boundary.
+
+![Phylogenetic inference · 34](../images/en-034.webp)
+
+**Figure 4.6** The log-likelihood profiles of the internal branch lengths for three types of four-leaf candidate topologies, along with the extreme values at the boundaries of star trees. (a) In a symmetric two-state Markov model where the flipping probability for all four external branches is constant at $0.10$, 120 sites are composed of 100 constant sites, along with 12, 6, and 2 pairs of two-tuple sites, each supporting one of the three types of four-leaf divisions. (b) Profiles $\ell(b)$ for the three topologies as internal length $b$ varies. Topology $AB\mid CD$ attains the overall maximum $-198.749$ at positive length. The next topology $AC\mid BD$ peaks at $-206.025$. For $AD\mid BC$, supported by the fewest sites, the derivative stays negative for positive lengths. The constrained maximum lies at $b=0$, the star-tree boundary ($\ell=-207.762$).
+
+## Heuristic searches and local optima
+
+Each endpoint of an internal edge of an unrooted binary tree has two adjacent subtrees. Label the four subtrees $A,B,C,D$, with current pairing $AB\mid CD$. Nearest-neighbor interchange (NNI) gives alternatives $AC\mid BD$ and $AD\mid BC$. For $n\ge4$ labeled tips, the $n-3$ internal edges each yield two alternatives, giving $2(n-3)$ NNI neighbors. For $n=10$, only 14 neighbors are checked at a time. In all rooted topologies, there are $15!!=2{,}027{,}025$ neighbors. If no improvement is found among these 14 neighbors during a search, it indicates that the current pair of neighbors and the parameter optimization policy are locally stable. Spanning Projection Reduction (SPR) allows transferring an entire subtree to other edges, resulting in a larger neighborhood and higher costs per evaluation round.
+
+#### Multiple modes on a single topology
+
+If the branch lengths of the current topology are simply copied into the new topology, then some edges that originally connected to different subtrees will have their optimal lengths changed. This kind of local update can be used to quickly filter out candidates, but it’s important to ensure that all candidates have a comparable level of parameter optimization before the final topology is determined. Let’s assume that after sufficient optimization, the candidate is at $\ell=-2040.2$. After swapping the candidate with another candidate, it becomes at $-2051.3$. After re-optimizing the branch length, it becomes at $-2039.4$. Comparing the first and third numbers reveals that the sorting process is the opposite of simply looking at intermediate values. When reestimating a few branch lengths and all model parameters for each comparison, record the achieved convergence tolerance. Small numerical optimization errors can otherwise look like genetic signal.
+
+#### Finding plateaus with random starts
+
+It was observed that there are three types of outcomes resulting from ten independent heuristic searches. Five times, the outcome was $-1200.1$, with a shared partition; three times, the outcome was $-1200.4$, where another partition replaced the original edge; twice, the outcome was $-1204.8$. It is possible to report the topological differences between these outcomes and near-optimal solutions. The ratios of five to three should not be interpreted as posterior probabilities or bootstrap probabilities. The frequency of these outcomes depends on the initial tree distribution, the search path, and the stopping conditions. At this point, it is necessary to change the initial random tree, expand the neighboring regions, and compare the likelihood distributions of the nearest optimal candidates. This approach is more effective at identifying whether the problem stems from optimization issues or weaker sequence information. \[Guindon and Gascuel, 2003\] It describes the classic combination of likelihood-based search and branch length update techniques.
+
+#### Saddles and islands of trees
+
+Five topologies form a path with scores $(-14,-10,-11,-8,-12)$. Starting at the first and accepting only improvements stops the search at the second. To reach the fourth, the search would need to cross a lower score at the third. Occasional downhill steps, larger moves or a restart from the fifth can reveal the better solution. Independent restarts improve reliability without guaranteeing a global maximum. On four tips, all three unrooted binary topologies can be enumerated as a benchmark for search algorithms. If there are only four leaves in the sample, then there are only three possible topologies. Completely enumerating all such topologies can serve as a benchmark for verifying the effectiveness of search algorithms.
+
+# 4.4 Posterior trees and marginal likelihood
+
+Bayesian phylogenetic inference involves integrating tree topologies $\tau$, branch length vectors $\boldsymbol{b}$, and substitution model parameters $\boldsymbol{\theta}$ into a joint posterior distribution $P(\tau,\boldsymbol{b},\boldsymbol{\theta}\mid \mathbf{X})$. This is then used to perform posterior sampling and marginal uncertainty estimation in high-dimensional tree spaces through Markov Chain Monte Carlo methods \[Rannala and Yang, 1996; Yang and Rannala, 1997; Huelsenbeck and Ronquist, 2001\]. We derive Metropolis–Hastings proposals for topology and branch lengths, heated chain swaps in coupled $\mathrm{MC}^3$, autocorrelation time, effective sample size (ESS) and split-frequency diagnostics. We show why the harmonic mean estimator can have infinite variance and develop power-posterior thermodynamic integration (TI) and stepping-stone sampling for marginal likelihoods and Bayes factors \[Lartillot and Philippe, 2006; Xie et al., 2011\].
+
+## Bayesian inference by MCMC
+
+Note $z=(T,\boldsymbol b,\theta)$: The posterior density (including discrete topological mass) and marginal likelihood are as follows. 
+
+$$
+p(z\mid Y)=\frac{L(Y\mid z)p(z)}{m(Y)},\qquad m(Y)=\sum_T\int L(Y\mid T,\boldsymbol b,\theta) p(T,\boldsymbol b,\theta)\,\mathrm d\boldsymbol b\,\mathrm d\theta.
+$$
+
+ To estimate a given topology, there is no need to fix the unknown branch length at its maximum likelihood estimate. Instead, it’s necessary to calculate the weighted integral of the branch length and model parameters. A topology with high likelihood only in a very narrow range of parameters may have a lower integral than a topology with a wider range of parameters. The prior probabilities for unrooted topologies differ from those for rooted trees, node ages, and branch lengths. Assigning equal weights to all categories may lead to a bias in favor of certain tree structures or node ages.
+
+### Example 4.5 Normalizing the posterior on three topologies
+
+Consider three alternative trees $T_1,T_2,T_3$. The prior probabilities are $0.5,0.3,0.2$. Given the observed probabilities after integrating factors such as branch length, they are $0.15,0.20,0.05$. The product of prior probabilities and evidence is $0.075,0.060,0.010$, with a total sum of $0.145$. The posterior probability is $0.5172,0.4138,0.0690$. If the prior probability of the topology is changed to equal weights, then the posterior probability becomes $0.375,0.500,0.125$. The same sequence can yield different rankings depending on the prior probabilities used. The degree of data dominance can be determined by sampling from the prior probabilities, changing the prior probabilities, and comparing the posterior distributions.
+
+### Example 4.6 Hastings ratios and balance under asymmetric proposals
+
+Let $\widetilde p(z)=L(Y\mid z)p(z)$ and propose the next state using $q(z'\mid z)$. To preserve detailed balance with respect to the target posterior, use the acceptance probability 
+
+$$
+\alpha(z,z')=\min\left\{1,\ \frac{\widetilde p(z')q(z\mid z')}{\widetilde p(z)q(z'\mid z)}\right\}.
+$$
+
+ In the case of the three-tree model, if the probability of accepting a proposal from $T_1$ to $T_2$ is $0.6$, and the reverse probability is $0.3$, then the acceptance rate is $(0.060/0.075)(0.3/0.6)=0.4$. A random number $u=0.32$ indicates acceptance, while $u=0.64$ indicates retaining the original tree. Even if rejection occurs, the current tree should still be considered as the next node in the chain. The reverse acceptance rate is 1; the unnormalized probability flows in both directions are equal, namely $0.075(0.6)(0.4)=0.018$ and $0.060(0.3)(1)=0.018$. If we ignore the corrections related to asymmetric proposals, this equality will be violated. The actual MCMC method allows for the update of continuous parameters while updating the topological structure. There is no need to explicitly calculate the normalized constants for all trees.
+
+#### Split frequencies across chains
+
+After plotting the log-likelihood function and the trajectories of key parameters, it can be determined whether the independent chains with different starting points yield similar splitting frequencies, root heights, and effective sample sizes for the parameters. If the sample autocorrelation for the scalar variable is $\rho_k$, then the effective sample size for large samples is approximately $M/[1+2\sum_{k\ge1}\rho_k]$. For example, when dealing with first-order autoregressive processes and $\rho_1=0.9$, the information content of $1900$ stationary outputs is roughly equivalent to that of $1900(1-0.9)/(1+0.9)=100$ independent samples. Multiple chains may be stable on different tree islands. However, the stability of a single branch length or likelihood trajectory does not necessarily indicate topological mixing. Uniformly thinning a chain only changes the number of nodes retained; this usually fails to compensate for those regions that were never accessed.
+
+#### Integrating over topology for node ages
+
+Let $C$ denote monophyly of a prespecified set of tips. Suppose 800 of 1,000 equally weighted posterior trees contain this clade, and in 600 of them the node is older than 4 Ma. Then $\widehat P(C\mid Y)=0.8$ and $\widehat P(t>4\mid C,Y)=600/800=0.75$. The joint posterior probability of monophyly and an age strictly greater than 4 Ma is $0.6$. In the remaining 200 trees one can still date the common ancestor, but that ancestor has additional descendants. If we estimate the MRCA age of all these leaves on the trees, then these 200 trees must also be considered in the calculation. Unrooted branch lengths that do not utilize dates, rates, or any other calibration methods cannot produce ages in units of Ma using the Bayesian algorithm alone. The above calculations assume that a calibration model has been established beforehand.
+
+Figure 4.7 illustrates, using the four-leaf two-state model, the entire process of Bayesian phylogenetic inference. This process involves calculating marginal integrals for the continuous branch length parameters, and then normalizing the topological posterior probability using the Bayesian formula.
+
+![Phylogenetic inference · 35](../images/en-035.webp)
+
+**Figure 4.7** Integrating over an internal branch parameter and normalizing posterior topology probabilities. (a) Twelve sites are constant and 3, 2 and 1 sites support the three respective quartet splits. Each unrooted topology has prior probability $1/3$. The probability of a change on the internal branch has prior $q\sim\mathrm{Uniform}(0,0.5)$. The left panel plots likelihood functions $L(q\mid T_k)$ on a common relative scale. Integrating each against the prior density gives its marginal likelihood. (b) With equal topology priors, Bayes’ rule normalizes these marginal likelihoods to posterior probabilities. The dashed line marks the prior baseline $1/3$. Compare the maximized values with the evidence integrated over parameter space.
+
+## Effective sample size and convergence
+
+The posterior tree generated by Bayesian analysis does not involve independent, without-replacement sampling. Let $g(T,\theta)$ represent the statistics of interest for the reader, such as the indicator function for whether a certain set of nodes forms a clade, or its MRCA age. If the sequence is stationary, correlated, and convergent, then the variance of the sample mean can be approximated as 
+
+$$
+{\mathrm{Var}}(\bar g)\simeq \frac{\sigma_g^2}{N} \left(1+2\sum_{k=1}^{\infty}\rho_k\right) =\frac{\sigma_g^2}{{\mathrm{ESS}}_g}.
+$$
+
+ At a given sampling interval, $\rho_k$ represents the autocorrelation of $k$ with respect to time lag. The correlation and can be estimated using methods such as truncation, autocorrelation spectrum, or batch mean estimation. Different $g$ have different levels of correlation; therefore, there is no universal ESS that can ensure the reliability of all phylogenetic summaries. Even if there are ten thousand trees in the sample, it may not provide sufficient information for identifying certain rare topologies.
+
+### Example 4.7 Effective size and Monte Carlo error for a first-order chain
+
+A two-topology chain moves from 0 to 1 with probability $a$ per step and returns with probability $b$. The transition eigenvalues are $1$ and $\lambda=1-a-b$, with stationary probability $p=a/(a+b)$. For indicator $g$ of state 1, verify $\rho_k=\lambda^k$. The integrated autocorrelation time is $(1+\lambda)/(1-\lambda)$. When $a=0.01,b=0.04$, we obtain $p=0.2,\lambda=0.95$ and a correlation time of 39. The 7,800 consecutive draws amount to about 200 independent observations. The Monte Carlo standard error of $\bar g$ is $\sqrt{0.2\times0.8/200}=0.0283$. Ignoring dependence gives about $0.00453$, substantially understating computational uncertainty. This measures the precision of a finite-run estimate of the posterior mean under the model. It does not describe variation across newly collected datasets.
+
+#### When stable traces hide poor mixing between trees
+
+Assume that the log-likelihoods of the two independent chains are approximately equal, as well as their average branch lengths. If the first chain only accesses topologies containing splits $AB\mid CD$, and the second chain only accesses another set of topologies that are roughly equivalent in quality, then their likelihood distributions will also overlap significantly. It is important to compare the frequency of key splits, the empirical distribution of MRCA values for-tip sets, the distances between trees, and whether there is any pattern switching between the chains. The frequency of certain splits occurring among the four chains is $0.91,0.88,0.12,0.15$. The simple average value $0.515$ reveals that there are two clusters with clearly inconsistent behaviors. Sometimes, extending the chains can resolve these issues. However, other times, it’s necessary to change the proposed scale, increase topological movements, or re-examine weak identifications and model constraints. Whidden and Matsen have provided empirical analysis regarding the exploration of the phylogenetic tree structure \[Whidden and Matsen, 2015\].
+
+#### Monte Carlo error for rare clades
+
+If the goal is to estimate the posterior probability of $p=0.005$, then when there are only 200 valid samples, the expected number of valid hits is approximately 1. Even if the ESS for each continuous parameter exceeds the common empirical threshold, the frequency of this event can still be quite unstable. Under the independent Bernoulli approximation, the relative standard error is approximately $\sqrt{(1-p)/(p\,{\mathrm{ESS}})}$. To reduce it to around $20\%$, it is necessary to have nearly $5{,}000$ valid samples related to this event. Even zero visits do not constitute a proof of zero probability. If the event itself is blocked by the proposed mechanism, it becomes impossible to reliably estimate the characteristics of the unaccessed areas. In such cases, it’s necessary to compare data from different sources or employ targeted computational strategies.
+
+#### Burn-in and combining chains
+
+Discarding the clearly non-stationary warm-up phase can reduce the impact of initial conditions, but it cannot ensure sufficient mixing in the future. If the steady-state distributions of the two chains differ, removing the same percentage of samples will only result in a seemingly longer trajectory. Reducing the number of samples can reduce the computational burden associated with storage and post-processing. After a certain number of iterations have been performed, discarding samples generally does not increase the information available about the target mean value. A more useful report would include information on the number of runs performed, recording intervals, elements discarded during the analysis, the number of independent chains involved, as well as a summary of the target parameters and key splits that occurred during the analysis. When reporting event probabilities, using Monte Carlo standard errors allows readers to understand whether the calculations involving the third decimal place are indeed valid.
+
+## Marginal likelihood, thermodynamic integration and stepping stones
+
+The marginal likelihood of model $M$ is $m(Y\mid M)=\sum_T\int L(Y\mid T,\theta,M)p(T,\theta\mid M)\,d\theta$. It represents a weighted average of the parameters and topological priors. Suppose that a complex model can significantly increase the likelihood at a few specific locations by a factor of ten. However, the regions where such improvements occur represent a very small fraction of the total prior mass. Most of the prior parameters fail to predict the observed data at all. In such cases, the marginal likelihood of this model may be much lower than that of a simpler model. This trade-off stems from the average predictive performance of generative models. It is not sufficient to rely solely on the maximum likelihood difference or the number of free parameters to replace the examination of prior scale and parameter identifiability.
+
+### Example 4.8 Integrating an edge parameter and the penalty for flexibility
+
+To isolate the role of integration, encode a difference at each site as a Bernoulli outcome. Seven specified columns out of ten show differences. Model $M_0$ fixes the probability of a difference at $1/2$, giving $m_0=2^{-10}=0.00097656$. Under $M_1$, let $p\sim {\mathrm{Uniform}}(0,1)$. Then 
+
+$$
+m_1=\int_0^1p^7(1-p)^3\,dp=\frac{7!\,3!}{11!}=\frac{1}{1320}.
+$$
+
+ If we are observing the total count, rather than specific columns, then we simply need to multiply by $\binom{10}7$. In this case, the evidence remains unchanged. Although the optimal solution given by $p=0.7$ in $M_1$ leads to a larger maximum likelihood value, $m_1/m_0=1024/1320\approx0.776$ still holds. This is a comparison with weaker evidence. Using different and reasonable priors $p$ can change the outcome. The posterior advantage is determined by multiplying the bayesian factor with the prior advantage of the model. Using estimates of the average log-likelihood for wide priors is particularly unreliable. It should not be considered as a true measure of accuracy, as the many final digits generated by a single random run should be treated with caution.
+
+#### Power posteriors and thermodynamic integration
+
+Let $\eta$ represent both the continuous and discrete unknown quantities of the model. $p(\eta)$ represents the normalized prior distribution. Define $Z(\beta)=\int L(\eta)^\beta p(\eta)\,d\eta$ for $0\le\beta\le1$, where summation is used for discrete components. Assume that the integrals are finite and that differentiation and integration can be performed in a commutative manner. Thus, 
+
+$$
+\frac{d\log Z(\beta)}{d\beta} = \frac{\int \log L(\eta)L(\eta)^\beta p(\eta)d\eta}{Z(\beta)} = E_\beta[\log L].
+$$
+
+ Due to $Z(0)=1$ and $Z(1)=m(Y)$, the integral with respect to $\beta$ yields $\log m(Y)$. Further differentiation leads to $dE_\beta[\log L]/d\beta={\mathrm{Var}}_\beta(\log L)\ge0$. If the average log-likelihood varies significantly across adjacent temperatures, it is necessary to distinguish between finite-chain mixing, Monte Carlo errors, and errors in model implementation. In regions where the prior distribution is close, the range of possible values for the likelihood is often very large. Therefore, temperature grids should be denser in such areas \[Lartillot and Philippe, 2006\].
+
+#### Exact integration with a discrete prior
+
+The parameters can take only two values, with equal probabilities in each case. This corresponds to the likelihood $L_1=1/4,L_2=1$. The precise marginal likelihood is $m=(1/4+1)/2=5/8$; therefore, $\log m=-0.47000$. At point $\beta=0,1/2,1$, the probabilities of lower likelihood states are $1/2,1/3,1/5$. $E_\beta[\log L]$ correspond to $-0.69315,-0.46210,-0.27726$. Using the composite trapezoidal method at three points, an approximate value of $-0.47365$ can be obtained. The difference between the exact values mainly results from grid discretization. Even when averaging at each temperature is performed with infinite precision, there still exists errors due to inter-chain correlations and errors caused by repeated operations at different temperatures. Reporting the differences between various grids and independent factors is more valuable than providing a single Bayes factor with an accuracy of three decimal places.
+
+![Phylogenetic inference · 30](../images/en-030.webp)
+
+**Figure 4.8** The average log-likelihood under the two-point prior, taking into account the power posterior. The three solid points represent the analytically calculable trapezoidal integrals. The curve represents the analytical function of the same model at intermediate temperatures.
+
+#### Stepping-stone importance ratios
+
+Given $0=\beta_0<\beta_1<\cdots<\beta_K=1$, the expectation is taken from the posterior probability of $\beta_{k-1}$. Specifically, it is as follows: 
+
+$$
+\frac{Z(\beta_k)}{Z(\beta_{k-1})}=E_{\beta_{k-1}}[L^{\,\beta_k-\beta_{k-1}}].
+$$
+
+ The product of all the ratios eliminates the intermediate constants through telescoping. If these two conditions are satisfied, then using two steps $0\to1/2\to1$ is sufficient. The first ratio is $(1/2+1)/2=3/4$, and the second ratio is $(1/3)(1/2)+(2/3)=5/6$. The resulting product is $5/8$. When the parameter space is large, if the adjacent temperature distributions do not overlap significantly, the importance of each step may be concentrated among a very small number of samples. Increasing the temperature or improving the mixing ratio can be achieved by simply adding more digits to the output. The choice of temperature distribution to use in the step-by-step method must match the sign of the exponential difference \[Xie et al., 2011\].
+
+# 4.5 Support, adequacy and short edges
+
+After identifying the optimal tree based on point estimates, it is necessary to quantitatively assess the robustness of each internal split in relation to the observed sequences. Additionally, it is important to determine whether the chosen substitution model adequately captures the actual evolutionary process \[Felsenstein, 1985a; Yang, 2014\]. This section provides a detailed comparison of the fundamental differences in the statistical null hypothesis and calibration properties between non-parametric bootstrap (FBP), ultra-fast bootstrap (UFBoot2), transfer bootstrap expectation (TBE), likelihood ratio approximation test (SH-aLRT), and Bayesian posterior probability (BPP) \[Alfaro et al., 2003; Hoang et al., 2018; Lemoine et al., 2018\]. It also discusses the adequacy tests for candidate topology checks (SH/AU), parametric bootstrap methods, and posterior prediction models \[Bollback, 2002\] Furthermore, based on the Kullback–Leibler divergence, we derived the formula for the minimum sequence length required to distinguish extremely short and fast radial branches.
+
+## Bootstrap support and posterior probability
+
+### Definition 4.2 The nonparametric site bootstrap
+
+Draw $m$ columns uniformly with replacement from the $m$ original alignment columns and reconstruct a tree. Repeat $B$ times. For a fixed split $s$, if tree $b$ contains the split, set $I_b(s)=1$. Report $\widehat p_{\mathrm{boot}}=\sum_b I_b/B$. This estimates how often the split recurs under the specified resampling scheme and tree-building algorithm. If $B=1000$ and the split appears $920$ times, its bootstrap frequency is $0.92$ with approximate Monte Carlo standard error $\sqrt{0.92(0.08)/1000}=0.0086$. Increasing the value to $B$ can improve the accuracy of frequency calculations. However, it does not increase the amount of information involved in the original alignment. Additionally, it does not automatically eliminate the effects of incorrect models.
+
+If the characters within the same site block are related to each other, then independent resampling by column may lead to the grouping of evidence being treated as multiple independent copies. For example, if all the information for a certain split is confined to a short segment, then it’s possible to compare results based on sampling by gene or continuous blocks. If the block is too long, only a few independent units will be available; if it’s too short, the necessary correlation for simulation cannot be maintained. Amino acid alignment, codon alignment, and whole-genome segmentation each have their own natural sampling units. These units should be chosen based on data design and statistical objectives, and the methods used during the averaging process should be reported accordingly.
+
+### Definition 4.3 Marginal posterior probability of a clade
+
+The posterior sample of trees gives 
+
+$$
+P(s\mid Y)=\sum_T \mathbf1\{s\in T\}P(T\mid Y).
+$$
+
+ The posterior probability of a split sums the probabilities of all trees containing $s$ given the data, prior and model. An estimate of 0.95 supports a conditional posterior probability of about 0.95 for the clade. A bootstrap value of 95% means the split recurred in 95% of resampled trees. Both can be high despite severe model misspecification, errors in homology or systematic sampling bias. Also, don’t simply multiply the marginal support levels of two adjacent branches to get the probability of the entire tree. This is because the events related to branches can be compatible, or they can be incompatible with each other.
+
+#### Incompatible bootstrap splits
+
+In the four-leafed unrooted binary tree space, $AB\mid CD$ and $AC\mid BD$ cannot coexist. Therefore, in sample trees that are both complete and belong to the same tip set, their frequencies should never exceed 1. If $0.85$ and $0.72$ are observed separately, it is necessary to determine whether they originate from different genes, different sample sets, different analyses, or whether they represent results supported by local checks. It is particularly important to ensure that missing leaves are properly accounted for within the common tip set. The process of compatibility and division is not entirely independent of each other. For example, both nested branches are affected by the same set of topological uncertainties.
+
+#### Support statistics and assumptions
+
+IQ-TREE’s maximum likelihood analysis allows for combined model selection, topological search, and evaluation of different types of branching support. Traditional non-parametric bootstrap methods differ in their computational design, and the results are described using specific names and versions. MrBayes aims to perform joint sampling of trees and parameters within a given model, while also considering multiple chains, priors, and convergence checks. The input is the same teaching set used for both methods; however, both approaches can address different problems. When delivering a tree, it is necessary to specify whether there is any time calibration, how the roots are determined, the unit of branch length, the method of support calculation, and the unit of resampling. If only the Newick tree diagram is provided without any accompanying label dictionary, it becomes difficult to distinguish between node names and their levels of support.
+
+To clarify the statistical significance of branch-based bootstrap methods, Figure 4.9 demonstrates how reweighted sampling with replacement can be used to quantify the stability of topological inferences under finite sample sizes, through a precise enumeration of the multinomial distributions associated with 8 pairs of microcomparisons.
+
+![Phylogenetic inference · 36](../images/en-036.webp)
+
+**Figure 4.9** Non-parametric Bootstrap resampling techniques are used to generate distributions of support rates for site reassortments and splits. (a) The original 8-site alignment includes 3 sites supporting four-leaf splits, 2 sites supporting three-leaf splits, 1 site supporting two-leaf splits, as well as 2 constant sites. Each nonparametric bootstrap replicate draws eight columns with replacement from the original eight to construct a new alignment. Replicate 1 supports $AB\mid CD$. Replicate 2 draws more columns favoring an alternative and switches to $AC\mid BD$. (b) The frequency of successful topologies after precisely enumerating all bootstrap samples according to multiple distributions: The optimal split $AB\mid CD$ receives approximately $50\%$ bootstrap supports. The remaining probabilities are distributed among sub-optimal topologies and unresolved tie situations. This indicates that the variance of site sampling under finite sequence lengths is a direct cause of low bootstrap support.
+
+## Testing specified topologies
+
+To test whether two prespecified sets of specimens are each monophyletic, the null model can restrict topologies to the set $\mathcal T_0$, while the alternative permits the set $\mathcal T_1\supseteq\mathcal T_0$. A possible observed statistic is 
+
+$$
+D_{\mathrm{obs}}=2\left\{\max_{T\in\mathcal T_1,\theta}\ell(T,\theta) -\max_{T\in\mathcal T_0,\theta}\ell(T,\theta)\right\}.
+$$
+
+ The non-negativity arises from the fact that the set contains elements. If heuristic search yields negative values, it is necessary to check whether two different searches can achieve a comparable optimal solution. Comparing the difference with the chi-square distribution, where the degree of freedom equals “one more topology,” doesn’t have any solid theoretical basis. Trees represent discrete objects; when the internal branch length reaches zero, multiple topologies come together. This may violate the assumptions of conventional model-based methods, especially when dealing with large samples.
+
+#### The SOWH parametric bootstrap
+
+First, the real data was fitted under the constraints of the null model, resulting in the topology and parameters of the null hypothesis. In each simulation, the same number of columns as the original data was used to generate or organize the data using the same substitution, partitioning, and missing value handling mechanisms. Subsequently, restricted and unrestricted searches were conducted to obtain $D_b$. The estimates at the tail ends were based on a proportion that was at least as large as $D_{\mathrm{obs}}$ in the simulations $D_b$. If $D_{\mathrm{obs}}=8.4$, then 9 out of 499 simulations achieved or exceeded this value. The finite simulation correction yielded $(9+1)/500=0.020$. The standard error of the simulation is approximately $\sqrt{0.02\times0.98/500}=0.0063$. Increasing the number of repetitions can improve the accuracy of the posterior estimates, but it cannot eliminate the biases caused by biased fitting of the null model, unstable boundary parameters, or errors in handling missing data.
+
+#### Selection bias and multiple comparisons
+
+If we only select the most preferred tree after reviewing the results, and then compare this tree with other trees as pre-determined objects, the probability at the end does not include any chances of selection. The fact that a certain tree has the highest likelihood makes its distribution more meaningful after filtering. If the set of candidates is determined based on taxonomic assumptions before the study begins, it should be clearly indicated as such. If the sets are obtained through extensive searches of the same data, then appropriate methods must be used to handle selection effects, while also maintaining the log-likelihood information for each candidate site. \[Goldman et al., 2000\] This issue of conditional differences in topological tests was discussed in that paper.
+
+#### Influential site log likelihoods
+
+If site log likelihood differences between two candidate trees are $d_s=\ell_s(T_1)-\ell_s(T_0)$, the total difference is $\sum_s d_s$. If 90 of 100 columns each contribute $0.02$ and ten contribute $-0.30$, the sum $1.8-3.0=-1.2$ favors the second tree. In another dataset, two columns may each contribute $4$ while all others contribute zero. Even with a larger total, this result is more vulnerable to a local alignment error or one misspecified partition. Comparing the cumulative contribution curves, subarea totals, and the differences after retaining the first segment helps to explain the reasons for the rankings. Since the parameters of each tree are estimated based on the entire dataset, the differences per site do not equal those obtained from independent validation experiments. If multiple candidate trees are considered, the site difference tables still share the same observations and search processes used in the evaluation.
+
+## Displaying conflict and sampling error
+
+Given a candidate internal branch, the three most common questions are: Can this split be reconstructed after re-sampling by site? How many posterior trees contain this split after given the model and prior knowledge? How many of the trees in different independent gene trees have a discriminative ability regarding this split? The denominator for the first question represents the number of bootstrap iterations, while the denominator for the second question represents the number of posterior tree samples. The denominator for the third question is usually filtered based on discriminative ability, rather than simply the total number of genes involved. Even if they are expressed as percentages ranging from 0 to 100, they still do not share any common probability space. To compare numerical values, it’s necessary to complete the sentence with something like “If something is repeated, then count it in the sample.” If this sentence isn’t completed, the percentages on the graph still haven’t been defined.
+
+#### Showing several kinds of support
+
+In one teaching example, out of 1,000 attempts at site bootstrap methods, 970 times, the split was successfully restored. The posterior probability obtained from two independent Bayesian runs was 0.99. Additionally, there are 50 genes in total. Among these, 10 genes lack discriminative power due to the absence of key populations. Of the remaining 40 genes, only 20 of them supported this split. It can be reported that 97% of the results were successful, with a posterior probability of 0.99. Moreover, 50 genes were deemed discriminative. The first two factors can lead to high values due to the large number of sites involved in the data combination process. The third factor directly reflects the degree of consistency between genes. To determine the reasons for this, it is necessary to examine the estimation errors of individual genes, short branches, recombination events, and the design of gene sampling. Taking the arithmetic mean of these three factors does not provide a reliable measure of the overall confidence in the branching structure.
+
+#### Replicates and the information in the data
+
+For a fixed alignment and resampling algorithm, the replicate count $B$ controls Monte Carlo precision. Information on evolutionary history comes from the original alignment. At probability $0.95$, $B=100$ gives standard error about $0.0218$, while $B=10{,}000$ reduces it to about $0.00218$. The narrower interval describes more precise estimation of the resampling behavior of this alignment. When there are numerous linked segments or those with high weights that pose issues, increasing the value of $B$ will not automatically resolve the sampling issues. If we wish to extrapolate the evolutionary history of genes, it is necessary to consider whether the units used for sampling should be based on genes themselves or independent genetic entities.
+
+#### Weak information versus support for an alternative
+
+Assuming that the data is relatively short, both topologies can explain most of the sites. The fact that no rejection was observed in the topology test indicates that the observed differences are not sufficient to rule out this possibility, given the specified rules and sample size. This contradicts the idea that such trees have a high posterior probability. To justify the negligible difference between the two methods, it is necessary to define biologically meaningful equivalence limits in advance, and provide estimates of the difference along with their uncertainties. In papers, it’s common to see statements like “There are no significant differences between the two models, so a simpler model is chosen.” Such statements can be revised to “Based on the predefined simplicity principles, a simpler representation is chosen. The sensitivity of the conclusions under the alternative model is also reported.” This approach allows for the preservation of the reasons for choosing a particular model and any remaining uncertainties that haven’t been ruled out yet.
+
+## Parametric bootstrap and posterior prediction
+
+The selection of models and the determination of their adequacy address issues at different levels. Given several candidate models, those ranked highest based on AIC, BIC, or marginal likelihood may still fail to generate key features that truly reflect the data. When checking model adequacy, it’s important to choose statistics that can be measured in the same way both in simulations and observations. Examples include the maximum difference in base composition between leaves, the length of longest continuous non-variable segments, or the degree of deviation from certain types of four-leaf site patterns. If the statistics depend on the reconstruction of the tree structure, then the simulation side must also be reconstructed using the same process. It is important not to compare the simulated true tree with the observed estimated tree. Choosing a feature that the model is not forced to fit perfectly can help identify actual mismatches more effectively.
+
+#### Comparing two simulation checks
+
+With maximum likelihood, hold $\hat\theta$ fixed to generate replicate data $Y^{(b)}$ and refit each replicate if needed to mimic the original study. Posterior prediction draws $(T^{(b)},\theta^{(b)})$ before simulating $Y^{(b)}\sim p(Y\mid T^{(b)},\theta^{(b)})$, thereby propagating parameter uncertainty. If the statistic is $d(Y,\theta)$, evaluate its observed counterpart at the same parameter draw. The posterior predictive entropy describes the frequency at which replication occurs within the model, taking into account observed characteristics. Since the same data is used for both learning the posterior distribution and for comparison purposes, it cannot be simply considered as a uniform distribution under all regular conditions $p$.
+
+#### Choosing a statistic for model adequacy
+
+Two sets of two-state alignments with 12 columns each were generated. The mutation columns in the first set are located at position $2,5,8,11$, while those in the second set are located at position $5,6,7,8$. The mutation ratio in both sets is $4/12$. If we only consider the total number of mutations, both sets yield the same value for this statistic. By examining the longest contiguous mutation sequences, we find that the number of such sequences is 1 in the first set and 4 in the second set. If the null model assumes that there are exactly four mutations at positions 12, and all possible combinations of mutations are equally likely, then the probability that all four mutations are adjacent is 
+
+$$
+\frac{12-4+1}{\binom{12}{4}}=\frac{9}{495}=0.01818.
+$$
+
+ This precise conditional probability does not depend on the unknown population variation rate, but rather on the exchangeability of positions. If it is known that two regions have significantly different variation rates, then it is necessary to maintain counts of variations within those regions or to explicitly simulate the partitioning mechanism. A model with a well-fitting marginal proportion may still fail to capture spatial structures, which can affect the confidence level obtained through sampling along a single column.
+
+#### Separate checks on substitution and tree priors
+
+If the distribution of the branching patterns in the actual data is rare, the cause can be attributed to issues during the substitution process, rate clocks, tree generation procedures, or sampling design. To identify the problem, two levels of analysis can be employed. At the first level, the tree structure and branch lengths are fixed, and only the alignment is recreated. This allows for an examination of the site pattern and the composition between leaves. At the second level, the tree structure and sampling time are simulated together, and then LTT, root height, or tree imbalance are analyzed. Deviations at the first level suggest that the substitution or observation model may be insufficient. When the performance at the first level is similar, but there is a mismatch at the second level, it is necessary to investigate the tree structure and the sampling process. Even if both levels can pass the tests based on a limited number of statistics, it still cannot be proven that the model is true. This only indicates that these tests did not detect any significant deviations in the model. Goldman’s classic paper presents the idea of using simulation tests to assess the adaptability of substitution models \[Goldman, 1993\].
+
+## Power to resolve a short edge
+
+A study proposes to test an unrooted split $AB\mid CD$ among four closely related plant taxa. Some homologous sites support that split, others support the alternatives and many are constant or differ at just one tip. How many aligned sites will be needed? Are normal intervals appropriate when informative columns are rare? This section presents a small-scale simulation study that can be fully solved. This approach allows readers to understand the impacts of theoretical rejection probabilities, simulation errors, and model assumptions. The four labels represent fictional plant specimens, and no real species are used in this simulation. The data can be reproduced by running the `lab/phylo_power.py` script contained in the source code package.
+
+### The ADEMP framework for simulation studies
+
+To determine whether a estimation procedure is useful, it is necessary to provide information regarding the true values, target quantities, data generation process, and evaluation criteria. Here, the true values refer to four branches of equal length $a=0.03$, along with an internal branch $b$ that connects points $AB$ and $CD$. The unit of measurement is the expected number of substitutions per site. There are nine cells in total, with three conditions set in $b=0,0.002,0.008$ and three alignment lengths defined in $L=150,600,2400$. The symbol $b=0$ is used to create a star shape, serving as a benchmark for detecting errors. The other two cells represent weak and stronger signals for a split. Select $AB\mid CD$ before inspecting the simulations. We later examine what happens if the split is chosen after seeing the data. For each cell, simulate 30,000 independent sets of column counts and apply both methods to each set. The primary quantities are the rejection rate on a star, power for a positive internal branch and coverage of a one-sided interval for a specified site-pattern proportion. The effectiveness of this approach lies in rejecting the null hypothesis, rather than in finding any reasonable solutions to the problem. The target of this approach is not the internal branches themselves $b$. Morris, White, and Crowther emphasize that it’s better to specify the research objectives and statistical estimates first, rather than choosing performance metrics after the fact \[Morris et al., 2019\].
+
+#### Distinguishing sites, samples and simulation replicates
+
+A site has four character ends. For a given tree, generating multiple sites results in a alignment. Two analyses are performed on this alignment, resulting in only one pair of duplicates. If the same alignment is used repeatedly, and the same algorithm is applied multiple times, it becomes impossible to estimate the sampling variation caused by different sequence data. If each site is considered as an independent tree, then the number of input samples and the number of alignments used for performance evaluation are confused together. In this example, changing $L$ affects the information presented for each alignment. Changing $R$ only improves the researchers’ estimation of the true effectiveness under those conditions. Increasing the latter parameter does not improve the method itself.
+
+### Grouping JC69 quartet patterns into four bins
+
+The transition matrix for the JC69 model \[Jukes and Cantor, 1969\] is given by $M(t)=\mathbf1\mathbf1^\mathsf T/4+e^{-4t/3}(I-\mathbf1\mathbf1^\mathsf T/4)$. The internal nodes located on the side $AB$ are considered, while the other side is denoted as $v$. The root states are stable and uniform. The probability of a certain four-character pattern $x=(x_A,x_B,x_C,x_D)$ is 
+
+$$
+P(x)=\frac14\sum_{i=1}^4\sum_{j=1}^4 M_{i x_A}(a)M_{i x_B}(a)M_{ij}(b) M_{j x_C}(a)M_{j x_D}(a).
+$$
+
+ Group patterns $x_A=x_B\ne x_C=x_D$ into bin one. The other two pairings form bins two and three, and all remaining patterns enter bin four. In bin one each side agrees internally and the sides differ. Sum probabilities over all $4^4=256$ patterns to obtain $\boldsymbol p=(p_1,p_2,p_3,p_4)$. The script normalizes and checks symmetry $p_2=p_3$. With equal terminal lengths on a star, label permutations preserve the distribution, so the first three bins are equiprobable. This identity provides an independent check on the null model.
+
+#### Sufficiency and computational savings
+
+The site parameter follows an independent and uniform distribution. However, in these two methods used in this exercise, only the total number of four boxes is taken into consideration. Therefore, the count associated with $L$ sites follows a multinomial distribution. It is possible to directly extract the counts of four boxes at once, which is a faster approach, and this approach does not compromise the information required by the two statistical programs. If you plan to use programs that involve branch length calculations, analysis of all character patterns, or analysis of site adjacency information for phylogenetic analysis purposes, then four boxes will no longer be sufficient as input. It’s necessary to generate and save data for each column separately. Whether a certain layer can be removed during simulation depends on what the evaluation method actually reads, rather than on which columns the researcher finds interesting. Let $N$ represent the total number of the first three boxes, $K$ represent the number of elements in the first box, and $q=p_1+p_2+p_3$, $\theta=p_1/q$ represent the numbers for the remaining boxes. Thus 
+
+$$
+N\sim{\mathrm{Binomial}}(L,q),\qquad K\mid N=n\sim{\mathrm{Binomial}}(n,\theta).
+$$
+
+ $\theta$ Indicates the proportion of cases where a split is supported, occurring precisely in information-rich sites where there are exactly two pairs of elements. This does not represent the posterior probability of such a split being true. $b=0$ occurs at $\theta=1/3$. The positive internal branch increases the proportion of the first-type patterns, but the length information is also reflected in the changes observed in $q$. The test conditional on $N$ deliberately ignores the information related to the estimated internal branch length, in order to obtain a more interpretable discrete sampling model. If only $K,N$ is known, and no other generation parameters are available, then it is not possible to determine the calendar age of the internal branches directly from $\widehat\theta$.
+
+#### Expected counts of informative columns
+
+For a star tree and internal branches of lengths $0.002$ and $0.008$, the expected informative counts in 600 columns are $0.978,2.040,5.211$, respectively. Alignment length alone tells us little about resolution. Under $b=0.002$, the value $\theta\simeq0.681$ seems much larger than one third. Yet for $L=150$ the probability of no informative columns is $(1-q)^{150}\simeq0.600$. Even when informative sites tend to favor the correct split, most alignments may contain none. Reporting the mean number of informative columns per alignment and the proportion of alignments with no informative columns can explain many seemingly anomalous power estimates.
+
+### Wald and exact binomial lower limits
+
+The predetermined test value is $H_0:\theta\le1/3$ compared to $H_1:\theta>1/3$. A one-sided lower bound of $95\%$ is used for the calculation. If the lower bound exceeds $1/3$, then a rejection is warranted. For the first case, the Clopper–Pearson method is used to calculate the accurate lower bound. For $k>0$, the value taken is 
+
+$$
+L_{\mathrm{CP}}(k,n)={\mathrm{Beta}}^{-1}(0.05;k,n-k+1).
+$$
+
+ When $k=0$ is set to zero at the lower boundary. This comes from the inversion of the binomial right-tailed test; both the boundary conditions and the tail direction are determined by the same assumption. “Exact” means that the coverage rate under the fixed $n$ condition is at least equal to the nominal value. It does not mean that the value is always exactly equal to $95\%$; nor does it mean that the information used is necessarily sufficient. Since counts can only take integer values, extremely small $n$ values usually result in no rejection results, and thus the error probability approaches $5\%$. The second method uses the direct normal approximation, also known as the Wald lower bound. Let $\widehat\theta=k/n$ be the case; in this method, the estimated standard error is used instead of the unknown standard error 
+
+$$
+L_{\mathrm{W}}(k,n)=\max\left\{0,\widehat\theta- 1.644854\sqrt{\widehat\theta(1-\widehat\theta)/n}\right\}.
+$$
+
+ Both methods return a lower bound of zero in $n=0$, indicating that no positive lower limit is provided for the data, and thus no rejection can be made. If all comparisons involving $n=0$ are excluded during the evaluation, then the performance is estimated under the condition of “having seen at least one piece of information”. However, it is not known in advance whether this condition will be satisfied in actual research. Brown et al. have conducted detailed studies on the coverage problem in binomial intervals under small sample sizes and near-boundary conditions. For more information on this topic, please refer to \[Brown et al., 2001\].
+
+#### Unanimous outcomes in small samples
+
+If $n=k=1$, the Wald estimate is one and the estimated standard error zero. Its lower limit is therefore one. The Clopper–Pearson calculation $\Pr_{\theta}(K=1)=\theta=0.05$ gives $0.05$. On a star the only informative column favors the specified split with probability $1/3$. Rejecting on this one observation would violate conditional error control at $5\%$. Truncation to $[0,1]$ cannot help because one already lies in the allowed range. Conversely, when $n=k=3$, the CP lower bound $0.05^{1/3}\simeq0.368$ excludes $1/3$ for the first time. Under the star, all three columns support the target split with probability $1/27\simeq0.037$. This provides a simple check on the direction of the tail calculation without simulation.
+
+### Finite-sample error, power and coverage
+
+In the table, rejection is the false positive rate on a star and power in the other rows. Coverage is the proportion of lower bounds no greater than the row’s true $\theta$. Probabilities use all 30,000 alignments. The table shows three decimal places and the script reports five. Each cell’s seed depends on the base seed, alignment length and internal branch length, making the draws independent of run order.
+
+| Sites | Internal edge | $\mathbb E N$ | CP rejection | Wald rejection | CP coverage | Wald coverage |
+|:------|:--------------|:--------------|:-------------|:---------------|:------------|:--------------|
+| 150   | 0             | 0.244         | 0.00007      | 0.067          | 0.99993     | 0.933         |
+| 150   | 0.002         | 0.510         | 0.005        | 0.252          | 1.000       | 0.749         |
+| 150   | 0.008         | 1.303         | 0.098        | 0.596          | 1.000       | 0.419         |
+| 600   | 0             | 0.978         | 0.002        | 0.142          | 0.998       | 0.858         |
+| 600   | 0.002         | 2.040         | 0.109        | 0.453          | 1.000       | 0.609         |
+| 600   | 0.008         | 5.211         | 0.721        | 0.885          | 1.000       | 0.484         |
+| 2400  | 0             | 3.911         | 0.023        | 0.098          | 0.977       | 0.902         |
+| 2400  | 0.002         | 8.161         | 0.559        | 0.698          | 0.983       | 0.855         |
+| 2400  | 0.008         | 20.843        | 0.9994       | 0.9996         | 0.988       | 0.850         |
+
+Under the conditions of 600 sites and star-shaped trees, the actual rejection rate using the Wald method is approximately $14.2\%$. Under the same conditions, the accurate method yields a rejection rate of approximately $0.23\%$. This latter method is quite conservative when dealing with highly discrete designs. When the number of internal branches is increased to $0.008$, the rejection rate using the Wald method becomes higher than that of the accurate method. However, its false positives rate under the zero condition does not match the predefined significance level. Simply subtracting the efficiencies of the two methods and claiming that one method is superior would lead to the mixing of two different levels of fault tolerance. If the goal is to compare the detection capabilities under the same actual error rates, it’s possible to use separate simulations for threshold calibration. Once the thresholds are fixed, a new set of simulations can be used for testing. This constitutes a different research design compared to the comparison conducted in the table.
+
+#### Degrees of freedom and discrete coverage oscillations
+
+Under $\theta\simeq0.876$ with very small effective $n$, the event $k=n$ can be common. The Wald interval then collapses to $[1,1]$, giving a one-sided lower bound of 1. It rejects the null but misses every true $\theta$ below 1. The same numerical behavior affects power and coverage in opposite directions. In the extreme 150-site case with a strong internal branch, Wald coverage is only about $41.9\%$. On the other hand, the exact method has been observed to cover certain cases $1.000$. However, this does not mean that the procedure will never fail to cover such cases in this limited simulation. Mathematically, it cannot be concluded that the procedure will never fail to cover such parameters at all.
+
+#### Checking simulation by exact multinomial summation
+
+In this case, it is known that $q,\theta$. For any rejection function $I(k,n)$, the theoretical rejection probability is 
+
+$$
+\sum_{n=0}^{L}\Pr(N=n) \sum_{k=0}^n \Pr(K=k\mid N=n)I(k,n).
+$$
+
+ The calculation omits negligible $n$ in the binomial tails, totaling less than $2\times10^{-13}$ in probability. At $L=600,b=0.008$ the exact test has theoretical power about $0.72373$ versus $0.72123$ in simulation. At $L=2400,b=0$ the two estimates are $0.02222$ and $0.02340$. Small differences arise from finite replication. For larger discrepancies check for duplicate pattern assignments, a reversed one-sided tail or a mismatch between strict and inclusive thresholds.
+
+### Paired simulations and split selection
+
+For each set of simulation data records $I_{Wr},I_{Cr}$, two rejection signals are generated. The difference between the two methods is estimated to be $\bar D$, where $D_r=I_{Wr}-I_{Cr}$ is used as the parameter. Since they use the same dataset for alignment, it is common for both methods to reject or retain the same data points at the same time. The standard deviation of the difference using the Monte Carlo method is $s_D/\sqrt R$, where $s_D$ represents the sample standard deviation of $D_r$. If the simulation results from both methods are considered independent, it would be incorrect to assume that the same data can generate covariance between the two methods. It should be noted that the standard deviation calculated based on this pairing criterion refers to the numerical accuracy after repeated simulations by the researchers. This value differs from the biological confidence intervals associated with a particular tree. For example, when $L=600,b=0.002$ is considered, the difference in the rejection rates of the two programs is approximately $0.45337-0.10853=0.34484$. The standard deviation for the pairing is approximately $0.00274$. Therefore, the approximate Monte Carlo interval for this difference is $0.34484\pm1.96(0.00274)$. This interval is quite narrow, indicating that the numerical differences can be reproduced. However, it still cannot replace the analysis of type I errors mentioned earlier. The standard error for the rejection rate of a single procedure is often close to $\sqrt{\hat p(1-\hat p)/R}$. When $\hat p$ is extremely small or zero, the standard error becomes inaccurate. In such cases, it’s advisable to use a precise binomial interval for the number of rejections. For example, when there are no rejections at all during 30,000 trials, the one-sided upper bound for $95\%$ would be $1-0.05^{1/30000}\simeq0.00010$. It’s important to distinguish between “observed zero” and “probability of zero”.
+
+#### Allocating a simulation budget
+
+To obtain an approximate $95\%$ interval for a single proportion with half-width at most $0.005$, the worst case $p=0.5$ requires $R\ge1.96^2(0.25)/0.005^2\simeq38416$. For a type I error rate near $0.05$, that half-width requires about $7300$ replicates. A rare false alarm with probability near $10^{-4}$ calls for a relative precision target. An absolute half-width of $0.005$ could then be meaningless. For rare events, it’s also necessary to estimate the expected number of hits $Rp$. Alternatively, as in this example, it’s better to use analytical methods for summation purposes. Computable precise probabilities can serve as a benchmark for expensive full-sequence simulations. To conduct honest research within budget constraints, it’s advisable to allocate time for exploration and formal analysis separately. During the exploration phase, check the code, the range of possible values, and which settings might lead to unstable estimates. Based on these findings, determine the formal settings and the number of iterations required. Finally, use independent random streams to execute the formal analysis. If the monitoring continues until a significant difference is observed and satisfactory results are achieved, the error range of the conventional fixed sample size will no longer provide adequate coverage. If it is necessary to stop the process based on accuracy requirements, it is essential to establish criteria for batch testing and corresponding sequential intervals in advance. Alternatively, the number of repeated trials can be determined based on estimates of the required budget for independent preliminary testing. In this section, all nine cells and the number of repetitions are fixed, thereby avoiding the need to adjust the stopping criteria based on intermediate results.
+
+#### Prespecified and selected splits
+
+On a star, each prespecified test has its own error rate. Selecting the split with largest $K_{\max}$ after seeing the counts and applying the original CP threshold declares success whenever any split stands out. The script illustrates the consequence. On a 2,400-site star, the rejection rate is $0.02340$ for prespecified $AB\mid CD$ and $0.06777$ after choosing the leading split from the data. Change all three individual thresholds to $\alpha/3$. The family false positives in the same group of star simulations are set to $0.01213$. In this example, the latter procedure is also relatively conservative, but it clearly controls the additional risks caused by multiple selections. The three separate counts come from the same multivariate distribution; they are not independent at all. There is no need to assume that the upper bounds of the Bonferroni family are independent of each other. If it is possible to calculate the joint null distribution, then the threshold can be set directly based on the maximum statistic.
+
+#### Reporting a sequence-length calculation
+
+The conclusions presented in the table are applicable only to scenarios where the branch lengths are equal, the process is stable, the system is site-independent, all four branches are observed, and the target division is predefined. If the model is designed for real plants with related species, additional factors such as unequal branch lengths, block-based linkage, rate heterogeneity, and uneven missing values should be taken into consideration. This is especially true when the branch lengths are not equal. Even if the internal branches have zero length, the probability of occurring in three pairwise comparisons may not be equal. Therefore, it is not possible to use the reference method from $1/3$ for further analysis. When using multiple samples and genes, it’s necessary to distinguish between inconsistencies in the gene tree structure and noise caused by character sampling. It’s important to choose independent simulation units that align with the scientific objectives. The simulation program can help us understand how a particular design performs under certain model settings. However, it’s still necessary to verify whether the actual sequence matches the model predictions.
+
+### False signals on a star with unequal tips
+
+1.  First, run the script and examine only the three branches of the star-shaped tree in the nine settings. Compare the rejection rate with the coverage rate. Why does the sum of both values equal one for the same method? Solution: Under the star-shaped structure, $\theta=1/3$ is considered a rejection. Additionally, the lower bound is greater than this value, which means there is no coverage of the true values. Under non-zero internal branches, these two conditions are no longer equivalent. The code uses the same tolerance value for floating-point thresholds.
+
+2.  For $L=150,b=0.002$, the theoretical probability of no informative sites is about $0.600$. What is the highest unconditional power of any method that never rejects when $N=0$? The upper bound is $0.400$, even with rejection for every dataset satisfying $N>0$. A higher reported power warrants checking whether uninformative alignments were discarded or information beyond the four counts was used.
+
+3.  How many simulations reduce the Monte Carlo standard error of power to one third? For a fixed method and truth, the standard error scales as $R^{-1/2}$, so nine times as many independent replicates are required. To improve the power of the sequence study itself, change the alignment length or sampling design and evaluate the new conditions.
+
+#### Repeating the unequal-tip experiment
+
+At the end of the script, branches of zero length are retained, but the length of the end of $A,B,C,D$ is changed to $0.01,0.01,0.06,0.06$. Re-evaluating each item reveals $q=0.00182825$ and $\theta=0.610231$. This tree is clearly star-shaped, yet the target split involves more than 60% of the characters in pairs of two. When two longer branches change their state at the same site, they create characters that support their pairing. Both of these longer branches fall on the side of the chosen split, thereby breaking the symmetry of the characters. Even when using the precise binomial method, it’s still necessary to consider $1/3$ as the benchmark for all star trees. Increasing the sequence length ultimately increases confidence in the correctness of scientific statements. This counterexample can also help to critique the claim that “all zero simulations of the method are correct, thus the error rate for a certain class of errors is controlled.” It’s important to specify the exact configuration of external branches that are covered by zero simulations. If other reasonable zero configurations might also occur in reality, then either the null model should be expanded, or the conclusions should be limited to the configurations being tested.
+
+#### Tests of label symmetry
+
+Move both long branches to $A,C$, preserving the multiset of terminal lengths and the zero internal length. Relabeling should leave the total probability of informative patterns unchanged but move the favored split to $AC\mid BD$. Changing the split name without permuting the four state indices would leave the first bin favored in error. This checks label dependence and complements the symmetry check on an equal-length star tree. For the code that will be integrated into the more complex substitution model in the future, it can be used as a regression test with fixed parameters.
+
+# 4.6 A four-taxon alignment worked through by hand
+
+The best way to understand the workings of complex phylogenetic software is to manually verify each intermediate step of the distance method, parsimony method, maximum likelihood method, and Bayesian integration on a completely transparent dataset. At the same time, it’s important to design software-based unit tests that account for degenerate boundary conditions, such as constant sequences, zero-internal star trees, and saturated random sequences. This section provides a complete set of manual calculations for constructing phylogenetic trees based on four categories of units, as well as protocols for auditing algorithm boundaries and a comprehensive table comparing various tree-building algorithms with their supporting degrees.
+
+## Boundary tests for tree algorithms
+
+#### Test 1 Summing pattern probabilities
+
+Feed all $2^4$ binary patterns on four tips to a pruning implementation. If their probabilities sum to 0.5, what should you inspect first? Check whether root frequencies were counted twice or omitted. Each transition matrix has unit row sums. Summing over tip states from the edges inward must give total probability one. If that check passes but swapping two subtrees changes the result, inspect the state encoding, edge lengths, orientation and child order. Only one tree or one observation mode and software package produce similar results. It’s difficult to identify these structural errors.
+
+#### Test 2 Zero and infinite branches
+
+An unobserved tip has a vector of ones. If changing its edge length from $0.01$ to 10 alters the site likelihood, the program violates $P(t)\mathbf 1=\mathbf 1$. At $t=0$ the transition matrix is the identity. Matching states at the ends of a zero-length edge therefore have transition probability one, and different states have probability zero. As all branches become long under a stationary ergodic model, distant tips approach independent draws from the equilibrium distribution. It’s easier to identify errors by generating clear counterexamples at these boundaries, rather than simply pursuing the ultimate likelihood generated by the high-dimensional optimizer.
+
+#### Test 3 AIC and BIC disagree
+
+The researchers reported that the new model resulted in a 2.8 increase in log-likelihood compared to the old model, with both models maintaining the same topology. Since the new model has two additional free parameters, the AIC difference between the two models is $-2(2.8)+2(2)=-1.6$, which indicates a slight preference towards the new model. If we use $n=500$ independent sites as the sample size for BIC calculation, the corresponding difference becomes $-5.6+2\log500=6.83$, indicating a preference towards the old model. It is necessary to clarify whether the goal is to estimate approximate prediction efficiency, or to compare model performances under specified conditions. Additionally, it is important to consider issues such as site independence, discriminability, and parameter boundaries. The fact that two criteria disagree does not constitute a software failure. Even if two trees have the same optimal topology, it doesn’t mean that this has any impact on factors such as node age, branch length, or support levels.
+
+#### Test 4 A constrained optimum appears better
+
+Under the same constrained topology, the value $\ell=-812$ can be obtained using a certain set of parameters. When more topologies are allowed, but fewer search iterations are required, the program reports $\ell=-814$. If the objective function and parameter range are consistent, then the unconstrained space will contain the aforementioned values $-812$. Therefore, $-814$ cannot be the global maximum value. It’s possible to consider the constrained topology as a starting point for unconstrained search. It’s also important to ensure that the same partitioning scheme, constant terms, data, and logarithmic base are used in both cases. If the maximum value after restarting is $-811.6$, then the difference between the constrained value and the optimal value is $0.4$ log-likelihood units. In this case, it is not possible to continue using the previous negative values for statistical inference.
+
+#### Test 5 Leakage in cross-validation
+
+In the process of complete alignment, it’s important to first select the optimal partitioning scheme. Then, use the same data to divide the training and testing sets, thereby verifying the benefits of partitioning in terms of generalization. The selection of partitions is influenced by the test sets used for evaluation. In a more rigorous cross-validation approach, model selection, parameter estimation, and necessary topological analyses should be carried out for each training split. After that, prediction scores can be calculated for the columns retained in each split. If the data is organized by genes or domains, leaving out certain columns and keeping all genes can help assess the generalization capabilities for similar sites and novel genes. In a single evaluation, it’s difficult to determine which specific aspects cause the differences between the results. Scores and corresponding data levels can be presented in a tabular format for easier understanding.
+
+#### Test 6 Optimization and resampling variance
+
+If repeated optimizations on the same data result in $-5001.6,-5001.6,-5002.9$, and there are significant changes in the topology when re-sampling based on the same model, the former primarily measures search efficiency and numerical stability. The latter reflects the uncertainty caused by both data sampling and search processes. In such cases, it’s advisable to use multiple starting points for each re-sampled sample, in order to determine whether the results remain stable within those samples. Subsequently, the distributions of different re-sampled samples can be compared. This approach allows for the identification of certain cases of “low bootstrap” values, whether they result from inconsistent data or due to premature termination during the heuristic search process. If computational resources are limited, it is necessary to perform this nested checking on at least several representative examples, and to specify the extraction rules accordingly.
+
+## A quartet calculation by hand
+
+Assume that four specimens of moss have been preserved, each containing a homologous segment that has been aligned in the same direction. Label specimen $A,B,C,D$ with a marker. The letters used in the alignment represent nucleotides. This example uses a teaching dataset with known parameters. Experiments involve comparing the same specimen using methods such as distance, parsimony, clocking, and sampling variation. Any results can be verified in the table below. The values calculated using the Python standard library are stored in file `quartet_lab.py`.
+
+### Pattern counts and constant columns
+
+| States in specimen order | Columns | Pattern information |
+|:-------------------------|:--------|:--------------------|
+| AAAA,CCCC,GGGG,TTTT      | 8 each  | All identical       |
+| AAGG                     | 3       | $AB\mid CD$         |
+| CCTT                     | 1       | $AB\mid CD$         |
+| CAAA,ACAA,AACA,AAAC      | 1 each  | One discordant tip  |
+
+There are $4(8)+3+1+4=40$ columns, eight of them variable. Each column uses a fixed order of four characters. Renaming nucleotides preserves the parsimony score but may change the likelihood under unequal equilibrium frequencies or exchangeabilities. Counts of site patterns reproduce the log likelihood exactly under independent, identically distributed sites. Dependence or position-specific parameters may require keeping the original order or compressing within partitions.
+
+#### How invariant sites set the scale
+
+If 32 constant columns are accidentally deleted, the difference between $A$ and $B$ will shift from $2/40$ to $2/8$. For data that contains only variable sites, it is essential to ensure that the model is conditioned on “including the set of variable sites”. The distance values for sites after removing the constant columns should not be written as raw values for each site, without any corrections. It should be noted that site filtering is both a problem related to reproducibility and a factor that affects the likelihood calculation.
+
+### Distances and the four-point internal edge
+
+After checking each column, it was found that the differences between $A$ and $B$ stem from CAAA and ACAA. The differences between $C$ and $D$ originate from AACA and AAAC. There are a total of six differences between any pair of groups in the four two-by-two patterns and the two corresponding single-instance patterns. The matrix of differences is as follows: 
+
+$$
+M=\begin{pmatrix}0&2&6&6\\2&0&6&6\\6&6&0&2\\6&6&2&0\end{pmatrix}.
+$$
+
+ For the divisible tree with partition $AB\mid CD$, let the four terminal branches be $a,b,c,d$, and the internal edges be $e$. The sum of these paths results in $d_{AB}+d_{CD}=a+b+c+d$, while the other two pair sums are both equal to $a+b+c+d+2e$. Therefore, among the three pair sums, there must be two values that are larger than each other; the smaller value indicates the point of division. On the counting scale, the sum of these three values is $4,12,12$. It is estimated that the length of each terminal branch is 1, while the length of the internal branches is 4. Here, “4” still represents the fitting length on the scale of difference counting.
+
+First, divide by 40. Then perform JC69 correction. This process involves both intra-group $u=0.05174465$ and inter-group $v=0.16735766$ corrections. Due to symmetry, the end-of-branch length is $u/2=0.02587233$, and the internal branch length is $v-u=0.11561301$. All units refer to the expected number of substitutions per site. The corrected branch length reflects the potential for repeated substitutions that may be obscured by end-of-branch observations. A perfect equality among the four values is a characteristic of this symmetric dataset. In real matrices, the two large values are usually not exactly equal. In such cases, it is necessary to report the deviation from the ideal value.
+
+### Parsimony and exact bootstrap support
+
+Each of the four singleton patterns requires one step for any rooted binary tree. The four pair-two patterns require one step for $AB\mid CD$, and two steps for the other two binary trees. Therefore, the minimal lengths are 8, 12, and 12 respectively. Only different sequences are considered, with each pattern counted once. This approach incorrectly counts the sequence AAGG as having occurred three times. This is another reason why counting must be preserved after compressing the site structure.
+
+#### Exact multinomial probabilities
+
+With a column as the unit, if there are 40 draws, and at least one column exhibits a pair-two pattern, then the simplest optimal tree will uniquely support the same splitting strategy. The probability of not encountering such a pattern during all 40 draws is $(36/40)^{40}=0.01478088$. If it is decided that branches within a single tree will be discarded in case of a tie among three trees, then the frequency of splitting after infinite repetitions would be 
+
+$$
+1-0.9^{40}=0.98521912.
+$$
+
+ If there is a tie, one of the three trees is chosen with equal probability. In this case, the splitting frequency increases to $1-(2/3)0.9^{40}\approx0.99015$. The data remains the same, but the rules for handling multiple solutions have changed in terms of percentages. This value indicates the stability of the algorithm in handling re-sampling situations. However, it cannot be interpreted as meaning that there is a $98.52\%$ probability that this particular tree will be selected.
+
+#### How linkage inflates bootstrap variance
+
+Let’s assume that the four columns of information constitute a completely linked block. The forty columns are divided into ten equal-sized blocks, with only one of these blocks carrying all the information related to pairs of two elements. The linking process simply indicates the shared lineage history between these blocks. It is further assumed that the four columns of information are concentrated within the same re-draw block. If we draw ten times using this method, the probability of completely missing the information-rich blocks is $0.9^{10}=0.3487$. Under the same folding rules, the support for such blocks is approximately $65.13\%$. This represents a thought experiment under two different sampling units. The appropriate block size needs to be determined independently. It should not be chosen based on certain criteria alone.
+
+### JC69 pruning with fixed branch lengths
+
+For a given rooted topology, let’s temporarily place the computational root at the end of the internal edge $AB$. The other end is denoted as $v$. All terminal branch lengths are denoted as $h$, while the internal branch lengths are denoted as $e$. For the nucleotide pattern $(x_A,x_B,x_C,x_D)$, use the JC69 transition probability $P_{ij}$ for calculations. 
+
+$$
+L_x=\sum_i\frac14 P_{i x_A}(h)P_{i x_B}(h) \sum_jP_{ij}(e)P_{j x_C}(h)P_{j x_D}(h).
+$$
+
+ The outer layer contains 4 items, and the inner layers also contain 4 items each. This constitutes a sufficient basis for direct enumeration. In another candidate topology, it is possible to recalculate the values after swapping $x_B$ with $x_C$. The complete log-likelihood is given by $\sum_x n_x\log L_x$. Here, the branch length obtained through distance fitting is used to calculate the likelihood, thereby determining the values of the specified parameters. To truly compare the maximum likelihoods of different topologies, it is necessary to determine the optimal branch length for each candidate topology.
+
+#### Root frequencies, logarithms and pattern counts
+
+The root state $1/4$ cannot be substituted for the transition probability. The likelihood of a constant column changes with the branch length; it is not always equal to 1. Empirical support for split configurations cannot be exchanged with the likelihood of a single column either. If an independent implementation claims to have the same results as pruning, then it’s possible to compare the conditional terms for each pattern and each internal state, and finally compare the overall log-likelihood. Compared to simply comparing the last decimal digit, this kind of local check makes it easier to identify differences.
+
+| Split       | Parsimony steps | $\log L$ at common specified lengths |
+|:------------|:----------------|:-------------------------------------|
+| $AB\mid CD$ | 8               | $-95.783769$                         |
+| $AC\mid BD$ | 12              | $-117.946510$                        |
+| $AD\mid BC$ | 12              | $-117.946510$                        |
+
+The results come from independent enumeration calculations based on the source code package. In this case, the branch lengths are not optimized individually for each of the three topologies. Therefore, these values do not constitute a formal topology check for the three ML trees. Unrooted topologies simply determine the degree of branching. Moving the root node to position $CD$ does not change the likelihood values in the table, provided that the JC69 model is reversible and stable \[Jukes and Cantor, 1969\].
+
+### Calibrating a tree in time
+
+Four specimens were collected simultaneously. Even if the two cherry-shaped branches are symmetrical, and the inner edges can be placed at the midpoint of the branch, this sequence still cannot provide a time unit of “millions of years”. Assuming that the entire tree follows a strict bell-shaped distribution, with the root located at the midpoint of the internal branch, and the age of the root being exactly 4 million years, then the distance from the root to any of the ends is $h+e/2=v/2=0.08367883$. 
+
+$$
+r=\frac{v/2}{4}=0.02091971 \quad\text{substitutions/site/Myr},\qquad t_{AB}=\frac{h}{r}=1.23674\ \text{Myr}.
+$$
+
+ The only change made was to set the root age to 6 million years. All node ages were multiplied by $1.5$, and all clock rates were multiplied by $2/3$. The branch length and sequence likelihood remain unchanged. If the condition is “at least 4 million years”, then it’s not possible to determine the exact rate based on this hard limit. No confidence intervals were constructed here; the decimal points mentioned above are merely for verification purposes.
+
+#### Conversion to forward calendar dates
+
+The root is 4 million years old, the internal nodes are each about 1.24 million years old and all tips are contemporary. Indicate that time before present increases to the left. The coincident splits reflect the symmetric example and the clock assumption. Equal point estimates in real data need not imply simultaneous events.
+
+### Segregating sites and phylogenetic diversity
+
+The following represents a rooted tree with a specified age. Let $a=1.23674$ million years be the age of two cherries. There are two branches with a length of $4-a$ below the root, and four branches with a length of $a$ at the ends. Therefore, the total length of branches below the root is 
+
+$$
+L_{\mathrm{total}}=2(4-a)+4a=8+2a\simeq10.47348\quad\text{lineage-Myr}.
+$$
+
+ For the first $4-a$ million years from the root toward the present, a time slice intersects two lineages. It then intersects four. Hence $\int L(t)\,dt$ equals total tree length. Two coincident nodes produce a single jump of two on the LTT plot. Keep their dates together.
+
+If two specimens are selected, how can we compare their phylogenetic diversity? By using the definition that includes root paths, selecting $A,B$ will preserve the longer $(4-a)+2a=4+a$ paths. Selecting $A,C$ will result in two root-to-tip paths, each of length 4, totaling 8 paths. If we define it as a subtree without a root connection, selecting $A,B$ will only yield $2a$. Therefore, the definition of the diversity metric can have a significant impact. In both cases, the sampling covers a deeper history across both sides.
+
+### Reporting and reproducing the quartet example
+
+#### Elements of a tree legend
+
+The four specimens contain 40 aligned nucleotide sites. Among these, 32 are invariant sites, 4 are pair-two informative sites, and 4 are singleton sites. The root-ultimate tree supports this arrangement $AB\mid CD$ (8 steps; the other two splits involve 12 steps each). Under the rules of re-ranking by column and tie-breaking, the theoretical bootstrap frequency for this split is $98.52\%$. The branch lengths shown in the diagram are calculated using the JC69 correction method, with the expected number of substitutions per site taken into account. “If we are drawing a diagram depicting time trees, it is necessary to specify clearly the strict molecular clock, the midpoint root, and the fixed root age. Two diagrams with different values should not be plotted using the same scale.”
+
+#### Exercise on changing informative counts
+
+\(1\) Add 40 invariant columns. What changes in the total parsimony scores and the probability of missing every informative site when resampling columns? The scores remain 8, 12 and 12. The informative fraction is now $4/80$, giving a probability $0.95^{80}\approx0.0165$ of missing all informative sites in 80 draws. Estimated branches generally shorten. (2) Does swapping labels $B,C$ change tree length? Applying the same permutation to the rows and tree labels changes only the names attached to the splits. If only the annotation tables are renamed, while the sequence remains unchanged, then the biological conclusions would be incorrect. (3) After deleting $D$, can we still use this evidence for unrooted division? In three samples, only one unrooted binary shape remains; the original four-way division is no longer defined. The position of the root still requires directional or calibration information.
+
+## Comparing tree methods and support statistics
+
+Based on the theoretical conclusions from \[Felsenstein, 2004\], \[Yang, 2014\], and \[Warnow, 2017\], Table 4.1 compares the objective functions, computational complexity, and statistical consistency of various mainstream phylogenetic tree reconstruction algorithms. Table 4.2, on the other hand, explains the probabilistic meanings of the five common branching support metrics used in the literature, as well as the thresholds for determining these metrics.
+
+Optimization criteria, time complexity, and statistical properties of the four major phylogenetic tree reconstruction methods
+
+| Method and software                             | Input and objective                                                               | Computational cost                                                          | Consistency                                | Use and limitations                                                                                                                                                                 |
+|:------------------------------------------------|:----------------------------------------------------------------------------------|:----------------------------------------------------------------------------|:-------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| UPGMA                                           | Distance matrix $D$. Merge at minimum average distance                            | $\mathcal{O}(n^2)$ – $\mathcal{O}(n^3)$                                     | Under a strict clock                       | Rooted ultrametric output. Rate variation can distort sister relationships                                                                                                          |
+| Neighbor joining (NJ / BIONJ)                   | Corrected distances and a greedy length criterion $Q_{ij}$                        | $\mathcal{O}(n^3)$                                                          | With consistent additive distances         | Fast starting trees. Distance variance rises at deep divergences \[Saitou and Nei, 1987; Gascuel, 1997\]                                                                            |
+| Maximum parsimony (MP / TNT)                    | Discrete alignment $Y$. $\min_T \sum_{j=1}^L S_j(T)$                              | One tree $\mathcal{O}(n L K)$. Global search is NP-hard                     | Inconsistent in the Felsenstein zone       | Efficient for closely related tips with few differences, as in UShER. Vulnerable to long-branch attraction \[Fitch, 1971; Felsenstein, 1978a\]                                      |
+| Maximum likelihood (ML / IQ-TREE 2, RAxML-NG)   | Alignment $Y$, model $Q$ and $\max_{T,\boldsymbol{b},\theta}\sum_{j=1}^L \ln L_j$ | Pruning $\mathcal{O}(n U K^2 C)$. Global search is NP-hard                  | Asymptotically under a correct model       | Common for genomic data. $U\le L$ counts site patterns and $C$ counts rate classes. Check local optima and model fit \[Felsenstein, 1981; Kozlov et al., 2019; Minh et al., 2020b\] |
+| Bayesian inference (MrBayes, BEAST 2, RevBayes) | Alignment $Y$, model and priors. MCMC samples $P(T,\boldsymbol{b},\theta\mid Y)$  | Update $\mathcal{O}(n_{\mathrm{upd}} U K^2 C)$ for $10^6$–$10^8$ iterations | Under a correct model and a suitable prior | Propagates uncertainty in topology, dates and demography. Check ESS and agreement across chains \[Huelsenbeck and Ronquist, 2001; Bouckaert et al., 2019\]                          |
+
+Definition, complexity, and threshold values for the main statistical indicators related to phylogenetic branch support.
+
+| Support                        | Calculation                                                              | Typical benchmark                  | Interpretation and caveats                                                                                                      |
+|:-------------------------------|:-------------------------------------------------------------------------|:-----------------------------------|:--------------------------------------------------------------------------------------------------------------------------------|
+| Standard bootstrap (SBS)       | Resample $L$ columns with replacement $B$ times and repeat the ML search | $\mathrm{SBS} \ge 70\%$ – $85\%$   | Measures split stability under resampling. May be conservative and does not give a posterior probability \[Felsenstein, 1985a\] |
+| Ultrafast bootstrap (UFBoot2)  | Reuses site likelihoods by RELL with a two-stage stopping rule           | $\mathrm{UFBoot} \ge 95\%$         | Often much faster than SBS. Use the $\ge 95\%$ benchmark instead of the SBS threshold $70\%$ \[Hoang et al., 2018\]             |
+| SH-aLRT                        | Resample site likelihoods for the three NNI resolutions of a focal edge  | $\mathrm{SH\text{-}aLRT} \ge 80\%$ | Assesses local alternatives. Often reported alongside UFBoot2 \[Anisimova and Gascuel, 2006; Guindon et al., 2010\]             |
+| Bayesian posterior probability | Fraction of stationary draws containing the split $P(C\mid Y)$           | $\mathrm{BPP} \ge 0.95$ or $0.99$  | Conditional on the model and prior. Misspecification or concatenation can yield overconfidence near $1.0$ \[Yang, 2014\]        |
+| ASTRAL local posterior         | Bayesian calculation from quartet frequencies around a branch            | $\mathrm{Local\ PP} \ge 0.95$      | Support relative to the coalescent threshold $1/3$. Sensitive to gene tree error \[Sayyari and Mirarab, 2016\]                  |
+
+# Chapter summary
+
+1\. Additivity and Adjacency Method: The necessary and sufficient condition for a distance matrix to satisfy tree additivity is that it satisfies the four-point condition for any four-element units $d_{AB}+d_{CD}\le \max(d_{AC}+d_{BD}, d_{AD}+d_{BC})$. The smallest distance pairs do not necessarily form sister groups. However, the adjacency method can restore the additive tree topology consistently within $\mathcal{O}(n^3)$ time units, by deducting the average dispersion from $Q_{ij}=(m-2)d_{ij}-r_i-r_j$ \[Buneman, 1971; Saitou and Nei, 1987\].
+
+2\. Felsenstein pruning algorithm: For internal node $u$ (subnodes $v,w$, branch length $b_v,b_w$), the conditional likelihoods are computed recursively in the order of traversal, resulting in $L_u(i)=\bigl[\sum_j P_{ij}(b_v)L_v(j)\bigr]\bigl[\sum_k P_{ik}(b_w)L_w(k)\bigr]$. The total likelihood for the root node is $L=\sum_i \pi_i L_r(i)$. The exponential term $K^{n-1}$ is summed up, reducing the complexity to linear level $\mathcal{O}(nK^2)$ \[Felsenstein, 1981\].
+
+3\. Bayesian marginal likelihood and MCMC convergence: In non-nested Bayesian models, it is necessary to use thermodynamic integration (Path Sampling) or Stepping-Stone Sampling to calculate marginal likelihoods $p(Y\mid M)=\int p(Y\mid\psi,M)p(\psi\mid M)\,\mathrm{d}\psi$. It is strictly forbidden to use estimators with high variance that systematically overestimate the harmonic mean estimates of complex models \[Lartillot and Philippe, 2006; Xie et al., 2011\].
+
+# R · The four-point condition
+
+```{r demo-ch04, echo=TRUE}
+d <- c(AB=7, AC=3, AD=8, BC=8, BD=13, CD=7)
+s <- c("AB/CD"=sum(d[c("AB","CD")]), "AC/BD"=sum(d[c("AC","BD")]),
+       "AD/BC"=sum(d[c("AD","BC")]))
+print(s)
+names(which.min(s))
+```
+
+# Exercises and worked solutions
+
+### Q1
+
+In the neighbor-joining matrix, express the distance between $B,D$ as a sum over the relevant branches. If $C,D$ are joined first, what are the terminal lengths for $C,D$?
+
+<details>
+<summary>Show solution</summary>
+
+The path from $B$ to $D$ includes length 6 from $B$ to $U$, internal length 1 and length 6 from $V$ to $D$, totaling 13. By symmetry of the four-tip row sums for $A,C$ and $B,D$, joining $CD$ first gives terminal length 1 for $C$ and 6 for $D$.
+
+</details>
+
+### Q2
+
+Add two columns of type $0101$ to the six-column parsimony example. Calculate the three tree scores. Which topology or topologies are best supported?
+
+<details>
+<summary>Show solution</summary>
+
+The two added columns contribute $4,2,4$, giving totals $11,11,14$. Two topologies tie for the minimum. Collapsing the tie and arbitrarily selecting one tree lead to different interpretations of support.
+
+</details>
+
+### Q3
+
+In the binary quartet example make only the rightmost tip $D$ completely missing, leaving $A=B=0,C=1$. Recalculate $f_v$ and the site likelihood.
+
+<details>
+<summary>Show solution</summary>
+
+The missing tip vector $(1,1)$ remains $(1,1)$ after multiplication by any row-stochastic transition matrix. On the right we obtain $f_v=(0.1,0.9)$. Passing the message to $u$ gives $(0.26,0.74)$, hence $L=(0.81\times0.26+0.01\times0.74)/2=0.109$. Summing over all possible observations at an unobserved tip can increase the probability.
+
+</details>
+
+### Q4
+
+What goes wrong if the reverse acceptance probability is defined as the reciprocal of the forward acceptance probability? Verify the correct rule using probability flows in the three-tree example.
+
+<details>
+<summary>Show solution</summary>
+
+A probability cannot exceed one. Accept with the smaller of one and the untruncated ratio. From $T_1$ to $T_2$ the acceptance probability is $0.4$, and the reverse probability is one. Both unnormalized flows equal $0.018$. A rejected move leaves a self-loop.
+
+</details>
+
+### Q5
+
+Model B has three more parameters than A and improves the maximized log likelihood by four. For which sample sizes does BIC prefer B? What does AIC prefer?
+
+<details>
+<summary>Show solution</summary>
+
+$\mathrm{BIC}_\text{B}-\mathrm{BIC}_\text{A}=3\log m-8$, so B is preferred when $m<\exp(8/3)\approx14.39$. Since $\Delta{\mathrm{AIC}}=2(3)-2(4)=-2$, AIC chooses B. Assess the asymptotic justification of both criteria carefully in small samples.
+
+</details>
+
+### Q6
+
+Three runs give 98% classical bootstrap support for the same split, all using one erroneous alignment. Can we multiply the three 2% values to obtain a combined error probability? Explain.
+
+<details>
+<summary>Show solution</summary>
+
+No. Support measures stability under the specified input and resampling design. It gives no probability for the reliability of the original alignment. A single alignment error can recur systematically because the analyses share data and a source of error.
+
+</details>
+
+# Further reading
+
+- Authoritative textbooks on phylogenetic construction theories: \[Felsenstein, 2004\] Chapters 1–4, 11, 16, 18, and 20 provide detailed explanations of the algorithmic developments related to parsimony, distance, likelihood, and bootstrap methods. \[Yang, 2014\] Chapters 3–5 and 8–9 delve into topics such as maximum likelihood optimization, Felsenstein region statistics, Bayesian phylogenetic MCMC methods, and marginal likelihood theories. \[Warnow, 2017\] From the perspective of theoretical computer science, it has been rigorously proven that the sample complexity of various tree-building algorithms is related to the consistency theorem.
+
+- The four major algorithms and papers that laid the foundation for this field of research include: \[Fitch, 1971\] and \[Sankoff, 1975\], which established the concept of parsimony dynamic programming. \[Felsenstein, 1978a\] revealed inconsistencies in the attraction of long branches under unequal evolutionary rates. \[Saitou and Nei, 1987\] introduced the Nearest Neighbor method (NJ). \[Felsenstein, 1981; Felsenstein, 1985a\] proposed tree-based pruning algorithms and the Site Bootstrap method. \[Huelsenbeck and Ronquist, 2001\] pioneered the development of Bayesian phylogenetic software ecosystems.
+
+- Modern genome-level tree-building algorithms include: \[Guindon and Gascuel, 2003; Guindon et al., 2010\] (`PhyML`), \[Stamatakis, 2014; Kozlov et al., 2019\] (`RAxML-NG`), and \[Nguyen et al., 2015; Minh et al., 2020b; Wong et al., 2026\] (`IQ-TREE 2/3`). These represent modern, efficient ML-based search engines. \[Goldman, 1993; Goldman et al., 2000\], \[Lartillot and Philippe, 2006\], \[Xie et al., 2011\], and \[Whidden and Matsen, 2015\] provide statistical guidelines for topological hypothesis testing, marginal likelihood integration, and mixed evaluation of tree structures.

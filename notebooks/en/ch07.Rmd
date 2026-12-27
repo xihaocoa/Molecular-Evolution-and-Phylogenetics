@@ -1,0 +1,1289 @@
+---
+title: "Population contrasts and comparative methods"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+    self_contained: true
+---
+
+In evolutionary genetics and macroevolution analysis, the core challenge in statistical inference lies in the fact that sample observations are not independent and identically distributed (i.i.d.). Instead, they share a common evolutionary history within a underlying gene tree or species tree \[Felsenstein, 1985b; Wakeley, 2009; Harmon, 2019\]. The same biological research framework often involves three levels of analysis: at the population level, deviations from the site frequency spectrum can be used to detect recent population fluctuations or selective pressures (e.g., as described by Tajima $D$, \[Tajima, 1989\]). Between subgroups and closely related species, relative genetic differentiation can be quantified through the decomposition of pairwise differences ($F_{\mathrm{ST}}$). Additionally, the asymmetry in allele sharing among four groups (ABBA–BABA $D$ and $f$ statistics) can be used to distinguish between incomplete lineage sorting and gene introctions across lineages \[Hudson et al., 1992; Durand et al., 2011; Patterson et al., 2012\]. At the cross-species, macro-scale level, the phylogenetic tree can be transformed into a multivariate Gaussian distribution or a variance-covariance matrix representing a continuous Markov process. This allows for the use of methods such as Independent Comparison (PIC) or Phylogenetic Generalized Least Squares (PGLS) to identify correlations among common ancestors, thereby enabling the analysis of co-evolution of traits \[Felsenstein, 1985b; Martins and Hansen, 1997; Pagel, 1999a\]. Since the letters $D$, $K$, and $\lambda$ represent distinct statistics in different subfields, this chapter establishes a unified framework for identification and reasoning, based on concepts such as units of measurement, mechanisms for generating covariances, and null hypotheses.
+
+# 7.1 Population differentiation and allele sharing
+
+When the focus shifts from a single Mendel-defined population to multiple differentiated populations or closely related species, it is essential to clarify the different mechanisms by which relative differentiation coefficients ($F_{\mathrm{ST}}$) and absolute sequence divergence degrees ($d_{XY}$) affect intra-species genetic diversity (\[Cruickshank and Hahn, 2014\]). Additionally, it is necessary to establish a statistical framework for testing the effects of hybridization across different lineages. We relate levels of observation to covariance from shared tree length. We derive the Reich–Patterson drift moments, including tree additivity of $f_2,f_3,f_4$ and conditions under which negative $f_3$ implies admixture. We then consider the four-population ABBA–BABA test for introgression (Patterson’s $D$) \[Durand et al., 2011; Patterson et al., 2012\] and prove the variance formula for the weighted block jackknife with unequal genomic blocks \[Busing et al., 1999\].
+
+## What evolutionary statistics measure
+
+Statistics are functions of samples. For example, the number of sites separated in a comparable region $S$ is an integer, and Tajima’s $D$ is a function of another statistic $S$. Parameters, on the other hand, describe the population or process from which the samples are drawn. For instance, the variance of the trait increment per unit time in Brownian motion $\sigma^2$ is an example of such a parameter. Estimators are also functions of samples, but they are named explicitly to indicate the parameter they attempt to estimate. A parameter estimate can accurately describe a certain quantity within the model, but it is not possible to verify the model solely based on its accuracy.
+
+| Name                       | Data                                       | Interpretation                                                     |
+|:---------------------------|:-------------------------------------------|:-------------------------------------------------------------------|
+| Tajima’s $D$               | Homologous sequences in one population     | Standardized difference of diversity estimates                     |
+| Hudson’s $F_{\mathrm{ST}}$ | Allele counts in two populations           | Within-group diversity deficit relative to between-group diversity |
+| Patterson’s $D$            | Patterns in three ingroups and an outgroup | Asymmetry in allele sharing                                        |
+| Blomberg’s $K$             | Tree with lengths and a continuous trait   | Similarity relative to Brownian motion                             |
+| Pagel’s $\lambda$          | Tree with lengths and a continuous trait   | Fitted strength of shared ancestry                                 |
+| Fritz–Purvis $D$           | Rooted tree and binary trait               | Clustering relative to two reference distributions                 |
+| Pybus–Harvey $\gamma$      | Dated tree with contemporaneous tips       | Branching positions in cumulative lineage time (Chapter 9)         |
+
+clues can also be found from the figure captions. If the horizontal axis represents the frequency of certain alleles, it often indicates discussions related to frequency spectra. If the table involves exchanges between $P_1,P_2$ and other populations, it usually indicates shared alleles. If the input includes species names, trait vectors, and a reference tree, and the output provides information on endpoint exchanges, it usually indicates phylogenetic signals. The letter $D$ itself cannot be interpreted meaningfully. When reading the names, it’s important to note down the subscripts, authors, units of measurement, and the null hypothesis.
+
+## Deriving Tajima’s $D$ from branch length covariances
+
+### Internal and external branch weights in polymorphism estimates
+
+Only those homologous regions without recombination are considered for comparison. For a given site, $n$ gene copies are obtained; the number of derived alleles is denoted as $i$. Among the $\binom{n}{2}$ pairs of copies that are not ordered, a pair is different if one copy comes from $i$ derived copies and the other from $n-i$ ancestral copies. Therefore, the contribution of this site to the average sequence difference between pairs is 
+
+$$
+w_i=\frac{i(n-i)}{\binom n2}=\frac{2i(n-i)}{n(n-1)}.
+$$
+
+ The number $\xi_i$ indicates that there are exactly $i$ derivative copies of the site. By adding up the contributions from all sites, we can determine the total amount for the entire region. 
+
+$$
+S=\sum_{i=1}^{n-1}\xi_i,\qquad \widehat\theta_\pi=\sum_{i=1}^{n-1}w_i\xi_i,\qquad \widehat\theta_W=\frac{S}{a_1},\quad a_1=\sum_{i=1}^{n-1}\frac1i .
+$$
+
+ The infinite-site and balanced neutral models yield $\mathrm E(\xi_i)=\theta/i$. Thus, $\mathrm E(S)=\theta a_1$. Substituting $\theta/i$ back into $\widehat\theta_\pi$, and eliminating the terms involving $i$, we obtain $2\sum_{i=1}^{n-1}(n-i)/[n(n-1)]=1$. Both estimators have the same expected values under the same reference model. They assign different weights to individual sites, and the differences that can be used for testing are derived from this process (Tajima 1989).
+
+![Population contrasts and comparative methods · 56](../images/en-056.webp)
+
+**Figure 7.1** $n=8$ At a certain point, the weights of the two estimated quantities change depending on the site configuration. The curve is symmetric about $i=4$, so these two quantities can also be calculated using the folding frequency spectrum. In the diagram, the lines only connect discrete values.
+
+### Variance and covariance from a shared genealogy
+
+Both estimators originate from the same sequence of data. Gene trees with high variability tend to increase both estimators simultaneously. If we simply add the two variances together, we will miss out on one important factor $-2\operatorname{Cov}(\widehat\theta_\pi,\widehat\theta_W)$. Tajima developed a standardized form for deriving the parameters in the classical model. 
+
+$$
+D_{\mathrm{T}}=\frac{\widehat\theta_\pi-S/a_1} {\sqrt{e_1 S+e_2S(S-1)}} . \qquad (7.3)
+$$
+
+ Let $a_2=\sum_{i=1}^{n-1}i^{-2}$. Then 
+
+$$
+\begin{aligned} b_1&=\frac{n+1}{3(n-1)},& b_2&=\frac{2(n^2+n+3)}{9n(n-1)},\\ c_1&=b_1-\frac{1}{a_1},& c_2&=b_2-\frac{n+2}{na_1}+\frac{a_2}{a_1^2},\\ e_1&=c_1/a_1,&e_2&=\frac{c_2}{a_1^2+a_2}. \end{aligned}
+$$
+
+ It is recommended to use the difference between the entire sequence and $S$ in the formula (7.3) for initial calculations. If $\widehat\theta_\pi$ is divided by the length of the sequence, resulting in $S$ being a whole number, then the statistics become meaningless. If either the numerator or denominator is zero in a given window $S=0$, such results should be marked as uncalculable. When missing genotypes lead to different values for each site $n$, it is necessary to determine an appropriate sample size for the software to use, as well as methods for dealing with such missing data.
+
+### Example 7.1. Opposite signs of Tajima’s $D$ with equal numbers of segregating sites
+
+Let the two windows have comparable lengths, with each window containing $n=8$ sites. All six sites in the first window are singleton sites, $\widehat\theta_\pi=6/4=1.50$. The allele counts for the six sites in the second window are all $4:4$, $\widehat\theta_\pi=6(16/28)=3.429$. The $\widehat\theta_W$ values of both windows are the same, approximately $2.314$. Substituting into $e_1=0.01654,e_2=0.004906$, the denominator becomes approximately $0.4964$. The two $D_{\mathrm{T}}$ values are $-1.640$ and $2.245$, respectively. This result can be predicted directly from the diagram: The weight of $\widehat\theta_\pi$ is small, while the weight of the intermediate frequency site is relatively large.
+
+#### Genome-wide background comparisons
+
+A negative value can arise from long external branches after recent population growth, linked selection or rare sequencing errors. Pooling two long-separated populations can produce an excess of intermediate-frequency variants. Several histories fit the same $D_{\mathrm{T}}$. To investigate expansion, compare the frequency spectra within valleys and after pooling, using reference distributions from demographic models that reflect the sampling design. Under recombination, nonrandom ascertainment of polymorphic sites or demographic change, there is no general justification for comparing every $D_{\mathrm{T}}$ to a standard normal distribution.
+
+## Estimating population differentiation with $F_{\mathrm{ST}}$
+
+The allele frequencies of groups 1 and 2 are $p_1,p_2$. Let the probability of obtaining two copies with differences within each group be $h_1,h_2$. The probability of obtaining differences between groups be $h_{12}$. The weighted average within groups is $h_W=(h_1+h_2)/2$. At the second site, 
+
+$$
+\begin{aligned} h_r &=2p_r(1-p_r),\qquad r=1,2,\\ h_{12}&=p_1(1-p_2)+p_2(1-p_1),\\ h_{12}-h_W&=(p_1-p_2)^2 . \end{aligned}
+$$
+
+ This identity provides the source of Hudson-type relative differentiation. When the frequencies of the two populations are identical, the difference is zero. When each population fixes a different allele, $h_{12}=1,h_W=0$. At all sites, the parameters can be expressed in a natural manner as $1-\sum h_W/\sum h_{12}$. Different definitions of $F_{\mathrm{ST}}$ can lead to different treatments of population weights and reference populations. By specifying the estimation method, the results become comparable (Bhatia et al., 2013).
+
+### Unbiased difference counts and ratios across sites
+
+If there are $n_r$ available copies in group $r$, and $x_r$ of them are observed alleles, then $\hat p_r=x_r/n_r$ can be achieved. There are $\binom{n_r}{2}$ different possible copies within the group, and the number of distinct pairs is $x_r(n_r-x_r)$. Therefore, 
+
+$$
+\hat h_r=\frac{n_r}{n_r-1}\,2\hat p_r(1-\hat p_r).
+$$
+
+ Samples are drawn from two different groups. $\hat h_{12}$ The sample frequencies are directly applied. For sets of sites that can be compared together $\mathcal L$, 
+
+$$
+\widehat F_{\mathrm{ST}}^{\,H} = \frac{\sum_{\ell\in\mathcal L}(\hat h_{12,\ell}-\hat h_{W,\ell})} {\sum_{\ell\in\mathcal L}\hat h_{12,\ell}} . \qquad (7.11)
+$$
+
+ This method requires that the denominator be positive, and that each group contains at least two available copies. It is estimated that when different chromosomes are considered, the estimated genomic regions may change, depending on the differences in site exclusion methods used.
+
+### Example 7.2. How averaging ratios underestimates multilocus $F_{\mathrm{ST}}$ in the presence of rare variants
+
+Both groups observed 10 copies each. The allele count for site I was $8,2$, and for site II, it was $1,1$. In the table below, $U=\hat h_{12}-\hat h_W$ and $V=\hat h_{12}$ correspond to respective values.
+
+| Site | $\hat h_{12}$ | $\hat h_W$ | $U$       | $U/V$     |
+|:-----|:--------------|:-----------|:----------|:----------|
+| I    | 0.6800        | 0.3556     | 0.3244    | 0.4771    |
+| II   | 0.1800        | 0.2000     | $-0.0200$ | $-0.1111$ |
+
+By first summing up the values and then calculating the ratios, we obtain $(0.3244-0.0200)/(0.68+0.18)=0.354$. The arithmetic mean of these ratios is approximately $0.183$. The former method involves using differences between groups as weights, while the latter approach gives equal influence to all sites with small denominators. Negative estimates for individual sites can be corrected through finite sampling. By setting negative values to zero before summarizing, the overall estimate can be artificially altered.
+
+### Relative differentiation $F_{\mathrm{ST}}$ and absolute divergence $d_{XY}$
+
+Assuming that on a segment of the sequence with the same size, the inter-group difference in Region A is $0.02$, and the intra-group difference is $0.01$, then the relative differentiation can be expressed as $0.50$. In Region B, the inter-group difference is even greater, reaching $0.05$, while the intra-group difference reaches $0.04$. However, the relative differentiation is only $0.20$. Both regions have differences between groups and within groups of $0.01$. To compare the absolute sequence divergence between groups, it is possible to report the $d_{XY}$ for each comparable site, along with a list of intra-group diversity. Only retaining polymorphic sites will change the denominator of the absolute differences for each site. The fact that a large area within a region cannot be sampled does not mean that the same allele is present there.
+
+Converting $F_{\mathrm{ST}}$ directly into the number of migratory individuals often implies that there is a balance between migration and diffusion, a symmetrical island structure, appropriate population size, and other factors. Recent studies suggest that separation and continuous weak migration may lead to similar levels of differentiation. If the question involves whether populations continue to exchange genes, then the values of differentiation should be considered in conjunction with clear historical models, geographical information, or independent data.
+
+## Moments of genetic drift
+
+### Overlapping paths and orthogonal frequency increments
+
+Denote a biallelic frequency in population $i$ by $p_i$. Angle brackets below denote expectations over a prespecified set of sites. Estimation must account for finite sampling and ascertainment. Define 
+
+$$
+f_2(A,B)=\langle(p_A-p_B)^2\rangle,\quad f_3(C;A,B)=\langle(p_C-p_A)(p_C-p_B)\rangle,
+$$
+
+$$
+f_4(A,B;C,D)=\langle(p_A-p_B)(p_C-p_D)\rangle .
+$$
+
+ $F_{\mathrm{ST}}$ Is a measure of relative differentiation with a denominator. The above values represent the moments of frequency differences. When the allele coding for the same site is changed from 0 to 1, all frequencies become $1-p_i$. Both differences change signs simultaneously, so these three statistics remain unchanged under this transformation. However, if different populations have different allele coding for the same site, the product will be incorrect. Taking a particular site $p_A=0.8,p_B=0.2,p_C=0.5,p_D=0.3$, the contribution of that site with $f_4$ would be $0.12$. After swapping the group order of $A,B$, the contribution becomes $-0.12$. Therefore, only those groups that are listed in the correct order can be considered eligible for interpretation of symbols.
+
+The algebraic identity $2(x-y)(x-z)=(x-y)^2+(x-z)^2-(y-z)^2$ gives 
+
+$$
+2f_3(C;A,B)=f_2(C,A)+f_2(C,B)-f_2(A,B).
+$$
+
+ A similar argument yields $2f_4(A,B;C,D)=f_2(A,D)+f_2(B,C)-f_2(A,C)-f_2(B,D)$. These identities connect three seemingly different moments. Pairwise deletion of missing observations can leave six $f_2$ estimates based on six site sets. The identities need not hold across the resulting table even if each calculation is correct. Check common site coverage, sampling corrections and weights across loci.
+
+### Zero expectation for four populations on a tree
+
+Consider the simplified tree $((A,B),(C,D))$. The incremental changes in each branch have a conditional mean of zero, given the frequency of its ancestors. The two branches are independent after determining their ancestor states. $p_A-p_B$ The left subtree contains only incremental changes that occur after branching occurs; $p_C-p_D$ similarly. The two differences in this ordering do not share any directed incremental changes, and their product has a expected value of zero. Therefore, a valid moment condition can be derived. After swapping the order of the groups, the two comparison paths may follow the same internal branch in the same direction or in opposite directions. In this case, the zeros no longer correspond to the same topology. The fact that $f_4$ deviates significantly from zero can refute the idea of a simple historical and sampling model for this sorting process. It cannot be determined solely based on symbols to determine who exchanged with whom, how many times this occurred, or whether the actual sources have been collected at all.
+
+Independent frequency errors often have a modest effect on $f_4$ for four distinct populations. Each $\hat p_i=p_i+e_i$ has conditional mean zero. Independence makes every additional product term zero in expectation. With $f_3(C;A,B)$, the same error from $C$ enters twice, contributing positive $\operatorname{Var}(e_C)$. Given $n_C$ independent copies, $\hat p_C(1-\hat p_C)/(n_C-1)$ estimates that conditional variance without bias ($n_C>1$). For each site, the deviation caused by this factor can be eliminated by subtracting it from the original contribution from $f_3$. This correction may not be appropriate when samples include relatives, duplicate individuals, errors in typing, or when the same specimen is used for sampling.
+
+### The sign of the three-population admixture statistic $f_3$
+
+Let’s use a simplified frequency mixture to illustrate this. Suppose the source frequency at the moment of mixing is $p_A,p_B$, and the target frequency after mixing is $p_C=\alpha p_A+(1-\alpha)p_B+\delta$. Here, $\delta$ represents any additional frequency shifts that occur on the target branch later on. Under the condition that the conditional mean is zero, the product of the two differences can be expressed as follows: 
+
+$$
+E[f_3(C;A,B)]=-\alpha(1-\alpha)f_2(A,B)+E[\delta^2].
+$$
+
+ It is assumed here that $A,B$ represents the source during the mixing process. In reality, the sampled population may also experience subsequent drift, or its characteristics may not completely match those of the true source. If $\alpha=0.25$, the relationship between sources $f_2=0.08$, and the additional drift in the target population $0.004$ are taken into account, then the theoretical moments become $-0.015+0.004=-0.011$. Similarly, when the additional drift is increased to $0.022$, the moments change to $0.007$. A positive value does not preclude the existence of a mixing history. This approach of identifying this phenomenon is similar to the logical approach of treating a non-significant event as if it were not present at all. The mixed model, source proxies, drift variance, and sample selection should be disclosed along with the numerical results. If only $f_3=-0.011$ and $f_2=0.08$ are provided, even though the subsequent drift values are set to zero for now, equation $\alpha(1-\alpha)=0.1375$ still has two solutions that are symmetric with respect to $1/2$. Once the drift variance is restored to an unknown quantity, a family of parameter combinations will emerge. Only by jointly fitting multiple moments, analyzing the independent population history, and considering accuracy issues can we truly distinguish between these scenarios. \[Patterson et al., 2012\] and \[Peter, 2016\] discussed the conditions under which these metrics are applicable, both from the perspectives of group diagrams and common ancestors \[Patterson et al., 2012; Peter, 2016\].
+
+## Four-population tests of introgression
+
+### Symmetry of discordant patterns
+
+The four labels are arranged in the order $(P_1,P_2,P_3,O)$. $O$ represents the outgroup. Given the reference history $((P_1,P_2),P_3)$, we select one copy for each group. In the case of an infinite number of sites for teaching purposes, the state of the outgroup A is considered as the ancestral state, while B represents the derived state. ABBA corresponds to $P_2,P_3$ sharing B, while BABA corresponds to $P_1,P_3$ sharing B. BBAA corresponds to the sister group $P_1,P_2$ sharing B; such groups do not contribute to the denominator in the formula. Using the notation introduced by Durand et al. (2011), 
+
+$$
+D_{\mathrm{AB}}=\frac{N_{\mathrm{ABBA}}-N_{\mathrm{BABA}}} {N_{\mathrm{ABBA}}+N_{\mathrm{BABA}}} . \qquad (7.12)
+$$
+
+ Some literature or software tools use the opposite order to calculate the difference between groups, or rearrange the four groups in a different order. It is necessary to carefully read the labels before comparing the positive and negative values. If neither of these patterns is observed, then this statistic is not defined.
+
+![Population contrasts and comparative methods · 57](../images/en-057.webp)
+
+**Figure 7.2** Two inconsistent shares are observed on the same reference tree. In the figure, the tip at the top is denoted as $O,P_3,P_2,P_1$; the name of the pattern is still read as $P_1,P_2,P_3,O$ as mentioned in the main text.
+
+Why does the null hypothesis imply symmetry? In simple models without genetic flux, if lineages $P_1$ and $P_2$ have no common ancestors on the internal branches, then the three lineages can be exchanged when reaching deeper ancestral populations. The probabilities of lineage $P_1$ sharing a common ancestor with lineage $P_3$, and lineage $P_2$ sharing a common ancestor with lineage $P_3$, are equal. If the chances of accumulating variation on both types of internal branches are also symmetric, then the expected counts for both types of sites will be the same. The structure of ancestral groups, errors in group polarization, systematic deficiencies in certain groups, and mapping biases can all undermine the symmetry in the reasoning process. When deviations are observed, it is necessary to examine these explanations individually.
+
+Figure 7.3 combines a four-population site-pattern matrix with leave-one-block-out estimates for six genomic blocks. Patterson’s $D$ uses symmetry under ILS as a baseline for testing ancient gene flow. The block jackknife estimates sampling error while accounting for linkage within blocks.
+
+![Population contrasts and comparative methods · 63](../images/en-063.webp)
+
+**Figure 7.3** Estimation of standard errors for ABBA-BABA gene introgression tests and genome segment cutting methods. (a) In the given species tree $(((P_1,P_2),P_3),O)$, the expected frequencies of ABBA and BABA-derived alleles generated by incomplete lineage sorting (ILS) are strictly equal across the genome. When there is cross-site gene infiltration between $P_3$ and $P_2$, the ABBA site count (108) is significantly higher than the BABA site count (72). This phenomenon is described by Patterson $D=0.200$. (b) Divide the genome into 6 contiguous blocks, each corresponding to a different linkage balance scale. Remove the individual blocks one by one, and recalculate the remaining estimates $D_{(-j)}$. Use the block jackknife variance formula to determine the standard errors $\mathrm{SE}=0.094$. This approach helps to overcome the problem of pseudo-duplication caused by shared local gene trees between adjacent linkage sites.
+
+### Continuous estimators based on allele frequencies
+
+If the frequency of group A in site $\ell$ is fixed, and the frequencies of group B in the three ingroups are $p_1,p_2,p_3$ respectively, then the probabilities of obtaining ABBA and BABA by randomly selecting one copy from each group are respectively 
+
+$$
+a_\ell=(1-p_1)p_2p_3,\qquad b_\ell=p_1(1-p_2)p_3 .
+$$
+
+ So, $a_\ell-b_\ell=(p_2-p_1)p_3$. First, sum up the information for each “site”, and then proceed with $(\sum a_\ell-\sum b_\ell)/(\sum a_\ell+\sum b_\ell)$. For example, $(p_1,p_2,p_3)=(0.2,0.7,0.5)$ provides $a_\ell=0.28,b_\ell=0.03$. This “site” can provide information for both types of patterns. When the outgroup is polymorphic and does not specify an ancestor, it is necessary to consider the complementary coding patterns as well. This is why many four-group frequency formulas differ from the intuitive single-copy counting methods.
+
+With $N_{\mathrm{ABBA}}=90,N_{\mathrm{BABA}}=70$, Equation (7.12) gives $D_{\mathrm{AB}}=0.125$. Interchanging labels $P_1,P_2$ gives $-0.125$. This is a normalized difference between counts of informative patterns. Its denominator depends on site patterns and history. It does not imply that $12.5\%$ of a population’s ancestry comes from another population. Estimating admixture proportions requires appropriate references and an identifiable historical model.
+
+### Block jackknife standard errors
+
+If 160 informative sites lie in a single tightly linked region, they can represent far fewer than 160 independent histories. Divide the genome into $B$ approximately independent, equally weighted blocks. Let $D_{(-b)}$ be the ratio recomputed after deleting each entire block. The approximate equal-weight delete-one-block standard error is 
+
+$$
+\bar D_{(-)}=B^{-1}\sum_bD_{(-b)},\quad {\mathrm{SE}}_{\mathrm{JK}}= \sqrt{\frac{B-1}{B}\sum_{b=1}^B(D_{(-b)}-\bar D_{(-)})^2}.
+$$
+
+ If the weights associated with block length and information content are not evenly distributed, it is necessary to use appropriate weighted block estimation methods. Blocks that are too short fail to maintain dependencies between blocks. On the other hand, overly long blocks result in too little independent repetition. It’s possible to adjust the stability of the block length criteria, as well as to determine the appropriate unit size for blocks.
+
+The counts for the four equal-weight blocks in the above example are $(26,14),(24,16),(22,18),(18,22)$, respectively. Each time 40 informative sites are removed, the difference between the counts of the remaining two categories becomes $8,12,16,24$. After dividing by 120, the average of the four results is $0.125$, with a block standard deviation of approximately $0.0854$. Only four blocks were used in the calculation. It can be claimed that the tail probability will indeed exceed the level of sample support. DSuite allows for the calculation of relevant statistics based on data from multiple groups. Before analysis, it is necessary to determine the group labels, reference trees, handling methods for missing data, and block definitions (Malinsky et al., 2021).
+
+## Weighted block jackknife variance and diagnostics
+
+The teaching observation divides eight adjacent blocks with equal physical lengths. In block $k$, $N_k$ represents the difference in the number of ABBAs and BABAs, while $D_k$ represents their sum. The alphabetical order is fixed, and positions lacking this information do not appear in either counting method. Each row in the table satisfies $D_k\ge|N_k|$, and since the table has either even or odd parity, it can be reduced to a pair of non-negative integer counts.
+
+| Block | 1   | 2   | 3   | 4    | 5   | 6   | 7   | 8   |
+|:------|:----|:----|:----|:-----|:----|:----|:----|:----|
+| $N_k$ | 12  | 4   | 6   | $-2$ | 10  | 6   | 2   | 2   |
+| $D_k$ | 30  | 10  | 20  | 10   | 24  | 16  | 8   | 12  |
+| ABBA  | 21  | 7   | 13  | 4    | 17  | 11  | 5   | 7   |
+| BABA  | 9   | 3   | 7   | 6    | 7   | 5   | 3   | 5   |
+
+The goal is to determine the ratio of weights for all information patterns $R=\sum N_k/\sum D_k=40/130=0.30769$. First, convert each block in the table into a proportional value, then average these values out. In this way, each block will have the same weight. This represents the “average local ratio for equal blocks”. If a certain block contains no information patterns, then its local ratio is undefined. However, it can still be considered to contribute zero to both the numerator and denominator. Different problems should not be confused with the same estimator simply because they use the same letter $D$.
+
+### Pseudo-value leverage and outlying structural variants
+
+Let $N,D$ denote the column totals. After omitting block $k$, $R_{-k}=(N-N_k)/(D-D_k)$. The exact difference from the original estimate is 
+
+$$
+R-R_{-k}=\frac{N_k-RD_k}{D-D_k}.
+$$
+
+ The deviation of the molecule $N_k-RD_k$ from the relative global ratio of that block. This deviation can be caused by differences in local ratios, or it can be amplified due to the accumulation of significant information within that block. The local ratio of the 1st block $0.4$ is removed, leaving $R_{-1}=28/100=0.28$ behind. The local ratio of the 4th block $-0.2$ is also removed, leaving $42/120=0.35$ as the remaining value. Different symbols indicate that these two blocks tend to pull the overall estimate in opposite directions. Identifying blocks with high impact can provide clues to issues related to heterogeneity or coverage problems. However, this does not serve as a statistical reason for removing blocks that do not meet expectations.
+
+If eight blocks of equal physical length can be used as roughly independent units for deletion, then the standard deviation of the “jackknife” method, which is commonly used in such cases, is 
+
+$$
+{\mathrm{SE}}_{\mathrm{JK}} =\left[\frac{K-1}{K}\sum_k(R_{-k}-\overline R_{-})^2\right]^{1/2}.
+$$
+
+ The eight deletion estimates are $0.2800,0.3000,0.3091,0.3500,0.2830,0.2982,0.3115,0.3220$ with standard error $0.0556$. Merging adjacent pairs of blocks keeps all sites and the point estimate $40/130$. The four deletion estimates become $0.2667,0.3600,0.2667,0.3273$ and the standard error becomes $0.0696$. Treating the data as eight rather than four effective replicates changes the precision. These two calculations do not identify the true linkage scale. When there are only four large chunks, the standard error itself becomes unstable. Machines report many decimal places using normal-tailed probabilities, which can create illusions.
+
+### Block size and decay of linkage disequilibrium
+
+The ideal block should be long enough compared to the main short-range associations, and there should be enough exchangeable units available. In practice, it’s possible to plot curves representing estimates and standard errors based on the length of candidate blocks, along with an indication of the actual number of blocks involved. The mechanisms of correlation between different chromosomes and between adjacent blocks on the same chromosome vary. If the genome-wide distribution is dominated by a few extremely long chromosomes, simply deleting chromosomes based on their weight might lead to the emphasis of noise from shorter chromosomes. Furthermore, dividing the genome into blocks based on physical length doesn’t guarantee that the genetic length of each block is equal. When there are significant differences in the missing rate, recombination rate, or effective coverage, it is necessary to consider weighted deletion estimates or specialized re-drawing designs. Additionally, the implementation methods and weights used should be clearly specified. The equal-size teaching formula cannot be directly applied to situations where the blocks are of different sizes.
+
+If it is necessary to compare the two sets of statistics calculated for the same batch of blocks $R_A,R_B$, these statistics should be calculated simultaneously during each deletion process $R_{A,-k}-R_{B,-k}$. Then, the standard errors of these differences can be estimated. By estimating two standard errors and taking the square root of their sum, it becomes possible to ignore the covariance between the two estimates. If the correlation is positive, the estimated difference will be overestimated. If the correlation is negative, the estimate will be underestimated. For example, if the standard errors of both estimates are $0.06$, the correlation is $0.75$, and the standard error of the difference is $\sqrt{2(0.06)^2(1-0.75)}\approx0.0424$, then ignoring the correlation would result in an estimate of $0.0849$. The same original sequencing sites can lead to high correlations in errors between the two analyses. This information should be taken into consideration when comparing the differences between the two methods.
+
+### Definition 7.1. Finite-sample correction and variance under autocorrelation between blocks
+
+Finite-sample correction addresses the issue of bias that arises when only a small number of copies are observed in a given site. Block deletion helps to eliminate the sampling uncertainty caused by multiple adjacent sites sharing the same history. However, doubling the number of effective sites does not necessarily reduce the standard error of the latter to its original value $1/\sqrt2$. If the filtering criteria are changed, the point estimate may also shift due to changes in the weights assigned to different sites. For $F_{\mathrm{ST}}$, Bhatia et al. (2013) discuss how rare variants affect an average of site ratios differently from a ratio of summed components. A genome-wide estimate should state the averaging unit and the sampling denominator \[Bhatia et al., 2013\].
+
+# 7.2 Brownian covariance and phylogenetic signal
+
+The continuous morphological, physiological, or life cycle traits of different species are not statistically independent random samples. Species that are closely related share a longer common evolutionary path, thereby resulting in structured positive autocorrelation in the phenotypic residuals \[Felsenstein, 1985b; Harmon, 2019\]. Starting with diffusion on a tree, we derive the covariance matrix for multivariate Brownian motion (BM). We compare Blomberg’s variance ratio $K$ with Pagel’s off-diagonal covariance multiplier $\lambda$ \[Pagel, 1999a; Blomberg et al., 2003\]. Within-species measurement error and individual variation can act as additional independent noise at the tips, reducing apparent phylogenetic signal \[Ives et al., 2007\].
+
+## Brownian motion and phylogenetic signal
+
+### Independent increments and the tree covariance matrix
+
+Fix the root trait $a$ and let branch $e$ have duration $t_e$. Increments on distinct branches are independent under Brownian motion, with $Z_e\sim N(0,\sigma^2t_e)$. If $P_i$ is the set of branches from root to species $i$, the tip trait is 
+
+$$
+X_i=a+\sum_{e\in P_i} Z_e,\qquad \operatorname{Cov}(X_i,X_j)=\sigma^2\sum_{e\in P_i\cap P_j}t_e =\sigma^2 C_{ij}. \qquad (7.15)
+$$
+
+ In the cross-product, the increments from different branches result in a covariance value of zero. The same branch appears on two paths, thereby contributing the variance only once. $C_{ii}$ represents the total root distance between species $i$ and $C_{ij}$ represents the shared path length from the root to their common ancestor. When the total root distance at the endpoints is the same, the difference in variance $\sigma^2(C_{ii}+C_{jj}-2C_{ij})$ between two species that split later in development becomes smaller. If each species is considered as independent entities, this covariance caused by shared history will be ignored.
+
+![Population contrasts and comparative methods · 58](../images/en-058.webp)
+
+**Figure 7.4** Each horizontal branch has a length of one time unit. The two groups of species that branch off from the root do not share a common path. The off-diagonal elements in the matrix are zero, while the off-diagonal elements between members of the same group are one.
+
+The mathematical foundation of phylogenetic comparative methods lies in transforming tree topologies and time-based branch lengths into covariance matrices that reflect correlations between individuals across species. Figure 7.5 illustrates vividly how continuous trait Brownian motion accurately maps the lengths of shared ancestral paths on the tree into a block-based phylogenetic covariance matrix $\mathbf{C}$.
+
+![Population contrasts and comparative methods · 64](../images/en-064.webp)
+
+**Figure 7.5** Mapping shared ancestry to Brownian trait covariance. (a) In an ultrametric tree of four species $A,B,C,D$, all root-to-tip durations are $3\,\mathrm{Myr}$. Sisters $A,B$ share $2\,\mathrm{Myr}$ of evolutionary history after the root, and $C,D$ share $1\,\mathrm{Myr}$. Species in opposite major clades, such as $A$ and $C$, share no path after the root. (b) The $4\times 4$ phylogenetic variance-covariance matrix $\mathbf{C}$, which arises under the process of Brownian motion at a constant rate ($\sigma^2=1$), has diagonal elements equal to the total time taken from the ends of each branch to the root ($3$). The non-diagonal elements $C_{ij}$ precisely correspond to the shared evolutionary time between species $i$ and $j$ from the root to their closest common ancestor. This structure exhibits a block-positive definite form that reflects the hierarchical structure of the phylogenetic tree.
+
+### Blomberg’s $K$ and permutation tests
+
+The observed traits are represented by the vector $\mathbf x$. The vector $\mathbf 1$ is defined as a full-one vector, while the matrix $C$ represents the known and invertible unit-rate covariance matrix. The generalized least squares root state estimation and residuals are as follows: 
+
+$$
+\hat a=\frac{\mathbf 1^\mathsf{T}C^{-1}\mathbf x} {\mathbf 1^\mathsf{T}C^{-1}\mathbf 1},\qquad \mathbf r=\mathbf x-\hat a\,\mathbf 1 .
+$$
+
+ Ignoring relatedness gives residual sum of squares $\mathbf r^\mathsf{T}\mathbf r$. Projecting the residuals onto eigenvectors of the tree covariance and dividing squared components by the corresponding eigenvalues gives $\mathbf r^\mathsf{T} C^{-1}\mathbf r$. Define 
+
+$$
+H(C)=\frac{\operatorname{tr}(C)-n/(\mathbf 1^\mathsf TC^{-1}\mathbf 1)}{n-1}, \qquad K=\frac{\mathbf r^\mathsf{T}\mathbf r} {\mathbf r^\mathsf{T}C^{-1}\mathbf r}\frac{1}{H(C)}. \qquad (7.17)
+$$
+
+ $H(C)$ The benchmark scale is determined based on the established tree structure within the Brownian model. Using $\operatorname{Var}(\hat a)=\sigma^2/(\mathbf 1^\mathsf TC^{-1}\mathbf 1)$, it can be derived that the expected value of the ordinary squared residual is $\sigma^2\{\operatorname{tr}(C)-n/(\mathbf 1^\mathsf TC^{-1}\mathbf 1)\}$, while the expected value of the weighted squared residual is $(n-1)\sigma^2$. This indicates that the benchmark value adjusts accordingly with the shape of the tree structure (Blomberg et al., 2003). In practical calculations, matrix decomposition can be used to solve linear equations, thereby reducing the error caused by explicit inverse calculations.
+
+### Example 7.3. Blomberg’s $K$ for clustered and interspersed assignments of the same trait values
+
+For the four species in the figure, each $2\times2$ block of $C$ has inverse $\frac13\left(\begin{smallmatrix}2&-1\\-1&2\end{smallmatrix}\right)$. Thus $\mathbf 1^\mathsf TC^{-1}\mathbf 1=4/3$ and $H(C)=(8-3)/3=5/3$. With $(x_A,x_B,x_C,x_D)=(1,1,3,3)$ we get $\hat a=2$, ordinary sum of squares 4, weighted sum $4/3$ and $K=1.8$. Rearranging to $(1,3,1,3)$ gives both sums equal to 4 and $K=0.6$. The marginal distribution is unchanged while the phylogenetic arrangement differs. If all four observations coincide, both sums vanish and $K$ is undefined.
+
+$K=1$ is the Brownian reference value, while $K>1$ indicates greater similarity among relatives. Under an exchangeable-label null, randomly assign values to tips and recompute the statistic. The phytools package compares permuted $K$ with observed $K$. Testing tip-label exchangeability and testing the adequacy of Brownian motion require different reference distributions.
+
+### Pagel’s $\lambda$ and its likelihood
+
+Fix the above tree structure. Scale the shared path segments using the same factor, while maintaining the total variance of the endpoints 
+
+$$
+C(\lambda)_{ii}=C_{ii},\qquad C(\lambda)_{ij}=\lambda C_{ij}\quad (i\ne j).
+$$
+
+ $\lambda=0$ The covariance between leaves at different times is zero. In the case of hypermetric trees, the variance across all leaves is equal. $\lambda=1$ The original Brownian covariance is restored. The commonly used teaching interval is $[0,1]$. There are software tools that allow for $\lambda>1$; the upper limit depends on the tree structure and the branch length transformation used. For explanations related to $\hat\lambda$, it is necessary to specify the search interval and the branch length scale (Pagel 1999; Revell 2024).
+
+In the normal model with no measurement errors, let $Q_\lambda=(\mathbf x-\hat a_\lambda\mathbf 1)^\mathsf T C(\lambda)^{-1}(\mathbf x-\hat a_\lambda\mathbf 1)$ be given. Maximizing $a,\sigma^2$ yields $\hat\sigma^2_\lambda=Q_\lambda/n$. The remaining log-likelihood is 
+
+$$
+\ell_p(\lambda)=-\tfrac12\left[n\log(2\pi)+n+ n\log(Q_\lambda/n)+\log|C(\lambda)|\right]. \qquad (7.19)
+$$
+
+ In the figure, the eigenvalues of each block $2\times2$ are $2+\lambda,2-\lambda$. Taking the grouping properties $(1,1,3,3)$, $Q_\lambda=4/(2+\lambda)$, and $|C(\lambda)|=(4-\lambda^2)^2$, we obtain $\ell_p(1)-\ell_p(0)=\log 3\approx1.099$. The optimal solution occurs when $[0,1]$ is satisfied. The estimation at a boundary point does not indicate that the parameters have been precisely determined. The information provided by the four endpoints is limited. When testing against the boundary null hypothesis, conventional interior point chi-square approximations require further verification. These can be calibrated using bootstrap simulations with given trees and null models.
+
+#### Attenuation of signal by tip measurement noise
+
+It is assumed that the measured value is $\mathbf y=\mathbf x+\boldsymbol\epsilon$. The variance of the independent measurement errors is $s_i^2$. The covariance becomes $\sigma^2C(\lambda)+\operatorname{diag}(s_i^2)$. However, the error increases in terms of diagonal variance, but the shared covariance remains unchanged. As a result, the correlation between observations at the two ends of the tree decreases. When averaging multiple measurements taken from the same species, it is necessary to take into account the standard errors of these averages. Duplications caused by multiple measurements taken from the same plant should not be treated as multiple independent species on the tree.
+
+## Within-species error and phylogenetic signal
+
+### Identifying variance components with observation error
+
+Let $a_i$ be the potential mean value of species $i$. The $j$ th individual measurement results in $y_{ij}=a_i+\epsilon_{ij}$. If the variance of individual errors is $\tau_i^2$, and there are $m_i$ independent individuals, then the mean variance is $\tau_i^2/m_i$. When measuring the same plant repeatedly, the repetitions by the instrument and those by the individuals are at different levels. The number of repetitions by the instrument should not be used as a substitute for the number of independent plants. When errors are independent among different species, the covariance of the mean vector for species is 
+
+$$
+V=\sigma^2C+\operatorname{diag}(\tau_1^2/m_1,\ldots,\tau_n^2/m_n).
+$$
+
+ Independent error adds variance only to the diagonal and usually weakens observed correlations between relatives. Suppose the true correlation of $AB$ is $3/4$. With $\sigma^2=1$ and error variance $1$ in each species mean, the observed correlation falls to $3/5$ even though the evolutionary process is unchanged. Treating means as exact can assign within-species variance to terminal evolution. See \[Ives et al., 2007\] for a joint treatment of individual variation and measurement error.
+
+#### Collinearity of tip noise and $\lambda$
+
+The hypermetric tree has a height of $H$. It is assumed that the variance of independent measurements for all species equals $\tau^2$. Pagel’s $\lambda$ parameterization preserves the diagonal elements $H$. Non-diagonal shared heights are multiplied by $\lambda$. If we define 
+
+$$
+\sigma_*^2=\sigma^2+\tau^2/H,\qquad \lambda_*=\frac{\sigma^2}{\sigma^2+\tau^2/H},
+$$
+
+ Then $\sigma_*^2C_{\lambda_*}=\sigma^2C+\tau^2I$, with equality in every diagonal and off-diagonal entry. Setting $H=4,\sigma^2=1,\tau^2=1$ gives $\sigma_*^2=1.25,\lambda_*=0.8$. With one observation per tip and no external error information, these covariance models assign the same multivariate normal density to every possible observation. More iterations or tighter tolerances cannot distinguish them. Additional information such as empirical replicate variances, unequal known $m_i$, fossils or observations at intermediate times can break the equivalence. Explain how that information enters the model. If the trees are not sampled at the same time, the diagonal heights will no longer be equal. This equality generally does not hold true for all tips in the same $\lambda_*$ pair.
+
+#### Attenuation from error in predictors
+
+In a centralized univariate linear model $Y=\beta X+\eta$, it is observed that $W=X+U$, $U$, and $X,\eta$ are independent, and their means are zero. Under ideal conditions, the ordinary regression for large samples tends to follow $\operatorname{Cov}(W,Y)/\operatorname{Var}(W)=\beta\,\operatorname{Var}(X)/[\operatorname{Var}(X)+\operatorname{Var}(U)]$. If the variances of the two variables are $4$ and $1$, then the slope will decrease to approximately $0.8$ of the true value. It is necessary to derive appropriate independent coordinates or complete hierarchical models under tree-relatedness. The response covariance $V$ only includes a diagonal term; this does not automatically correct for the measurement errors of the independent variables. If both traits originate from the same specimen, and there is a common measurement error, then the covariance of the errors can still change both the direction and magnitude of the regression. The conclusion that independent errors diminish over time becomes less applicable in such cases.
+
+Figure 7.6 shows how Pagel’s $\lambda$ transformation progressively shrinks off-diagonal covariances. Its profile log likelihood measures support for different degrees of dependence on the covariance structure of the given phylogeny.
+
+![Population contrasts and comparative methods · 65](../images/en-065.webp)
+
+**Figure 7.6** Pagel’s $\lambda$ transformation and profile log likelihood for phylogenetic signal in a continuous trait. (a) Holding the diagonal variances $C_{ii}=3$ fixed, Pagel’s $\lambda\in[0,1]$ rescales all between-species covariances to $\lambda C_{ij}$. At $\lambda=0$ the observations are independent normal variables on a star. At $\lambda=1$ the full Brownian covariance is recovered. (b) The relative profile log-likelihood curve obtained by maximizing the mean and variance parameters at each point among the 8 simulated tip observations $\ell_{\mathrm{prof}}(\lambda)-\ell_{\max}$. The peak value represents the maximum likelihood estimate $\widehat{\lambda}=0.500$. The significance of the spectral signal can be determined by comparing the difference in log-likelihood at positions $\lambda=0$ and $\widehat{\lambda}$; this difference constitutes a measure of signal strength.
+
+### Propagating uncertainty across posterior trees
+
+Assume that each species has a certain trait. However, most of these species belong to two major lineages. If we use uniform sampling at the tips for cross-validation, then the training and testing sets will contain closely related species within the same lineage. This approach is suitable for predicting the addition of new related species within known groups. However, it may not be effective when dealing with larger groups that have not been studied before. In such cases, it’s possible to leave an entire lineage as a test set. But it’s important to note that the number of deeply branched lineages that can be left alone might be quite small. If there are only three regional groups, the scores of the three groups may vary significantly. Reporting the errors and sample sizes for each group is more accurate than simply treating hundreds of endpoints as independent entities when calculating confidence intervals. Let the known covariance matrices for the training group $o$ and the new group $*$ be $V_{oo},V_{*o},V_{**}$. Given $\beta$, the predicted mean and error covariance for a Gaussian conditional distribution are as follows: 
+
+$$
+E(y_*\mid y_o)=X_*\beta+V_{*o}V_{oo}^{-1}(y_o-X_o\beta),\quad \operatorname{Var}(y_*\mid y_o)=V_{**}-V_{*o}V_{oo}^{-1}V_{o*}.
+$$
+
+ The longer the portion of the new leaf that shares a common ancestor with the training set, the stronger the correction effect of the nearby observations on the errors. If the new leaf and the training set only share a fixed root, then the cross-block error is zero, and the prediction returns to the regression mean. When estimating parameters, it’s necessary to take into account the uncertainty associated with those parameters. However, it seems overly optimistic to claim that this condition can cover all prediction errors.
+
+#### Imputing phenotypes from phylogenetic covariance
+
+It is assumed that the mean value is zero, the leaf variance is 4, the measured leaf has a variance of 2, and the leaf to be tested shares a covariance of 3 with the measured leaf. The conditional mean is $3(2)/4=1.5$, and the variance is $4-9/4=1.75$. If the measured leaf has a variance of 1 due to independent measurements, then using $V_{oo}=5$, the predicted mean of the potential leaf state is $1.2$, and the variance is $2.2$. If the target measurement involves an error in the future, and such a measurement also has a variance of 1, then the predicted variance increases to $3.2$. The same “predicted value” should indicate whether it refers to potential traits or the values that will be observed in the future.
+
+# 7.3 Independent contrasts and generalized regression
+
+Substituting the cross-species observation table directly into ordinary least squares regression will lead to an overestimation of the effective degrees of freedom. As a result, the rate of Type I errors becomes uncontrollable. Moreover, when there are ancestral base mutations between lineages, the sign of the regression slope can even be reversed \[Felsenstein, 1985b; Grafen, 1989\]. This section derives the recursive algorithm for phylogenetic independent contrast (PIC) by Felsenstein, along with the matrix-weighted estimator for phylogenetic generalized least squares (PGLS). Algebraic proofs demonstrate that these two methods are strictly equivalent under Brownian motion covariance conditions \[Garland and Ives, 2000\]. This explains why it is necessary to use restricted maximum likelihood (REML) estimation for the regression residuals, rather than just individual original marginal variables $\lambda$ The study also provides a comprehensive dataset with 62 species of extant mammals, showing the proportional growth relationship between body weight and brain weight. This dataset serves as evidence for the logarithmic transformation, leverage values/Cook’s distances, as well as the Duan smear inversion method in the context of diagnostic purposes \[Allison and Cicchetti, 1976; Duan, 1983\].
+
+## Independent contrasts and phylogenetic generalized least squares
+
+If the question is “Does the quality of seeds change with the annual average temperature after controlling for related factors?”, then the response variable $\mathbf y$ should be included in the model along with the covariate $X$. Models $\mathbf y=X\boldsymbol\beta+\boldsymbol\epsilon$ and $\operatorname{Var}(\boldsymbol\epsilon)=\sigma^2 C$ can be used to derive the appropriate models. 
+
+$$
+\widehat{\boldsymbol\beta}=(X^\mathsf TC^{-1}X)^{-1} X^\mathsf TC^{-1}\mathbf y .
+$$
+
+ This expression requires that $X$ has a full rank. If $C=LL^\mathsf T$ is satisfied, then multiply the response by the left side of the design matrix using $L^{-1}$. In this way, the same set of coefficients can be obtained using ordinary least squares estimation. It can be seen that for deep branching patterns shared by multiple species, the number of redundant weighting factors can be reduced accordingly. If the model can fit the residual covariance well $\lambda$, it indicates how much genetic structure remains after accounting for all the covariates. The $\lambda$ algorithm that directly calculates the response function takes into account the phylogenetic structure created by both the covariates and the residuals. When dealing with structured covariates, the results obtained from these two algorithms may differ significantly.
+
+#### Variance adjustment and weighted ancestral values
+
+The traits of these two sister species are $y_1=2,y_2=5$. The branch lengths since their common ancestor are $v_1=1,v_2=3$. Under the Brown model, the variance of the difference is $\sigma^2(v_1+v_2)$, and the standardized comparison is $(2-5)/\sqrt{4}=-1.5$. Under the condition that both branches are independent, the estimated inverse variance of the parent node’s traits is $(v_2y_1+v_1y_2)/(v_1+v_2)=2.75$. This estimate itself has a variance of $\sigma^2v_1v_2/(v_1+v_2)=0.75\sigma^2$. When proceeding further towards the root, it is necessary to add $0.75$ to the effective length of the branches leading from the parent node. If we assume that each parent node is completely known, then the variance used in subsequent comparisons will be too small. In total, $n-1$ comparisons can be performed on the entire tree. It is agreed that the direction of the subtraction should be the same as that of the predicted variable (Felsenstein 1985).
+
+#### Clustering of binary traits and generalized linear models
+
+For a binary trait, directly fitting a continuous Gaussian model is difficult to justify. The Fritz–Purvis statistic $D$ aggregates differences between sister branches from tips to root. Let $d_{\mathrm{obs}}$ be the total difference, $d_{\mathrm{rand}}$ its expectation under random assignment to tips and $d_{\mathrm{BM}}$ its expectation under a threshold model with a latent Brownian trait. Define 
+
+$$
+D_{\mathrm{FP}}=\frac{d_{\mathrm{obs}}-d_{\mathrm{BM}}}{d_{\mathrm{rand}}-d_{\mathrm{BM}}}.
+$$
+
+ Both types of simulations require matching the proportion of traits observed in the data. $D_{\mathrm{FP}}=0$ corresponds to the Brownian threshold reference, while $D_{\mathrm{FP}}=1$ refers to the endpoint distribution. Estimates that exceed $[0,1]$ are defined. If a particular state occurs very rarely, it may be difficult to distinguish between the two reference distributions. The two tests conducted through simulations assess the compatibility with the two endpoints, respectively (Fritz and Purvis 2010).
+
+## Whitening by contrasts and its equivalence to PGLS
+
+To determine whether the leaf area changes along with the seed quality, it is advisable to select a representative value for each plant and create a scatter plot between these two variables. In a tree with many related species, the ten adjacent points on the graph may represent only one change in a trait shared by all individuals of that species. If we can transform the original observations into differences occurring at different branching points, and calculate the variance associated with each of these differences, then the units of analysis in regression will have a clear meaning. This section involves proceeding from the design matrix of the branches, to the determination of phylogenetically independent contrasts (PIC), and then integrating this information into the generalized least squares method.
+
+### Path incidence and covariance decomposition
+
+Let there be a rooted tree with $n$ tips and $m$ edges. Let $\ell_e$ represent the non-negative branch lengths measured over time. Define the path matrix $n\times m$, where $B$ represents the path from the root to a tip $i$, and $B_{ie}=1$ represents the path that passes through an edge $e$. Otherwise, the value is zero. Assume that the increments of the properties are independent across different branches, i.e., $z_e\sim N(0,\sigma^2\ell_e)$. Starting from a fixed root state $\mu$, 
+
+$$
+\boldsymbol y=\mu\mathbf1+B\boldsymbol z,\qquad \operatorname{Var}(\boldsymbol y)=\sigma^2 C,\qquad C=B\,\operatorname{diag}(\ell_e)\,B^\top .
+$$
+
+ Thus $C_{ii}$ is the time from root to tip $i$, and $C_{ij}$ the shared time from the root to the most recent common ancestor of two tips. A stem above the root adds the same constant to every entry. Contrasts whose coefficients sum to zero cancel this term. Uncertainty in the root intercept still depends on the root convention. Unrooted path distances alone cannot determine the covariance matrix for a fixed root.
+
+Let $g$ be an arbitrary tip coefficient vector. Expand the quadratic form as follows: 
+
+$$
+\operatorname{Var}(g^\top y)=\sigma^2\sum_e\ell_e \left(\sum_{i:\,e\in\operatorname{path}(i)}g_i\right)^2.
+$$
+
+ As long as all the private terminal branches have positive values, any non-zero value of $g$ will result in a squared difference. Conversely, when two duplicate labels actually represent the same copy, and the lengths of their terminal branches are both zero, their difference is defined to be exactly zero in the model. The reason why calculating $C^{-1}$ directly fails can be understood through the assumptions made during the modeling process. Although adding small constants to all diagonal elements allows for inverse calculations, this approach inadvertently introduces independent noise, and its origin must be explained.
+
+### Example 7.4. Covariance and an inverse quadratic form on an asymmetric four-species tree
+
+The four tips are composed of two pairs of sisters. The branch length from the root to point $AB$ is 3; this section then splits into two branches, each with a length of 1. The branch length from the root to point $CD$ is 1; this section again splits into two branches, each with a length of 3. All four paths from the root to the leaves have a length of 4. Arrange them along the line connecting points $A,B,C,D$ 
+
+$$
+C= \begin{pmatrix} 4&3&0&0\\3&4&0&0\\0&0&4&1\\0&0&1&4 \end{pmatrix}.
+$$
+
+ Although both $AB$ and $CD$ are sister pairs, the variance of $B-A$ is only $2\sigma^2$, while that of $D-C$ is $6\sigma^2$. If both pairs differ by exactly 2 units of measurement, then the evidence for the rate of evolution over time in the latter pair is weaker. The difference here is due to the total time spent on non-shared branches. It’s impossible to distinguish between the two pairs without knowing the branch length.
+
+![Population contrasts and comparative methods · 59](../images/en-059.webp)
+
+**Figure 7.7** The total time from the tip to the root is 4. The parentheses indicate the observed values for the two traits. The ancestral time shared by different sister pairs is 3, while that for other pairs is 1. Therefore, different denominators are used for independent comparisons.
+
+Figure 7.8 illustrates Felsenstein’s “worst-case” dual-system comparison regression. Ignoring the shared ancestral history results in a complete reversal of the slope sign in the OLS regression. It should be noted that model diagnostics (such as normality and heteroscedasticity checks) must be performed on the Cholesky deformed residuals $\mathbf{L}^{-1}\mathbf{e}$, rather than on the original correlated residuals $\mathbf{e}$.
+
+![Population contrasts and comparative methods · 66](../images/en-066.webp)
+
+**Figure 7.8** Spurious OLS correlation under shifts in clade means and residual whitening by phylogenetic generalized least squares (PGLS). (a) Eight species of plant leaves with varying widths and lengths, belonging to two distantly related evolutionary lineages: blue dots $A$–$D$ and golden squares $E$–$H$. Within each lineage, there is a negative correlation between width and length. However, the significant difference in average values between the two lineages at the ancestral level leads us to assume that the ordinary least squares regression (OLS, copper dashed lines) can still be used to fit a positive pseudo-slope $+1.65$, despite the lack of phylogenetic structure The PGLS regression with Brownian covariance $\mathbf{C}$ (solid teal) recovers the negative within-clade slope $-0.99$. (b) Compare the raw residuals $\mathbf{e}$, whose signs cluster by clade, with the whitened residuals $\mathbf{L}^{-1}\mathbf{e}$ obtained using the lower triangular Cholesky factor in $\mathbf{C}=\mathbf{L}\mathbf{L}^{\mathsf{T}}$.
+
+### Felsenstein’s recursion for independent contrasts
+
+Suppose two child-state estimates are $y_1,y_2$. Factoring out $\sigma^2$, their independent error variances relative to the parent are $v_1,v_2$. The part of the joint log density depending on the parent value $a$ is 
+
+$$
+-\frac{1}{2\sigma^2}\left\{\frac{(y_1-a)^2}{v_1} +\frac{(y_2-a)^2}{v_2}\right\}.
+$$
+
+ Completing the square gives the weighted node estimate $\hat a=(v_2y_1+v_1y_2)/(v_1+v_2)$ with error variance $\sigma^2v_1v_2/(v_1+v_2)$. Add its equivalent in time units to the branch leading to the parent. The remaining term $(y_2-y_1)^2/(v_1+v_2)$ is the square of the standardized contrast $c=(y_2-y_1)/\sqrt{v_1+v_2}$. The contrast and weighted estimate have zero covariance because the two error contributions $v_1v_2$ cancel. Joint normality then implies independence. Applying the same decomposition from tips to root yields $n-1$ independent Gaussian contrasts, each with variance $\sigma^2$, and a summary for the intercept. This establishes the conditions for Felsenstein’s method.
+
+### Example 7.5. Computing contrasts for two continuous traits and fitting a regression through the origin
+
+These are standardized illustrative measurements, independent of any actual plant observations. The four tip values are $x=(1,3,6,8)$ and $y=(2,5,7,7)$. The parent of $AB$ has estimate $(2,3.5)$, and that of $CD$ has estimate $(7,7)$. The equivalent lengths passed upward are $3+1/2=3.5$ and $1+3/2=2.5$. In the table, take each difference in the same direction for $x$ and $y$.
+
+| Contrast | $c_x$      | $c_y$        | $c_x c_y$ |
+|:---------|:-----------|:-------------|:----------|
+| $B-A$    | $2/\sqrt2$ | $3/\sqrt2$   | $3$       |
+| $D-C$    | $2/\sqrt6$ | $0$          | $0$       |
+| $CD-AB$  | $5/\sqrt6$ | $3.5/\sqrt6$ | $17.5/6$  |
+
+In the coordinates where the intercept has been eliminated through differencing, the slope is $\sum c_xc_y/\sum c_x^2=(3+17.5/6)/(2+4/6+25/6)=71/82\approx0.866$. If we try to fit the free intercept using three pairs of data, the result will depend on which subtree at each internal node is placed on the left side. Swapping the signs of the two values together should not change the underlying relationship between them. Performing ordinary least squares on the original leaf data will yield different estimates, because in this case, the four rows are assumed to have the same, independent errors.
+
+### Mahalanobis inner products and weighted root values
+
+If the model is written as $y=X\beta+\varepsilon$, and the parameters are fixed at $\varepsilon\sim N(0,\sigma^2 C)$, then the square of the adaptation residual should be taken as $(y-X\beta)^\top C^{-1}(y-X\beta)$. Deriving derivatives and setting them to zero gives the desired result. 
+
+$$
+\hat\beta=(X^\top C^{-1}X)^{-1}X^\top C^{-1}y,\qquad \operatorname{Var}(\hat\beta\mid X,C)=\sigma^2(X^\top C^{-1}X)^{-1}.
+$$
+
+ Take the Cholesky factorization of $C$, writing $C=LL^\top$, and set $y^\star=L^{-1}y,\ X^\star=L^{-1}X$. The problem reduces to ordinary least squares in transformed coordinates. The constant column of the original design matrix becomes $L^{-1}\mathbf1$. Adding a column of ones in software that already includes an intercept would fit a different model. Numerical implementations typically solve triangular systems to avoid forming $C^{-1}$ explicitly. The transformation changes the relative weights of observations, while the target remains the phenotypic slope in the original units.
+
+Among the four examples mentioned above, the inverse of block $AB$ is block $\tfrac17\begin{pmatrix}4&-3\\-3&4\end{pmatrix}$, and the inverse of block $CD$ is block $\tfrac1{15}\begin{pmatrix}4&-1\\-1&4\end{pmatrix}$. Pairs with closely shared ancestors receive a lower overall weight during the calculation of the mean value. When only the intercept is considered, the total weights for the two groups are $2/7$ and $2/5$. Therefore, the GLS mean value for block $y$ is $[(2/7)3.5+(2/5)7]/[(2/7)+(2/5)]=133/24\approx5.542$. This corresponds to weighting the estimates of the two nodes with weights $1/3.5$ and $1/2.5$. After fitting the slope and intercept, the GLS slope matches that obtained from the comparison $71/82$. Having the same result from different calculation methods is a good way to verify whether the root of the tree, the length of branches, and the order of samples are consistent.
+
+### Proposition 7.1. Equality of PGLS and independent-contrast slopes
+
+If all four leaves measure the same value $x$, then all $c_x=0$ constitute a design matrix that is not full-rank. Adding technical repetitions of traits $y$ can improve the accuracy of species averages, but it does not improve the recognizability of slopes. If only $A,B$ is measured ten times each, and these measurements are simply added to the regression model, it effectively creates an artificial duplicate of the evidence represented by the same ancestor. Reproductions should be handled within species, and the estimation errors of averages should be taken into account when making inter-species regressions. \[Felsenstein, 1985b\] and \[Martins and Hansen, 1997\] provide the classical formulations for independent contrast and covariance regression, respectively. \[Felsenstein, 1985b; Martins and Hansen, 1997\]
+
+## Residual signal, REML and power simulations
+
+### Testing residual covariance in PGLS
+
+Let’s assume a model $Y_i=\beta_0+\beta_1X_i+\epsilon_i$. Even if $X$ is highly similar among related species, as long as the residuals given $X$ are independent of each other, the ordinary regression method remains applicable under its assumptions. Conversely, if the signal from trees in $X$ is weak, but the effects of missing common ancestors appear in the residuals, then tree covariance should be considered. It’s important to first examine the signals from the original $X$ and $Y$ variables. Only when both are significant should the PGLS procedure be used. The assumptions of the regression model are not taken into account in this approach. This source discusses the distinction explicitly \[Revell, 2010\].
+
+Described using a four-leaf teaching record. $A,B$ Both belong to the same closely related group; $C,D$ they belong to another group. Take $x=(1,1.2,4,4.2)$ as the reference. If $y=2x+(0.1,-0.1,-0.1,0.1)$, the means of the two groups’ $x$ and $y$ are significantly different. However, after deducting the slope of 2, the means of the two groups’ residuals become zero. Small errors only occur in the opposite direction within the same group. If changed to $y=2x+(0.8,0.8,-0.8,-0.8)$, part of the difference in group means is accounted for in the residuals. If there is no variation among the $x$ elements in both groups, then it’s only necessary to compare the means of the two groups. In this case, it may be difficult to identify the effects of tree grouping and the slope of the relationship. When the number of deep branches is small, many instances of overlapping ecological niches do not result in an equal amount of independent evolutionary variation. When writing the conclusions, it’s important to distinguish between evidence provided by cross-group correlations and evidence derived from parallel changes within each group.
+
+### Maximum likelihood and restricted maximum likelihood
+
+For the given candidate relevant structure $C_\eta$, after fitting $\hat\beta_\eta$, the weighted sum of squared residuals is $Q_\eta$. In the Gaussian model, the complete ML is denoted as $\hat\sigma^2_{\mathrm{ML}}=Q_\eta/n$. If we eliminate $p$ fixed effects, the relevant terms of the restricted likelihood can be written as 
+
+$$
+-2\ell_{\mathrm{R}}=(n-p)\log\hat\sigma_{\mathrm{R}}^2 +\log|C_\eta|+\log|X^\top C_\eta^{-1}X|+\text{constant},\quad \hat\sigma_{\mathrm{R}}^2=Q_\eta/(n-p).
+$$
+
+ This expression is used in comparisons between matrices with full rank $X$ and those with the same fixed design. REML eliminates fixed means through residual comparison, so when ranking REML scores for different $X$, the original data used for comparison varies. Comparing sets of fixed effects usually involves using the complete ML method applied to the same response data. Only in cases where different error structures are compared within the same $X$ does REML’s mechanism remain consistent. If some records have missing dependent variables, it’s inappropriate to compare the observed-tip sets using the standard AIC method. Either choose common leaves that are available for comparison, or establish a comparable likelihood under a unified missing data model.
+
+#### The log determinant in the Gaussian likelihood
+
+If we only choose the structure that minimizes $Q_\eta$, then the overall magnification $C$ can be reduced arbitrarily using $Q$. The volume covered by the covariance in the complete likelihood is represented by $\log|C|$. Taking as examples cases where the mean is known, the unit scale is known, and there are two independent observation residuals $(1,1)$, it can be seen that $C_1=I$ and $C_2=4I$ yield the quadratic forms $2$ and $0.5$. The latter seems to be better. However, when ignoring the negative square root of the constant, the likelihoods $2$ and $0.5+\log16=3.273$ become more appropriate. If it is still allowed to estimate the overall $\sigma^2$ freely, then these two matrices differ by only one common factor, and thus represent the same set of covariances. Before comparing the models, it is necessary to eliminate any redundant parameterizations.
+
+### Monte Carlo power on an empirical tree
+
+Suppose we are working with a given tree. In this case, the difference between the maximum log-likelihood values obtained using the Brownian-OU model and the actual measured data is very small. To determine whether there is a mean regression in the sample, we cannot simply focus on the maximum value. First, we fit both candidate models separately. For each fit, we simulate a large number of instances with the same tree structure, the same missing data, and the same measurement errors. For each simulated dataset, we re-fit all the candidate models and then compare the distributions of the discriminant quantities under both models. The tree structure, the number of samples, and the layout at the ends are all fixed in this study’s design. Therefore, what is obtained is the system’s ability to identify patterns within these parameter ranges. Compared to simulations conducted on another tree with the same number of leaves but completely different branching patterns, the former approach is more effective in addressing the limitations imposed by the current evidence.\[Boettiger et al., 2012\] This approach is used to evaluate the effectiveness of the evaluation method within the given tree structure.
+
+#### Power to distinguish models with few tips
+
+Suppose that out of the 2,000 sets of data generated by Brown, 100 instances have a discrimination score that exceeds the predetermined threshold. In some weak OU scenarios, out of the 2,000 sets of data generated, 360 instances still exceed the same threshold. The first row presents the empirical false-positive rate $0.05$, with a Monte Carlo standard deviation of approximately $0.0049$. The second row estimates the effectiveness at that parameter point $0.18$, with simulation errors of approximately $0.0086$. Even if the actual observations do not exceed the threshold, there is still approximately $82\%$ such weak OU instances that go unnoticed under the same rules. If we increase the attractiveness parameter to $0.85$, it becomes even less favorable for those instances that do not exceed the threshold. The significance of a non-significant test depends on which types of deviations it can eliminate, rather than being determined solely by the threshold. If the threshold values themselves are determined using the same set of simulated quantiles, then the first row merely represents the calibration results of these thresholds. To assess their generalization performance, independent simulations should be used.
+
+### A single evolutionary origin and pseudoreplication
+
+Some studies on macroevolution have shown that each group only exhibits a single trait across a limited range of extant species. An increase in the number of leaves indicates an increase in the dimension of the observational vector, but this does not provide a complete record of the system’s history. Treating all internal nodes of a tree as completely independent traits means that the same values derived from the same set of tips are counted as data again. The same applies to posterior extraction: the uncertainty associated with one sample of ancestral states does not equal the uncertainty associated with a thousand actual evolutionary events. If multiple independent pieces of evidence are required, it is necessary to create models with multiple traits or independent populations. These models should be used to account for common measurement errors between traits and their evolution. It is also important to determine at which level the parameters are shared among these models.
+
+#### Reporting a single origin
+
+A satisfactory result could be stated as follows: “In models where the sampling variance of the leaf-level mean is known and the root parameters are fixed, the contours of tree-related parameters tend to peak in the middle region. When the within-species error is set to zero, estimates indicate a tendency to deviate towards weaker tree-related directions. In the original tree simulation, the discrimination efficiency for weak OU processes is low. Therefore, this paper reports the effect measures associated with behavior-related phenomena, along with their ranges. The process discrimination is limited to the parameter range that can be distinguished by the current design.” This passage combines the object of observation, conditional assumptions, comparisons, and precision together. It does not require readers to replace the term “significance” with the name of the mechanism.
+
+## Allometry and back-transformation
+
+Before reading papers on phylogenetic comparisons, it is worth analyzing data that only provides averages for species, without any information on actual trees. The R package `MASS`’s `mammals` provides averages of body weight and brain weight for 62 terrestrial mammals. Such simple data is sufficient to estimate rates of growth, calculate cross-species predictions, and identify areas where strong effects can be observed. It also clearly indicates where we must stop and seek independent phylogenetic trees. The following empirical data was calculated using R 4.4.3 and MASS 7.3-64. The code for the calculations is provided in references `lab/mammals_baseline.R` and `lab/mammals_validation.R`. The purpose of this analysis is to assess the scale of inferences made based on the original data, rather than to rank species based on differences between body weight and brain weight in terms of function or cognition.
+
+### Provenance and units of mammalian brain and body masses
+
+According to the official explanation, this data is traced back to Weisberg’s regression analysis methodology. The observations were taken from a study on mammals conducted by Allison and Cicchetti in 1976. Each row represents a species that was included in the analysis, while each column represents the average value for that species. The two columns are labeled in kilograms and grams respectively. The number 62 refers to the number of rows containing species with both mean values, and not to the number of repetitions in the experiment. The original table does not provide individual observations for each row, standard errors within species, information on sampling locations, or indications of whether the two measured values are equal for the same individual. Therefore, the “average weight” in the database cannot be considered as an accurate weight for a particular specimen. It is also impossible to calculate the mean squared deviation for each species using this table alone.
+
+For example, among the smaller species in the table, we can find Lesser short-tailed shrew ($0.005$ kg, $0.14$ g), Little brown bat ($0.010$ kg, $0.25$ g), and Big brown bat ($0.023$ kg, $0.30$ g). The larger species include the giraffe ( $529$ kg, $680$ g), Asian elephant ( $2547$ kg, $4603$ g), and African elephant ( $6654$ kg, $5712$ g). The weight difference between these species is approximately 1.33 million times greater. If we use a linear horizontal axis, most of the smaller species would be located at one end of this axis. The logarithmic graph allows for the expansion of these values along the horizontal axis. It also enables “same proportion changes” to achieve the same horizontal distance. In this case, all 62 values are strictly positive, so there’s no need to add any constants when taking the logarithm.
+
+#### Verifying species names and specimen records
+
+The existing table names are in English. In the original table, these names can be used to retrieve relevant values. However, the same name may not always correspond directly to modern taxonomic categories or external tree structures. Some labels also contain suffixes that help distinguish between different species. In the future, when trees are incorporated into the system, it’s important to keep four columns: the original table name, the scientific name used, the source of the name, and whether there are multiple candidates for the species. Then, the rows that were discarded should be reported. Using species with similar physical characteristics as phylogenetic neighbors can lead to the leakage of traits that need to be tested into the covariance structure.
+
+### Log-linear allometric models and slope tests
+
+$B$ represents the weight in kilograms, while $G$ represents the brain weight in grams. Definitions $x=\log_{10}B$ and $y=\log_{10}G$ are also mentioned. To make the independent variables of the logarithm dimensionless, $B$ and $G$ can be understood as ratios relative to $1$ kilograms and $1$ grams respectively. For ordinary regression settings 
+
+$$
+y_i=\beta_0+\beta_1x_i+\epsilon_i,\qquad \mathrm{E}(\epsilon_i\mid x_i)=0.
+$$
+
+ The geometric scale fitting value $10^{\beta_0}B^{\beta_1}$ can be obtained by directly inverse-transforming the conditional mean of $y$. If the conditional error distribution is also symmetric about zero, then it also provides the median of $G\mid B$. Due to the presence of an intercept, the least squares estimation is given by 
+
+$$
+\hat\beta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},\qquad \hat\beta_0=\bar y-\hat\beta_1\bar x .
+$$
+
+ The table gives $\bar x=0.580886$, $\bar y=1.363771$ and $S_{xx}=112.221981$, with slope $0.751686$ and intercept $0.927127$. The fitted curve is 
+
+$$
+\widehat G_{\mathrm{geom}}=8.45526\,B^{0.751686}\ {\mathrm{g}}.
+$$
+
+ When body weight is doubled, the corresponding values on the curve are multiplied by $2^{0.751686}=1.68376$. When body weight is increased by ten times, the values on the curve are multiplied by $10^{0.751686}\approx5.645$. These are trends that apply across different species. Since the original table does not provide data on the changes in body weight and brain weight over the growth period of the same species, it is not possible to use these slopes as representations of individual development trajectories.
+
+#### Invariance of the slope to measurement units
+
+Measuring body mass in grams gives $x'=\log_{10}(1000B)=x+3$ and changes the intercept to $0.927127-3(0.751686)=-1.327931$, leaving the slope, fitted values and residuals unchanged. Measuring brain mass in kilograms subtracts 3 from each response and the intercept. Changing both axes from common to natural logarithms multiplies both by $\ln10$. The slope stays fixed, but the intercept and residual standard deviation are multiplied by $\ln10$. Reproducibility requires recording units and logarithm bases. If the same set of data results in differences in the intercept values when processed by two different software programs, it’s better to check the dimension of the variables before suspecting any issues with the optimization algorithm.
+
+#### Testing a proposed allometric exponent with an interval
+
+Under ordinary linear regression with independent homoscedastic errors, the residual standard deviation is $0.30153$ log units, the slope standard error is $0.02846$ and the residual degrees of freedom are 60. The appropriate $t$ quantile gives the $95\%$ interval $[0.69475,0.80862]$ for the slope. Its inclusion of 0.75 means this value is compatible with the model and data. A nearby point estimate alone does not establish exact equality to a fixed exponent. In particular, errors may be correlated through shared ancestry. Standard errors calculated under independence omit this component. These data alone do not supply the real branch lengths needed for recalculation.
+
+#### Log-scale goodness of fit and residual standard error
+
+The training residual sum of squares is $5.455161$. On the log scale, $R^2=0.920784$ indicates that the regression explains about 92% of the sum of squared deviations of the log response. Fitting $\mathrm{brain}\sim\mathrm{body}$ on the original scale gives $R^2=0.872662$. Because the denominators use different responses, their difference cannot be read as a percentage-point improvement under a common loss. Some applications emphasize absolute errors in grams and others multiplicative errors. First, it is necessary to define the loss function, and then compare the candidate predictions on the same scale.
+
+![Population contrasts and comparative methods · 60](../images/en-060.webp)
+
+**Figure 7.9** Each point represents a recorded species. Both the horizontal and vertical axes use logarithmic scales. The straight lines represent the ordinary least squares lines fitted to all 62 species. The hollow markers indicate, in order, humans (1), African elephants (2), and capybara (3). The size and color of these points do not indicate any separate groups.
+
+### Retransformation bias and Duan’s smearing estimator
+
+Set $\mu(x)=\beta_0+\beta_1x$. At the original scale, $G=10^{\mu(x)}10^\epsilon$. Therefore 
+
+$$
+\mathrm{E}(G\mid x)=10^{\mu(x)}\mathrm{E}(10^\epsilon\mid x).
+$$
+
+ Even when $\mathrm{E}(\epsilon\mid x)=0$ is considered, the second factor is generally greater than 1, since the exponent is a convex function. If only $10^{\hat\mu}$ is reported, then the resulting logarithmic mean value obtained through inverse transformation differs systematically from the arithmetic mean. A minimal counterexample is seen in the case of two errors belonging to the same set $-0.3,0.3$. On the logarithmic scale, both means are zero. The corresponding multipliers on the original scale are approximately $0.501,1.995$, while the arithmetic mean multiplier is $1.248$. The geometric mean multiplier, however, is exactly 1.
+
+#### Lognormal correction and the smearing factor
+
+If $\epsilon\mid x\sim N(0,\sigma^2)$ holds true and the variables are homoscedastic, then the moment function can be expressed as $\mathrm{E}(10^\epsilon\mid x)=\exp[(\ln10)^2\sigma^2/2]$. The rate of change is determined by substituting the standard deviation of the fitting residuals. This yields $1.27255$. If it is assumed that the distribution of conditional errors does not change with $x$, then Duan’s smear estimation can be used to reverse transform the residuals and calculate their average: 
+
+$$
+\widehat s=\frac1{62}\sum_{i=1}^{62}10^{\hat\epsilon_i}=1.291455,\qquad \widehat{\mathrm{E}}(G\mid x)=10^{\hat\mu(x)}\widehat s.
+$$
+
+ This step involves estimating a common multiplier based on all samples. If the error distribution changes with body weight, then corresponding conditional multipliers are required. It’s not sufficient to rely solely on a high $n$ or $R^2$ value to ensure reasonable adjustments. The value of $\ln10$ in the normal formula also changes when the base is changed. The same predictions should be obtained for observations on the same scale, provided that they are properly transformed.
+
+| Body mass, kg | Back-transform, g | Smeared mean, g | Geometric fit interval, g | New response interval, g |
+|:--------------|:------------------|:----------------|:--------------------------|:-------------------------|
+| 1             | 8.46              | 10.92           | 6.98–10.25                | 2.08–34.36               |
+| 10            | 47.73             | 61.64           | 39.68–57.42               | 11.76–193.76             |
+| 100           | 269.46            | 348.00          | 208.53–348.21             | 65.64–1106.20            |
+| 1000          | 1521.20           | 1964.55         | 1058.24–2186.68           | 362.07–6391.19           |
+
+The last two columns represent the intervals for ordinary regression analysis involving independent normal logarithmic errors $95\%$. These intervals are then transformed. The fourth column estimates the uncertainty associated with $\mu(x)$. After transformation, it represents the interval of geometric fitted values. This interval does not include the uncertainty caused by the propagation of empirical smoothing factors. The fifth column also includes the residual variance associated with the new species responses. Taking 10 kg as an example, logarithmic fitting shows that the values are around $1.6788$. However, the new response values can range from a dozen grams to nearly two hundred grams on a gram scale. The estimation of curve parameters being accurate enough, and whether the brain weight of new species can be predicted accurately, are two statistical issues.
+
+#### Heteroscedasticity and bias from a common correction
+
+The data was divided into four groups according to the quartiles of sample $x$. The mean value of logarithmic residuals in each group is approximately $0.012,-0.077,0.098,-0.032$, and the standard deviation within each group is around $0.272,0.201,0.377,0.320$. The third group has a higher degree of dispersion, but each group contains only about fifteen or sixteen species. The binning process does not take into account phylogenetic relationships between species. This provides a basis for re-examining individual records and the shape of the model. However, precise estimates of the four independent multipliers are not available. If the same group of data is used to determine the binning scheme, as well as to evaluate the blending factors between the different bins, then the validation error would be overestimated. When predicting new species, both the binning boundaries and the correction factors must be determined solely from the training data.
+
+### Leverage, studentized residuals and Cook’s distance
+
+Let $h_i$ represent the diagonal element of the hat matrix. In simple intercept regression models 
+
+$$
+h_i=\frac1n+\frac{(x_i-\bar x)^2}{S_{xx}} .
+$$
+
+ Leverage depends only on the position of body mass in the predictor distribution. The African elephant has the highest value $h=0.10980$, followed by a small shrew $0.09014$ and the Asian elephant $0.08725$. The water opossum has unusually low relative brain mass, yet its body mass $3.5$ kg is near the geometric mean corresponding to $\bar x$. Its leverage $h=0.01614$ is close to the theoretical minimum $1/62=0.01613$. A large vertical deviation need not mean high leverage.
+
+#### Changes in slope after deleting one species (DFBETA)
+
+In this case, $e_i=y_i-\hat y_i$, $s^2=\sum e_i^2/(n-p)$, and $p=2$ represent the number of parameters involved. The Cook’s distance can be calculated based on all the data available: 
+
+$$
+D_i=\frac{e_i^2}{p\,s^2}\frac{h_i}{(1-h_i)^2}.
+$$
+
+ This measures the standardized change in all fitted values after deleting one observation. Human brain mass is $1320$ g and the geometric fit about $188.12$ g. The log residual $0.84613$ corresponds to a factor of about $7.02$. Leverage is only $0.02921$, yet Cook’s distance $0.12202$ is the largest in the table. The African elephant has higher leverage but lies near the trend, with Cook’s distance $0.00148$. The water opossum has residual $-0.74503$ and Cook’s distance $0.05090$. The three values refer to the horizontal position, the vertical deviation, and the combination of both. Using any one of these values in place of the others will result in the omission of important information.
+
+#### Biological reasons for retaining influential clades
+
+After the deletion of certain species, the slope changes from $0.75169$ to $0.74228$. After the deletion of African elephants, the slope becomes $0.75312$; after the deletion of Asian elephants, it becomes $0.74684$. These comparisons indicate that some rows affect the parameters, but it does not appear to be an error in the data entry. Additionally, there is no indication that any species should not be included in the original target population. If the research aims to describe a complete set of data involving 62 species, these rows should be retained, and the sensitivity of the results after removing these rows should be reported. If the problem involves a specific category of organisms, then a corresponding sampling design can be used. However, the scope of the study should be determined based on the problem itself. It is particularly inappropriate to use existing knowledge or ecological insights to justify anomalies in data for certain species, especially after analyzing the residuals.
+
+![Population contrasts and comparative methods · 61](../images/en-061.webp)
+
+**Figure 7.10** The leverage values for all 62 species are indicated by the “Cook distance” metric. The labeling scheme remains the same as in the previous diagram. The horizontal axis represents body weight, while the vertical axis indicates the difference in brain weight among different species. The rightmost position on the horizontal axis corresponds to African elephants, but their impact on the overall fit is less significant compared to humans.
+
+### Closed-form leave-one-out errors on two scales
+
+For species $i$, only the other 61 species were used to fit the regression model. Substituting $x_i$ into the equation gives $\hat y_{-i}(x_i)$. The deletion formula for linear least squares is as follows: 
+
+$$
+y_i-\hat y_{-i}(x_i)=\frac{e_i}{1-h_i}.
+$$
+
+ It can be derived from the Sherman–Morrison rank-one update procedure: deleting one row is equivalent to subtracting $x_i x_i^\top$ from $X^\top X$ (where $x_i$ represents the transpose of the design matrix with intercept). The inverse matrix increases in magnitude in that direction, with the denominator being $1-x_i^\top(X^\top X)^{-1}x_i=1-h_i$. This formula eliminates the need for iterative calculations of coefficients under linear fixed designs. It cannot directly provide estimates for the smear factors or errors after model selection. The script was revised independently 62 times. The maximum logarithmic error between the script and the formula is less than $5\times10^{-15}$. Therefore, it can be used as a reliable method for verification.
+
+The training mean squared error is $0.0879865$, while the leave-one-out mean squared error is $0.0927715$. Both quantities are measured in square units of the common logarithm. In contrast, the model uses the average log brain weight of the remaining species for prediction in each trial. The leave-one-out mean squared error is $1.14743$, indicating that weight provides a significant amount of information for this interpolation task. The root mean square of the individual log errors is taken as $\sqrt{0.0927715}=0.3046$, and this value is then converted into a scale with intuitive meaning, as indicated by $10^{0.3046}=2.016$. This value neither guarantees a prediction within a factor of two for every species nor equals the arithmetic mean observed-to-predicted brain mass ratio. An alternative loss is the absolute log error, with leave-one-out mean $0.2390$. If error direction matters, report positive and negative errors separately.
+
+#### Asymmetric prediction residuals in the original units
+
+After recalculating the training residual smear factor for each fold, the inverse transformation and smear correction yield mean squared errors of approximately $83\,582$ and $164\,498\ {\mathrm{g}}^2$ for the gram scale. The purpose of the smear is to correct the average value. So why do we observe larger values of gram squared errors this time? First, attempting to estimate the conditional mean does not guarantee greater accuracy for each response within the limited validation set. Second, the gram squared loss places excessive emphasis on the absolute gram deviations of a few large species. A shared multiplier approximates the target only under particular error structures. To assess a correction by cross-validation, estimate the multiplier anew in each training fold. Retain $(G_i-\widehat G_{i,-i})^2$ for each row to decompose the loss by species and body mass range. Choose the loss according to the intended use.
+
+#### Random holdouts and extrapolation across clades
+
+In this case, what is unknown during the cross-validation process is the average brain weight of certain species. However, the average body weight remains a measurable parameter. If the body weight is also missing in the actual deployment scenario, then corresponding imputation or joint models must also be included in the validation process. If the average body weight comes from samples composed of individuals from different locations or genders, then it cannot be simply attributed to interspecies differences caused by genetic factors. When evaluating new individuals, or another average measurement of the same species, as well as new species for which brain weight has never been measured before, all three types of errors can be measured in grams. However, their target distributions are completely different from each other.
+
+### Holding out related pairs to detect residual autocorrelation
+
+When one species is held out, the others may include close relatives or animals of similar size. Holding out both the Asian and African elephants asks a different question. Body masses in the remaining 60 species range from $0.005$ to $529$ kg. Predictions for both elephants require extrapolation. The fitted intercept is $0.926823$ and slope $0.747749$. Another experiment involved leaving aside both the Big Brown Bat and the Little Brown Bat. In this case, there were still species that were smaller than the aforementioned bats, as well as those that were larger. The range of training variables was kept between $0.005$ and $6654$ kg, with an intercept of $0.934965$ and a slope of $0.745989$. The table below shows the fitted values obtained from each training set. The error is calculated by subtracting the predicted value from the observed value.
+
+| Held-out label   | Body mass, kg | Brain mass, g | Geometric prediction, g | Log error  |
+|:-----------------|:--------------|:--------------|:------------------------|:-----------|
+| African elephant | 6654          | 5712          | 6102.81                 | $-0.02874$ |
+| Asian elephant   | 2547          | 4603          | 2976.31                 | $+0.18936$ |
+| Big brown bat    | 0.023         | 0.30          | 0.5162                  | $-0.23571$ |
+| Little brown bat | 0.010         | 0.25          | 0.2773                  | $-0.04505$ |
+
+The average squared error for the two groups is $0.01834$. If we continue to use the single-species approach with only these two rows, the average becomes $0.01974$. The values corresponding to the bat group are $0.02879$ and $0.02742$. Grouping these elements does not necessarily lead to an increase in the actual losses for both groups; in fact, the error in the bat group even decreases slightly. Deleting one of the groups will simultaneously change the training slope, intercept, and training range. When there are only two groups involved, the random fluctuations become particularly significant. It cannot be said that these four numbers represent a general difference between extrapolating for different species and interpolating within the same species. For the real extrapolation design, it is necessary to specify the classification levels in advance. It is important to repeat the process on as many independent groups as possible and report the errors for each group. It is not advisable to choose just one object or pair of bats to represent the entire assessment.
+
+#### Bias from grouping by truncated outcomes or predictors
+
+After sorting the results based on body weight, only 31 species have been used for fitting, resulting in intercepts and slopes of $0.89412,0.74816$. When using up to 31 species, the results are $1.09367,0.66949$. The first approach does not cover the largest species, while the second approach does not include the smallest species either. Therefore, if we compare two regression lines that extend beyond their respective sampling ranges, the observed differences may be due to extrapolation. The difference in slope estimates between the two groups cannot necessarily indicate a biological “turning point”. The effects of continuous body weight changes can be represented using curves or predefined segmented models. When determining the breakpoints, it’s important to include this step in both the parameter estimation and validation processes. Further analysis is necessary to distinguish whether the changes are due to changes in the composition of populations, or whether the shape of the body itself causes these changes.
+
+### From ordinary regression to PGLS with observation error
+
+A tree with species at the tips and an explainable branch length is required to construct $C_{ij}$, detect phylogenetic signals in residuals, and estimate the slopes under relevant structures along with their standard errors. With only two columns representing body weight and brain weight, it’s not possible to obtain independent information to estimate the nearly two thousand pairwise genetic distances between the 62 species. During this internship, we were able to report the baseline error levels and sensitivity levels based on the selected labels. However, these values cannot be used to determine the true tree-level results for $\lambda$, independent comparisons, or phylogenetic generalized least squares estimates. If we want to further separate the sampling variances from the evolutionary residuals, it is necessary to consider the sample size and measurement errors for each species. These two sets of means also lack this information.
+
+#### OLS and PGLS estimates and standard errors
+
+The first step involves establishing a verifiable correspondence between the original row names and the external classification databases. It’s also necessary to determine how to handle cases where there are one-to-many relationships or uncertain labels. In the second step, re-estimate the original ordinary regression for species that intersect with trees and traits, and record the extent of the differences caused by sample variations. In the third step, compare the results obtained from fitting $\mathrm{Var}(\epsilon)=\sigma^2C$ with those from the ordinary regression, and compare the slopes and intervals of both methods. If there are only some branches whose lengths or topology are disputed, it’s important to re-estimate the model on a reasonable tree set, rather than choosing trees based on desired slopes. Step four: Check how the errors change when keeping one species, one genus, or an entire group in consideration, based on the actual application objectives. In this way, the amount of change after adding related species can be distinguished from the number of original species that were discarded in order to maintain tree structure.
+
+#### Dimensions of rate and intercept parameters
+
+If $C_{ij}$ is measured in millions of years using the shared evolution metric, then $\sigma^2$ represents the variance of the logarithmic brain residual error per million years. By uniformly shortening or expanding all branches and adjusting the rate parameters accordingly, the same covariance model can be obtained. Therefore, while it is possible to perform sensitivity analysis on a tree that consists solely of topological elements, with all branch lengths set to 1, the results obtained under this artificial branch length metric are only meaningful within that context. In these two examples, only two rows are reserved based on labels, and tree distances are not utilized at all. Therefore, it shouldn’t be named “Real Phylogenetic Distance Blocking Verification”.
+
+### Prediction intervals and back-transformation for one species
+
+For the Human record, $x=\log_{10}62=1.79239$ and $y=\log_{10}1320=3.12057$. Substitution into the fitted line gives $\hat y=2.27444$ and residual $0.84613$. Using the deviation of $x$ from its mean gives leverage $0.02921$ and leave-one-out error $0.84613/(1-0.02921)=0.87159$. The in-sample residual factor is about 7.02. The leave-one-out factor $10^{0.87159}$ is about 7.44. The observation is unchanged. Only its contribution to fitting the line differs. If the residuals from the training process are directly printed during the evaluation, it is likely that the external prediction errors of high-leverage species will be underestimated.
+
+One way to verify the implementation by the reader is to avoid comparing the entire printed table at once. Instead, it’s necessary to check the number of algebraic invariants. The least squares residuals, which include intercept terms, should be close to zero. Additionally, the weighted sum of the residuals with respect to the centered weights should also be close to zero. The trace of the hat matrix equals the number of independent parameters. In this case, the sum of the 62 levers equals 2. By multiplying all brain weights by 2, both $\hat y$ and $y$ are added to $\log_{10}2$. The training residuals, levers, and Cook distance should remain unchanged. The mean squared prediction error, measured in grams, is multiplied by 4. If there is any anomaly in the data, it is necessary to first address issues related to row name alignment, unit conversion, and data transformation. Only then can statistical analysis be utilized for further analysis.
+
+The following R code fragments should be used along with MASS, which is recommended by R. The entire process involves careful optimization, and two sets of scripts are provided for direct execution of the source code packages.
+
+    d <- transform(MASS::mammals, x=log10(body), y=log10(brain))
+    fit <- lm(y ~ x, data=d)
+    stopifnot(nrow(d)==62, abs(sum(hatvalues(fit))-2)<1e-8)
+    e <- residuals(fit)
+    c(loo_mse = mean((e/(1-hatvalues(fit)))^2),
+      smear = mean(10^e), sse = sum(e^2))
+
+##
+
+# R · Two estimators from a folded spectrum
+
+```{r demo-ch07, echo=TRUE}
+n <- 8
+xi <- c(2,1,0,1)
+i <- seq_along(xi)
+c(theta_pi=sum(xi*i*(n-i)/choose(n,2)),
+  theta_W=sum(xi)/sum(1/seq_len(n-1)))
+```
+
+# Exercises in allometric diagnostics
+
+1.  Assume that the weight ratio between the two species is $1:4$, and that both values fall within the measured range. Based on the full table baseline data, what is the fitted geometric brain weight ratio for these species? If we convert the values to kilograms, will the ratio change?
+
+2.  If researchers claim that “the average brain weight of animals weighing 10 kg ranges between $11.76$ and $193.76$ grams”, which two types of uncertainties are being confused here? What portion of uncertainty remains unresolved, making it necessary to determine the arithmetic mean?
+
+3.  The African elephant lever is approximately $0.1098$, while the human lever is approximately $0.0292$. Can these two numbers alone determine which species has a greater distance? Can it be determined whether removing these two species will cause the slope to change in the same direction?
+
+4.  In the elephant group experiment, if the scientific question is changed to “predicting the brain weight of another African elephant individual”, why can’t we directly use the predicted errors for the two rows in the table?
+
+5.  One of the readers wanted to construct a hierarchical clustering tree using all 62 rows, based on the principle of “closest weights”. They then used this tree to determine whether there was any phylogenetic signal in the weights. Which step in this design needs to be replaced?
+
+#### Solutions 1 and 2
+
+According to the common curve, when the body weight is four times greater, the corresponding brain weight multiple is $4^{0.751686}=1.68376^2\approx2.835$. Changing the units simultaneously changes the values on the vertical axis, but does not affect the ratio between them. The values for the second question come from the response prediction intervals of the new species under the specified ordinary regression model. The geometric mean fits correspond to intervals between $47.73$ g and $39.68$ to $57.42$ g. If the goal is to obtain arithmetic averages, it is also necessary to estimate the inverse transformation multiplier and propagate its estimated errors. If necessary, the error distribution can vary depending on the body weight. The two intervals cannot be interchanged by relabeling them.
+
+#### Solutions 3 and 4
+
+Cook’s method still relies on the squared residuals, and the order of the levers cannot determine the overall impact order. The change in slope also involves the direction of the residuals relative to the centered weights, and neither of these pieces of information can be determined from the levers alone. The model is validated using species averages, and it is predicted that predicting the weight and brain weight of another individual requires a combined distribution based on the individual’s species weight and brain weight. Differences in gender, age, individual and species averages, as well as whether the input weight comes from the same individual, can all affect the prediction error.
+
+#### Solution 5
+
+Trees require independent historical evidence to be established. This includes rooted topologies derived from phylogenetic studies, as well as well-founded measures of branch length. These measures are then used to align species names. By constructing distances based on these measures, similar weights are brought closer together. Subsequently, statistics are used to determine how these groups are clustered within the tree. Mathematically, this involves defining neighboring relationships and testing those relationships simultaneously using the target variable. Such clustering can serve as a way to describe groups with similar weights. However, it cannot be used to identify associations caused by common ancestors.
+
+# 7.4 Adaptive evolution and discrete correlated traits
+
+In pure Brownian motion the variance grows linearly without bound. This limits its ability to represent stabilizing selection around an ecological optimum or rapid early phenotypic divergence in adaptive radiations \[Hansen, 1997; Harmon et al., 2010\]. Tests of coevolution between ecological states and molecular traits can also count one deep evolutionary event repeatedly across its descendants, a form of pseudoreplication known as Darwin’s scenario \[Maddison and FitzJohn, 2015\]. In this section, we derive the Ornstein–Uhlenbeck multi-adaptive peak-recovery process (which analyzes the non-existence of exchange relations between paths and the weak recognizability of ridge lines in regions $\alpha$–$\sigma^2$), as well as the Pagel continuous-time four-state Markov independence/dependency likelihood ratio test for studying the correlations between discrete binary traits during early bursts of activity \[Pagel, 1994\].
+
+## Ornstein–Uhlenbeck and early-burst models
+
+Under Brownian motion the variance of a trait difference grows linearly with time. An Ornstein–Uhlenbeck (OU) process describes a tendency to return toward a level after a deviation. Its transition distribution clarifies the parameters. Over a short interval $\Delta t$ the expected change is approximately $\alpha(\theta-X_t)\Delta t$ and the noise variance approximately $\sigma^2\Delta t$. The exact solution gives 
+
+$$
+X_{t+s}\mid X_t=x\ \sim\ N\left(\theta+(x-\theta)e^{-\alpha s}, \frac{\sigma^2}{2\alpha}(1-e^{-2\alpha s})\right).
+$$
+
+ According to $\alpha\to0$, the mean value approaches $x$, while the variance approaches $\sigma^2s$. This restores the Brownian motion. If we consider time in millennia instead of years, then both $\alpha$ and $\sigma^2$ values need to be multiplied by 1,000. The value of the half-life $\log2/\alpha$ should be divided by 1,000. In reporting $\alpha$, it is necessary to specify the tree’s height and time units in order to compare the statistical information effectively.
+
+### OU covariance with fixed and stationary roots
+
+The root is fixed. The time it takes for the root of leaf $i,j$ to reach the leaf is $t_i,t_j$. The depth of the root shared by all ancestors is $s$. The random disturbances accumulated at the ancestors’ nodes are multiplied by $e^{-\alpha(t_i-s)},e^{-\alpha(t_j-s)}$ when they reach the leaf. Therefore 
+
+$$
+C^{\mathrm{OU}}_{ij}=\frac{\sigma^2}{2\alpha} (1-e^{-2\alpha s})e^{-\alpha(t_i+t_j-2s)} .
+$$
+
+ If the root itself is drawn from a stationary distribution $N(\theta,\sigma^2/(2\alpha))$, then it is necessary to add the contribution of root perturbation multiplied by $e^{-\alpha(t_i+t_j)}$. Together, these two terms result in $\sigma^2 e^{-\alpha d_{ij}}/(2\alpha)$. Here, $d_{ij}$ represents the path length between the two leaves. The trees involved in the calculation remain the same, but the statistical parameters of the root change the covariance. Assuming that the root values are fully known and that a stationary distribution is assigned to the root, this also determines how the mean values should be adjusted.
+
+### Example 7.6. Comparing OU covariances under two root assumptions
+
+Return to the four-tip tree of height $H=4$. Set $\alpha=\log2$ and $\sigma^2=2\log2$ for stationary variance one and a halving of the expected deviation from the optimum per unit time. Under a stationary root, path $AB$ has length 2 and correlation $2^{-2}=0.25$. Path $CD$ has length 6 and correlation $2^{-6}\approx0.0156$. The between-group distance is 8 with correlation about $0.0039$. Fixing the root subtracts $2^{-8}$ from each corresponding covariance, making the between-group covariance zero. $AB$ The information related to Brown originally appeared in $0.75$. The difference between these two values stems from the exponential decay of historical memories related to their ancestors. $AB$ The variance of the two traits differs by $2(1-0.25)=1.5$ under a stationary model. This can serve as an additional check during numerical calculations.
+
+### Integrated time change for exponentially decaying diffusion
+
+The other model retains the martingale properties of the mean. The instantaneous variance rate at time $u$ is given by $\sigma_0^2e^{au}$. Here, $a<0$ indicates that the faster the evolution towards the root, the higher the rate. The cross-leaf covariance equals the cumulative variance over the shared time period. 
+
+$$
+C^{\mathrm{EB}}_{ij}=\int_0^{s_{ij}}\sigma_0^2e^{au}\,du =\sigma_0^2(e^{a s_{ij}}-1)/a .
+$$
+
+ Therefore, a branch that extends from $u$ to $v$ should have an effective length equal to the difference between the two cumulative values, rather than simply multiplying the original branch length by the endpoint velocity. The initial velocities are $\sigma_0^2=2\log2$ and $a=-\log2$. The cumulative variance over the first unit of time is $1$, over the second unit is $0.5$, and over the third unit is $0.25$. Later branches with the same magnitude of trait changes have different residual weights in this model. In the case of simultaneous sampling, the shared covariance of the fixed root OU can also be expressed as a function of shared time. When there is only one trait snapshot and no independent nodes with different depths, different generation mechanisms may converge towards the same covariance curve. Ho and Ané (2014) analyzed the inherent difficulties in identifying OU comparisons. Large $\alpha$ values in the fitting process often require careful consideration along with $\sigma^2$, root settings, and measurement errors. Harmon et al. (2010) applied models for early-onset conditions to multiple sets of data regarding body type and shape. This approach demonstrated how conclusions can be drawn based on actual data, thereby supporting the current candidate models and the data used in their analysis. To upgrade the statement “The model for stage A provides stronger support” to “A specific physiological mechanism has been confirmed”, independent evidence from mechanisms is required \[Ho and Ané, 2014\]. (See [Multitaxon comparative study](https://doi.org/10.1111/j.1558-5646.2010.01025.x)).
+
+## Generalized least squares and adaptive evolution
+
+The researchers cultivated four types of herbaceous plants for educational purposes under uniform conditions. They recorded the dry weight of seeds per species $x$ (in milligrams) and the germination waiting time $y$ (in days). The values for these traits in the table are constructed to facilitate calculations that can be carried out using conventional methods. There are three levels of questions: Is there any correlation between traits across species $x,y$? If there is a correlation due to common ancestry, then what is the maximum possible regression slope? Do traits vary in their evolutionary processes depending on the habitat environment? This section demonstrates how the same data is incorporated into the model at three different levels. Readers can use this information to determine which historical or sampling assumptions were utilized during each iteration of the fitting process.
+
+| Species                            | $A$  | $B$  | $C$ | $D$  |
+|:-----------------------------------|:-----|:-----|:----|:-----|
+| Seed dry mass $x$                  | 1    | 3    | 4   | 6    |
+| Germination time $y$               | 3    | 7    | 5   | 9    |
+| Estimated variance of the mean $y$ | 0.25 | 1.00 | 0   | 0.25 |
+
+The root of the time tree is marked as `((A:1,B:1):2,(C:1,D:1):2);`. It takes three time units to reach each subsequent species. The same pair of siblings shares the first two units together. This observation suggests that there may be correlations between the four average values. In actual trait studies, it’s important to maintain information on intra-species variations, the conditions under which observations were conducted, and the original specimen IDs. The teaching table currently has only four rows, which effectively highlights the difference between the number of species and the number of independent changes that occur.
+
+### Tip covariance from independent branch increments
+
+Let a certain attribute accumulate independent Gaussian increments of $\epsilon_e\sim N(0,\sigma^2 l_e)$ along the branch $e$ with a length of $l_e$. The root value is fixed at $\mu$. The value of the leaf $i$ is $Y_i=\mu+\sum_{e\in{\mathrm{path}}(r,i)}\epsilon_e$. Let $B_{ie}$ indicate whether the branch $e$ lies on this path or not. The tree covariance can be constructed independently of the software using the following formula: 
+
+$$
+\mathbf Y=\mu\mathbf1+B\boldsymbol\epsilon,\qquad \mathrm{Var}(\mathbf Y)=\sigma^2 C,\qquad C=B\,{\mathrm{diag}}(l_e)B^\top.
+$$
+
+ For different leaves $i,j$, the covariance can only come from those branches that both the root and the leaves pass through. The diagonal of the matrix represents the total length from the root to the leaf. The unit of measurement in the matrix is time, while the unit in $\sigma^2$ is the square of the trait divided by time. To convert all the branch lengths into values in thousands, it is necessary to adjust the rate to be per thousand, so that the covariance of the same trait remains consistent. Fitting the model on the replaced length tree corresponds to calculating the variance of the trait “per unit molecular change”. Interpretating this as the intensity per million years requires further time-based calibration.
+
+Arrange the teaching trees in order of $A,B,C,D$ 
+
+$$
+C=\begin{pmatrix} 3&2&0&0\\2&3&0&0\\0&0&3&2\\0&0&2&3 \end{pmatrix},\qquad C^{-1}=\frac15\begin{pmatrix} 3&-2&0&0\\-2&3&0&0\\0&0&3&-2\\0&0&-2&3 \end{pmatrix}.
+$$
+
+ Each of the $2\times2$ blocks has characteristic vectors $(1,1)$ and $(1,-1)$, with eigenvalues being 5 and 1, respectively. The degree of abnormality caused by the simultaneous increase in the mean values of identical sisters is less than that caused by sisters changing in opposite directions. The inverse matrix in the likelihood is weighted according to this expected degree of abnormality. Without a species tree, ordinary regression uses the identity matrix to represent different directions with the same precision.
+
+#### Shared paths and distances between tips
+
+From the increment, we obtain $\mathrm{Var}(Y_i-Y_j)=\sigma^2 d_{ij}$. The difference eliminates the common roots and the shared parts of the two paths. If the target depends solely on the difference, some uncertainties related to the roots can indeed be eliminated. However, when estimating the average value of the ancestors or making absolute predictions with intercept terms, it is necessary to start from a set of well-defined rooted covariances. Consider adding a long $s$ common branch to the existing roots; $C$ becomes $C+s\mathbf1\mathbf1^\top$. The variance of all inter-leaf differences remains unchanged, but the standard error of the root mean value increases. A correlation matrix from one tree-distance tool and a shared-time matrix from another may also differ in their treatment of the root branch.
+
+### Orthogonal decomposition and three contrasts on a four-tip tree
+
+Taking the example of $A,B$ sister nodes, each having a length of 1 at both ends. According to the convention, the comparison between $y$ and $(3-7)/\sqrt{1+1}=-2\sqrt2$ is performed, while the comparison between $x$ and $-\sqrt2$ is also carried out. Similarly, there are two such comparisons at $C,D$. By applying the average values of sister nodes back to the parent node, we get $\bar y_{AB}=5,\bar y_{CD}=7$ and $\bar x_{AB}=2,\bar x_{CD}=5$. The variance of the single sister node at the root is $\sigma^2/2$. Therefore, after backtracking, the effective branch lengths leading to the root are both equal to $2+1/2=2.5$. The detailed comparisons are represented by $-2/\sqrt5$ and $-3/\sqrt5$. Mutual independence can be directly verified through increments: the covariance between the differences of sister nodes and the means of those same nodes is zero. The increments at the ends of the other node group are independent. The Gaussian condition allows us to transform zero covariance into independence.
+
+| Contrast | $c_x$       | $c_y$       | $c_xc_y$ |
+|:---------|:------------|:------------|:---------|
+| $A-B$    | $-\sqrt2$   | $-2\sqrt2$  | 4        |
+| $C-D$    | $-\sqrt2$   | $-2\sqrt2$  | 4        |
+| $AB-CD$  | $-3/\sqrt5$ | $-2/\sqrt5$ | $6/5$    |
+
+The regression is performed using $\sum c_xc_y/\sum c_x^2=(8+6/5)/(4+9/5)=46/29=1.5862$. Since the common intercept values of the ancestors have been eliminated during the difference calculation process, the model is fitted using the origin as the reference point. The directions for the left and right sides can be determined independently for each node, but the $x,y$ values in the same row must have the same sign. If all the $x$ values are forced to be positive, but the $y$ values are not properly synchronized, then what is obtained is essentially another set of artificial pairings. The arbitrariness of the numerical symbols is precisely why independent comparisons are no longer allowed to have free intercepts in the zero-mean model.
+
+#### Clade-specific baselines and reversal of the interspecific slope
+
+If we only consider the two pairs of sisters, the slope is 2 for both cases. If we only look at the mean values of the two sister groups, the slope is only $(7-5)/(5-2)=2/3$. Ordinary least squares treats all four tips as independent and equally precise entities. The calculated values are $\sum(x_i-\bar x)(y_i-\bar y)=14$ and $\sum(x_i-\bar x)^2=13$, with a slope of $14/13=1.0769$. The discrepancy between these two results arises from the fact that the same underlying pattern appears in both tips of the same group. When tree covariance is taken into account, the weight of underlying trends becomes smaller, but they still contribute to the estimation process. The variation in accuracy depends on the distribution of the independent variables within the tree structure. Therefore, phylogenetic corrections can either increase certain slopes or reduce others. There is no single direction in which the correction can be applied.
+
+#### Contrast weights on heterochronous or non-ultrametric trees
+
+The conditional variances for the child nodes $y_1,y_2$ are respectively $\sigma^2a,\sigma^2b$. When dealing with the unknown state of the parent node, precision weighting is applied, resulting in an estimate of $(by_1+ay_2)/(a+b)$. The variance is $\sigma^2ab/(a+b)$. Taking $a=1,b=3,y_1=2,y_2=10$ as an example, the parent value is 4, rather than the simple arithmetic average of 6. To extend the analysis to deeper levels, an additional factor $3/4$ is added to the original branch. In a tree where the nodes are not of equal length, simply taking a simple average from the leaves to the roots would force equal weights to be assigned to subtrees with different precisions. This would result in a loss of independence and normalization of variances, as seen in the example.
+
+### PGLS whitening and the weighted root intercept
+
+In the $y=X\beta+\epsilon$ and $X$ tables, the first column is filled with 1, and the second column represents the species traits $x$. It is assumed that $X$ corresponds to the given tree structure $\epsilon\sim N(0,\sigma^2 C)$. This approach involves setting the Brownian covariance for the regression residuals, without assuming that $x$ and $y$ are independent Brownian processes each. The term that varies with $\beta$ within the likelihood function is denoted as $-(y-X\beta)^\top C^{-1}(y-X\beta)/(2\sigma^2)$. Setting its gradient to zero yields 
+
+$$
+\hat\beta=(X^\top C^{-1}X)^{-1} X^\top C^{-1}y,\qquad \mathrm{Var}(\hat\beta\mid X)=\sigma^2(X^\top C^{-1}X)^{-1}.
+$$
+
+ This set of conditions requires that the mean of errors be zero. If the independent variables and residuals share the same unmeasured factors along the same branch, then even if we use phylogenetic covariance models, endogeneity still cannot be eliminated. If the tree structure, branch lengths, or covariance parameters are estimated from the same data, then the above formula depends on the variances estimated from these parameters. Therefore, additional steps are needed to propagate any additional uncertainties.
+
+In this case, due to the four-leaf symmetry, $\bar x_C=(\mathbf1^\top C^{-1}x)/(\mathbf1^\top C^{-1}\mathbf1)=3.5$ holds true; similarly, $\bar y_C=6$ also applies. The resulting intercept is $13/29=0.44828$, and the slope is $46/29$. These values are identical to those obtained when using the independent method. The sum of squared residuals, measured using $C^{-1}$, is $64/29$. The degree of freedom is $4-2=2$. Using the degrees of freedom of the residuals to estimate $\sigma^2$, we get $\hat\sigma^2_{\mathrm{df}}=32/29$. The conditional standard deviation of the slope is $\sqrt{160}/29=0.4362$. If we use the normal model for ML estimation of rates, the denominator becomes $n=4$, and the resulting value is $16/29$. When making estimates, if ML is used in some cases and the standard error of the unbiased residual variance is directly borrowed from other sources, it is necessary to clearly indicate the scope of both calculations. When there are only four samples, these values can only be used to verify the formula. They cannot be reliably used in many process models.
+
+#### Proof of equivalence between Cholesky whitening and contrasts
+
+If $C=LL^\top$ represents a Cholesky decomposition, and $\tilde y=L^{-1}y,\tilde X=L^{-1}X$ is defined as such, then the least squares estimation under the tree covariance model is equivalent to the ordinary least squares estimation in the whitened coordinates. The independent comparison provides another set of coordinates: one dimension represents the overall level, while the remaining $n-1$ dimensions represent the evolution comparison after removing the intercept terms. Different whitening matrices can yield different residual coordinates, but orthogonal rotations do not change the sum of squares. In practice, solving these equations using trigonometric equations is more efficient than calculating all the inverse elements of the large matrix individually. If two tips are observations of the same species represented as duplicate tips with zero branch lengths, $C$ may be singular. Move the replicates into the observation model or redefine the independent biological unit. If you add a constant to the diagonal, specify the measurement variance it represents.
+
+#### Centering predictors to give the root intercept a physical meaning
+
+In this example, the seed of $x=0$ is located far away from the data center. When $z=x-3.5$ is considered as an independent variable, the fitted intercept becomes 6 days, which represents the predicted germination time at the average dry weight. The slope remains unchanged. If $x$ is measured in grams instead of milligrams, the slope will increase by a factor of ten. The unit changes from days per milligram to days per gram, but the fitted values, residuals, and the tree structure remain the same. Transforming the data using exponents or logarithms will change the mean model. For example, taking the logarithm of $y$ means that the same increment in the independent variable corresponds to a relative change, rather than the same number of days. When making predictions on the original scale, it’s necessary to consider the correction due to the log-normal distribution.
+
+### Within-species sampling variance in mixed models
+
+For repeated measurements within each species, write $y_{ij}=z_i+\eta_{ij}$. True species means $z_i$ follow a phylogenetic regression and $\eta_{ij}$ captures individual variation, batch effects or instrument error. For independent, identically distributed observations within species with variance $v_i$, a mean of $n_i$ individuals has measurement variance $d_i=v_i/n_i$. With independent between-species and observation processes, the covariance of observed means becomes 
+
+$$
+V=\sigma^2C+D,\qquad D=\mathrm{diag}(d_A,d_B,d_C,d_D).
+$$
+
+ $\sigma^2C$ Reflects the interspecies differences that accumulate along the trees. $D$ These differences do not accumulate over time from root to leaf. Both can be added together on the diagonal. However, if the entire term is considered as $\sigma^2(C+D)$, then the measured variance in absolute dimensions will be incorrectly scaled along with the rate of evolution.
+
+Based on the four measurements in the table, and with a preliminary value of $\sigma^2=1$, the generalized least squares method yields the intercept value as $0.56323$, the slope value as $1.51543$. The weighted sum of squared residuals is $1.86923$. Compared to the value in $1.58621$ when no observational errors are considered, the four biological observations are identical. What changes is the accuracy of the different linear comparisons. The log-likelihood of the model also includes the term $\log|V|$. In this example, the determinants were 25 and 51.75 before and after adding $D$ to the equation. The weighted residuals can be reduced simply by redefining the error covariance. When comparing models, it’s necessary to take into account the normalized terms as well. We can’t just focus on how much the quadratic form has improved.
+
+#### Batch correlation and effective sample size within species
+
+If a species has $n$ seedlings from siblings or from the same culture medium, and any pair of observed errors has a correlation of $\rho$, then 
+
+$$
+\mathrm{Var}(\bar\eta)=\frac{v}{n}\{1+(n-1)\rho\}.
+$$
+
+ $20$ Plants, $\rho=0.2$ times, effective independent repetitions amount to $20/(1+19\times.2)=4.17$. Considering 20 as representing the average contribution of 20 independent species would significantly underestimate $d_i$. If multiple species are housed in the same incubator, there may also be correlations between the observational errors of different species. In such cases, $D$ will have non-diagonal elements as well. Recording information about the incubator, season, operator, and instrument calibration makes it more reliable to determine which levels were involved, rather than guessing based solely on tip residuals after the fact. Ives and others incorporated these intra-species variations along with estimated errors into the comparison methodology.
+
+#### A joint hierarchical model for error in two variables
+
+The preceding $D$ concerns only the response mean. If seed dry mass $x$ is also uncertain, introduce the latent true value $x_i^\ast$ and write $x_i=x_i^\ast+u_i$ and $y_i=\beta_0+\beta_1x_i^\ast+\epsilon_i$. With no tree and independent classical errors, regressing $y$ on observed $x$ gives population slope $\beta_1\,\mathrm{Var}(x^\ast)/[\mathrm{Var}(x^\ast)+\mathrm{Var}(u)]$. For true dry mass variance 4 and measurement variance 1, the observed slope is 80% of the true slope. The weighted PGLS method still cannot universally correct this type of attenuation, provided that $x$ is considered to be known. If $x,y$ is measured by the same individual and involves instrument errors, it is necessary to describe the covariance between the two measurements. Taking the natural logarithm or computing ratios can also change the error structure, especially when the denominator approaches zero. In such cases, it is advisable to consider these effects separately.
+
+### OU covariance and phylogenetic half-life
+
+Let the level of a single ideal trait be $\theta$. The OU process is $dZ=-\alpha(Z-\theta)\,dt+\sigma\,dW$ and $\alpha>0$. Using $e^{\alpha t}$ as an integral factor, we obtain 
+
+$$
+Z_t=\theta+(Z_0-\theta)e^{-\alpha t} +\sigma\int_0^t e^{-\alpha(t-u)}\,dW_u.
+$$
+
+ The final term is normal with mean zero and variance obtained by integrating the squared kernel $\sigma^2(1-e^{-2\alpha t})/(2\alpha)$. The units of $\alpha$ are inverse time. The half-life $h=\log(2)/\alpha$ uses the same time units as branches. Smaller $\alpha$ preserves the influence of the initial state for longer. As $\alpha\to0$, the conditional mean tends to $Z_0$ and the variance tends to $\sigma^2t$, recovering Brownian motion with a fixed root.
+
+#### Pairwise covariance under Brownian and OU processes
+
+The lengths of both leaves, from the root to their respective ends, are $t_i,t_j$. The combined length of both leaves is $s$. Given a fixed root state, 
+
+$$
+C_{ij}^{\mathrm{OU}}=\frac{\sigma^2}{2\alpha} e^{-\alpha(t_i+t_j-2s)}(1-e^{-2\alpha s}).
+$$
+
+ It is necessary to first calculate the variance of the common ancestor state at $s$, and then multiply that value by the retention factors associated with the two paths that depart from that common ancestor. If the root state itself comes from a stationary distribution, then the additional variance at the root will be propagated to all descendants. Thus, the covariance simplifies to $(\sigma^2/2\alpha)e^{-\alpha d_{ij}}$. Using $\alpha=\log2$ and $\sigma^2=2\log2$, the marginal variance is 1. The distance between parent paths in the tree is 2, and the covariance under the stationary root is $1/4$. Fixing the shared duration under the root at 2, and multiplying by $(1-2^{-4})$ gives $15/64$. Crossing the two roots $d=6$, the covariance of the stable roots remains $1/64$. The fixed roots are set to zero. These two representations cannot be considered equivalent just because the software refers to the model as OU.
+
+#### Tree height and relative phylogenetic half-life
+
+By fixing the root and keeping all branches within the same tree, multiplying all branch durations by $c$, and dividing $\alpha$ and $\sigma^2$ by $c$, it is possible to accurately preserve the mean and variance of each branch’s transformation. If the tree has a height of 1, then the reported value can be expressed in units of tree height. It’s not possible to simply say “half of the responses have been completed within 2 million years.” Another challenge arises when the time span is limited. If all candidate half-lives greatly exceed the root age, a first-order expansion in $\alpha t$ shows that the mean enters through $\alpha(\theta-Z_0)t$ alone. An optimum with large $\theta$ and small $\alpha$ need not indicate that the long-term limit and the strength of mean reversion are separately well estimated.
+
+### Weight matrices for multiple adaptive optima (OUCH)
+
+The state of the habitat is constant along each branch. Each state $k$ has its own objectives $\theta_k$. The strength of recovery and the scale of diffusion are assumed to be the same for all states. If a particular branch has $m$ intervals along its path, the lengths of these intervals $l_1,\dots,l_m$ and their corresponding objectives $\theta_{k_1},\dots,\theta_{k_m}$ are denoted in order from the root to the branch. After applying this formula repeatedly over multiple branches, 
+
+$$
+\mathrm{E}Z_i=e^{-\alpha T_i}z_0+ \sum_{a=1}^m\theta_{k_a}(1-e^{-\alpha l_a}) e^{-\alpha\sum_{b>a}l_b}.
+$$
+
+ The weight of a fixed root is combined with the weights of all states to equal 1. For different leaves, the weights of all segments that belong to the same state can be aggregated to obtain the design matrix $W(\alpha)$. Therefore, multiple adaptation objectives on a tree can be transformed into linear mean models with covariance, given the state history $\alpha$. The current habitat at the tip only provides information about the state of the last segment; it is not possible to determine the exact weight of the entire path.
+
+#### How the order of ancestral regimes affects the OU mean
+
+Taking $\alpha=\log 2$, the root state is 10. It first passes through 1 unit at target 6, then through 2 units at target 12. The conditional mean changes from 10 to 8, and then to 11. If we first pass through 2 units at target 12, and then through 1 unit at target 6, the final value will be 11.5, and ultimately 8.75. Both pathways spend the same amount of time in various habitats, yet the average traits at the end points remain different. This is because changes occurring at earlier stages are attenuated by subsequent corrections. Treating the “wetland exposure time” as a common variable is not suitable for fitting OU models along tree-like structures. Conversely, when only leaf-level ecological groups exist, and there is no reliable path history, using the simplest possible mapping scheme as known information can also lead to errors in accuracy estimation.
+
+#### Overfitting multiple optima on small subtrees
+
+If all species experience identical habitat sequences and durations, every row of $W$ is identical. The endpoint means identify only a weighted combination. Allowing three free parameters $\theta_1,\theta_2,z_0$ and adding tips with identical histories may improve precision for this combination without separating them. A habitat that occurs once on an ancestral branch can also be confounded with other conditions unique to that lineage. It is possible to repeatedly apply different credible states, thereby determining under which historical conditions the target difference remains stable. If multiple mappings are based on the same characteristic data, then the bias caused by such selection must be taken into consideration during subsequent tests.
+
+#### Rank tests for identifiability of optima
+
+Two candidate models were evaluated on 20 species, using the maximum likelihood to determine $-30.0$ and $-27.5$. Each model had 3 and 5 parameters to be estimated. Using $2k-2\ell$, the AIC values were 66 and 65, indicating a slight preference for more complex models. If we use the small-sample correction $2k(k+1)/(n-k-1)$, the AICc values become $67.50$ and $69.29$, resulting in a change in the ranking. The use of 20 as the sample size in the general formula is merely a pedagogical convention. The applicability of AICc in phylogenetic-related studies should be evaluated based on the model and the objective being estimated. It’s not appropriate to claim that an ecological mechanism has been confirmed just because the two numbers differ minimally. It’s possible to repeat the simulation process with different trees and fitting parameters, thereby comparing the discriminability of the two candidate models. If the same model is frequently chosen regardless of which model it comes from, then ranking cannot provide strong explanations for the process involved.
+
+### Pagel’s four-state model and pseudoreplication
+
+We consider two plant traits: $X$ the presence or absence of certain seed structures, and $Y$ whether the plant is in a certain state of dormancy. The combined state space is denoted as $00,01,10,11$. In a continuous-time model where only one trait is changed at a time, the instantaneous rates of $00\to11$ and $01\to10$ are zero. However, these traits can be reached through intermediate states over a finite period of time. If $X$ varies from 0 to 1, then the rates during $Y=0$ and $Y=1$ are $a_0,a_1$, with the reverse values being $b_0,b_1$. $Y$’s positive and negative rates correspond to $c_0,c_1,d_0,d_1$. Thus, the incidence matrix is 
+
+$$
+Q=\begin{pmatrix} -(c_0+a_0)&c_0&a_0&0\\ d_0&-(d_0+a_1)&0&a_1\\ b_0&0&-(b_0+c_1)&c_1\\ 0&b_1&d_1&-(b_1+d_1) \end{pmatrix}.
+$$
+
+ Independent model constraints $a_0=a_1$, $b_0=b_1$, $c_0=c_1$, $d_0=d_1$. Only those models that rely on a specific direction can have one set of constraints removed. For example, “$Y$ changes the acquisition rate of $X$”, which means that $a_0$ and $a_1$ are free, while the other three sets of constraints remain unchanged. Once all eight rates are freed, the overall test cannot directly determine which rate is affected. The joint distribution at the root also constitutes a part of the model. It can be fixed, estimated freely, or determined based on a stationary distribution. Choosing different options will affect the weights assigned to the deep states.
+
+#### Sufficient statistics when paths are observed
+
+Suppose we observed every change along each branch. The total time in $00$ is 20 units with two occurrences of $00\to10$. Time in $01$ is five units with three occurrences of $01\to11$. A transition type contributes $q^{N}e^{-qT}$ to the complete-path likelihood, giving separate rate estimates $0.1,0.6$. The common-rate estimate is $5/25=0.2$. The likelihood ratio deviance comparing separate and shared rates is 
+
+$$
+2\{2\log(0.1/0.2)+3\log(0.6/0.2)\}=3.819.
+$$
+
+ In each model, the terms related to the index values remain equal, and thus cancel out each other. In real-world studies, we usually only observe the final state. Therefore, it’s necessary to incorporate $P(l)=e^{Ql}$ into the tree pruning likelihood function, and to sum over all possible intermediate nodes and paths. We cannot simply choose one “favorite” ancestor reconstruction, treating several changes as certain events, and then using the above formula as a precise test of the data. If $01$ rarely appears in the tree, then the likelihood of $a_1$ might be very flat. The assumption of maximum estimation being equal to reliable biological prohibitions is not always true.
+
+#### Spurious significance from a single deep change
+
+Imagine having 64 tips, which are divided into two clades, each containing 32 tips. The first clade consists entirely of $00$, while the second clade consists of $11$. Ignoring the tree’s contingency table, it seems there are 64 perfect matches. In reality, however, changes can occur along one or several ancestral branches between the two clades. A single historical change in each of the two traits is sufficient to establish all the necessary connections between the ends of the branches. Adding many species within the same clade enhances the credibility of the results, but it rarely leads to independent transformations. If the same genetic markers appear repeatedly in different lineages, statistical and biological evidence may differ. Maddison and FitzJohn have specifically addressed this issue in their tests related to the evolution of discrete traits. It is advisable to use graphs depicting the distribution of states, to determine the range of possible transitions, and to conduct analyses without considering a single, large population group.
+
+### Simulation power and posterior prediction
+
+Assume that $\Delta=2(\ell_{\mathrm{OU}}-\ell_{\mathrm{BM}})$ is used to compare the single-objective OU with BM. When $\alpha=0$ occurs, there are parameter boundaries, and certain parameters related to objective values cannot be identified independently in the null model. A reliable way to perform this exercise is to generate a large amount of data based on the fitted BM null model, using the original tree structure, measurement errors, and missing values. Each time, two models are re-fitted to create a reference distribution as described in $\Delta$. Then, re-run the process under several candidate OUs and interspecies variance settings, to obtain the detected proportions of each effect strength. The zero-model simulation tests the false-positive rate, while the alternative simulation tests the detection capability. Since the input conditions for both problems differ, it’s important to report both overall “accuracy” metrics.
+
+For example, out of 1,000 trials with null models, 42 trials exceeded the predetermined threshold. The false positive rate is estimated to be $0.042$, and the standard deviation of the Monte Carlo method is approximately $0.0063$. In 1,000 trials with short half-lives, 800 thresholds were exceeded, indicating a detection capability of approximately $0.80$. In cases with long half-lives, only 160 thresholds were exceeded, resulting in an estimated detection capability of approximately $0.16$. If the empirical data does not exceed the threshold, it can be said that the model is compatible with the null model. However, it cannot be ruled out that the long half-life processes are difficult to detect, given the complexity of the design. The numbers mentioned here represent theoretical assumptions based on simulation results, not empirical estimates for a particular species group. Boettiger et al. used comparative studies to show that fixing the number of leaves does not necessarily mean a fixed detection capability. Both the tree structure and the combination of parameters are important factors.
+
+### Estimating evolutionary rate covariance across traits
+
+If the scientific question involves determining whether there is any correlation between the quality of seeds and the duration of germination, another approach would be to ensure that the incremental values for both traits are satisfied on each branch. 
+
+$$
+\begin{pmatrix}\Delta X_e\\ \Delta Y_e\end{pmatrix}\sim N\!\left(\begin{pmatrix}0\\0\end{pmatrix}, l_e R\right),\qquad R=\begin{pmatrix}r_{xx}&r_{xy}\\r_{xy}&r_{yy}\end{pmatrix}.
+$$
+
+ Both $X$ and $Y$ now represent stochastic historical processes. For trait $X$ at tip $i$ and trait $Y$ at tip $j$, the covariance is $C_{ij}r_{xy}$. Positive semidefiniteness of $R$ requires $r_{xy}^2\leq r_{xx}r_{yy}$. With $n-1$ standardized independent contrasts $c_k=(c_{xk},c_{yk})^\top$ of mean zero, their independent normal likelihood gives 
+
+$$
+\hat R=\frac{1}{n-1}\sum_{k=1}^{n-1} c_k c_k^\top .
+$$
+
+ Based on three comparisons of four types of plants, the values are $\sum c_x^2=5.8$, $\sum c_y^2=16.8$, and $\sum c_xc_y=9.2$. Therefore, the estimated evolutionary increment is approximately $9.2/\sqrt{5.8\times16.8}=0.932$. This estimate comes from only three independent two-dimensional increments, and the trailing decimal digits cannot be considered to represent high precision. If one of the comparisons is reversed, and both components are flipped accordingly, then the outer product matrix remains unchanged. However, if only one component is flipped, the sign of $r_{xy}$ will change.
+
+Under bivariate Gaussian Brownian motion, given increment $X$, the conditional mean coefficient for $Y$ is $r_{xy}/r_{xx}$. This equals the through-origin slope for standardized contrasts. One model conditions on a fixed covariate, while the other estimates both evolutionary rates and their covariance. Reversing the regression gives slope $r_{xy}/r_{yy}$, generally different from the reciprocal of the original slope. The product of both values is equal to the square of the correlation coefficient. In this example, the product of $46/29$ and $23/42$ is approximately $0.869$. This allows us to quickly identify tables where the bidirectional slope has been incorrectly represented as its reciprocal. It also reminds us that “coordinated changes” cannot be automatically interpreted as causal relationships between traits.
+
+#### Regularization for high-dimensional phenotypes
+
+With $n=4$ species and $p=6$ morphological traits, $\hat R$ has at most three nonzero eigenvalues. Its determinant must vanish. Three independent evolutionary contrasts cannot estimate a full-rank six-dimensional rate matrix, regardless of numerical precision. Options include a biologically prespecified covariance structure, projection onto a few predefined trait axes or observations of more independent lineages and trait changes. If the most significant axis is selected from within the same small sample, and then this axis is subjected to conventional tests, the information used for selecting the axis may lead to biases in the determination of significance. It is important to distinguish between the predefined characteristics and the characteristics determined through data selection when reporting the results.
+
+### Conditional imputation of missing species
+
+With the covariance model, it is possible to derive the conditional predictive distribution when the parameters are known. The tree is divided into an observed set $o$ and an unobserved set $u$. The model mean is denoted as $\mu_o,\mu_u$, and the covariance matrix is represented as $V_{oo},V_{uo},V_{uu}$. The Gaussian condition is given as follows: 
+
+$$
+\mu_{u\mid o}=\mu_u+V_{uo}V_{oo}^{-1}(y_o-\mu_o),\qquad V_{u\mid o}=V_{uu}-V_{uo}V_{oo}^{-1}V_{ou}.
+$$
+
+ Proximity observations provide additional corrections only when they deviate from the expected regression values. If the branches are too long, resulting in very low covariance, then predictions will closely align with the target species’ regression mean. The estimation of unknown parameters, missing data, and tree-related uncertainties are not included in this condition and should be taken into consideration during the research design process.
+
+#### Gaussian prediction of unmeasured traits
+
+Suppose $A,B$ both have expectation 6, with $\sigma^2=1$. The only observation is the true species mean of 7 for $B$. Since $V_{AA}=V_{BB}=3$ and $V_{AB}=2$, the conditional expectation of $A$ is $6+2/3=6.667$ with variance $3-4/3=5/3$. If the value 7 for $B$ includes independent measurement error of variance one, the conditional expectation becomes $6+2/4=6.5$ with variance $3-4/4=2$. If the task requires predicting the mean value of $A$ in the future, and there is an additional measurement variance of 0.25, then the predicted variance would be 2.25. On the same page, it is possible to distinguish between the interval of the true mean value and the interval of future noisy observations.
+
+#### Leave-one-clade-out validation
+
+Keeping one individual of a species intact while retaining the remaining 19 individuals from the same species in the training set allows us to evaluate predictions regarding new individuals within the same species. By retaining the entire species, including its sister species, we can assess interpolation between neighboring species. Similarly, retaining an entire genus or a major branch enables us to make predictions about new taxa that have no records of related species. All three approaches are reasonable, and the results are usually different. When comparing prediction performance, it is necessary to specify whether the target is a new individual, a new species, or a new lineage. It is also important to consider whether the responses of the test individuals, estimates of their ancestral traits, and the data used for model selection have been leaked during training. Error values can be presented based on the nearest relative distances within the training tree, allowing for an observation of how performance changes when relatives are absent.
+
+### Reading empirical studies of adaptive radiation
+
+Butler and King (2004) described multiple possible states of adaptation as part of the target structure of OU, and used lizard data to demonstrate how different biological hypotheses can be compared. When reading such diagrams, it’s important to distinguish whether the colors on the branches represent actual environmental conditions, mappings derived from behavioral and ecological data, or rather a historical lineage that stems from the final category. The same color can appear on multiple islands independently, or it may originate from a common ancestor. The two sources of independent information provided to the multi-objective model differ in nature. Let’s take a closer look at what the vertical axis represents: body type, the logarithm of the difference in body type between sexes, a certain continuous morphological trait, or residuals. Changing the definition of a trait means changing the generation process itself. Finally, each candidate model should be described in terms of parameters such as the number of targets, the allocation of states in the tree structure, the method of fixing the root, and the common rate. Do not rely solely on the name of the model to infer the degree of freedom involved.
+
+Boettiger, Coop, and Ralph (2012) reexamined the data on the average body size of 23 species within the Lesser Antilles iguana species. They utilized simulation-based comparative studies to determine the capabilities of various processes involved in this process. The common problem encountered in both studies can be understood through a simple experiment: generate numerous fake data points randomly from the same tree. If both candidate processes produce similar distributions at the observed endpoints, then even if the optimal model in the real data produces a good fit curve, it still cannot solely prove the mechanisms at work over long periods of time. The empirical results are independent of the four plant models discussed in this section. Therefore, the slopes or half-lives calculated using hand calculations in this paper should not be considered as representing the results of those lizards.
+
+#### Spurious preference for OU and sensitivity to observation error
+
+Cooper et al. (2016) emphasized measurement error and small samples as possible causes of false support for OU models. Later discussions highlighted the need to specify what was measured with error, the units of error and the exact models being compared. When reading a graph of the false positive rate against percentage error, ask whether the numerator is a standard deviation or a variance. Does the denominator describe variation within species, between species or across the entire tree? If the standard deviation of the error is $10\%$ of the trait standard deviation, the variance ratio is $1\%$. These two statements come from the same experiment. Secondly, it’s important to determine whether the model is aware of the variance of errors, whether it estimates errors together, and whether it relies on a specific tree structure. Simulations can show how errors can be misjudged under certain conditions, but this cannot be automatically translated into a fixed correction factor that applies to all OU studies.
+
+![Population contrasts and comparative methods · 62](../images/en-062.webp)
+
+**Figure 7.11** The same value for each element, the same residence time for each location. However, the order of occurrence is different. The blue line first sends a time unit to 6, then two units to 12. The black line follows a reverse order through these two states. The dashed lines indicate the targets at each state. The curve represents the expected outcome under given process parameters; the variance of the random paths is not shown.
+
+### Exercises on generalized least squares and adaptive models
+
+1.  On the four-plant time tree, add 2 to the shared branch above the root and set $\sigma^2=1$. Find the marginal variance of $A$, the covariance of $A,C$ and the variance of $A-B$. Which result can be checked directly from unrooted distances?
+
+2.  Suppose $y$ increases by three days for all four species in the teaching table. How do the PGLS slope and intercept, the three independent contrasts and their regression residuals change?
+
+3.  If two sisters with branch lengths of 1 and 3 observe values of 2 and 10 respectively, and each has a known measurement variance of 1 (temporarily set to $\sigma^2=1$), what is the precision-weighted estimate of the parent value? Is it allowed to add units of variance to the branch length?
+
+4.  In the single-target OU $\alpha=\log2$, $\theta=12$, the starting point is 4. Calculate the expected values after one, two, and three time units. Also, explain the relationship between the target value of 12 and the actual paths that achieve this value.
+
+5.  There are four possible joint states for independent trait models. But why is it necessary to factorize the joint transfer matrix when both traits are independent at the root level? If it’s allowed to change both traits simultaneously at the same moment, does that mean the conclusion remains unchanged?
+
+6.  If the AIC difference between the two different modeling schemes for the lizard’s body size is 2, and 40% of the trees in the dataset have such a difference that reverses the direction of the difference. How should this be presented in the manuscript, considering both the support and uncertainty aspects?
+
+#### Solutions 1 and 2
+
+The shared branch adds 2 to all $C$ entries. The variance of $A$ becomes 5 and the covariance $A,C$ becomes 2. The variance of $A-B$ remains $5+5-2(4)=2$, the path distance times the rate. Adding 3 to every $y$ leaves all contrasts unchanged, including the slope, contrast residuals and residual sum of squares after profiling out the intercept. The fitted intercept increases by 3. This check detects whitening the response while omitting the intercept column.
+
+#### Solutions 3 and 4
+
+The variances of the conditions surrounding the parent value for both observations are 2 and 4. Therefore, the variance of the conditional estimate weighted by the posterior probability for the parent value $[2/2+10/4]/(1/2+1/4)=14/3$ is $4/3$. If $\sigma^2$ is not equal to 1, divide the measurement variance by $\sigma^2$ to obtain an equivalent branch length. This simplification assumes that the observation errors are independent of each other. The conditional expectation of OU is given by $12+(4-12)2^{-t}$. Taking $t=1,2,3$ gives $8,10,11$. 12 represents the long-term goal of the model. It can differ from the average value over a finite period of time, as well as from the actual values obtained through individual random paths.
+
+#### Solution 5
+
+If the two traits in CTMC have independent transition rates, then the joint generation matrix is $Q_X\otimes I+I\otimes Q_Y$. Both traits are exchangeable. Therefore, the matrix exponent is $e^{Q_Xt}\otimes e^{Q_Yt}$. With a root state that follows independent distributions, the likelihood of both traits can be multiplied separately. However, this decomposition method generally cannot be used when allowing simultaneous transitions between the two traits at the same moment. Observing both traits changing at the same time does not necessarily imply simultaneous transitions, as the independent model also allows for two sequential changes within the branch.
+
+#### Solution 6
+
+First, we define the AIC difference, specify the trees used and the parameter constraints for each model. Next, we report the difference values obtained by re-fitting each posterior tree individually. It turns out that approximately 40% of these differences correspond to another model. It is important to clarify whether these trees are based on certain priors, whether they are independent of the trait modeling data, and whether the fitting conditions for each tree are consistent. If we simply count the trees based on their frequency, this proportion will not equal the posterior probability of the target model. Finally, it is important to specify which group of trees or branch lengths caused the changes in sorting order. This will help readers to establish a connection between statistical uncertainty and clear biological assumptions.
+
+## Worked examples in comparative inference
+
+#### Case 1. Separating variance components with within-species replicates
+
+The height of the four-tip tree is 4. The variance measured for a single plant has been independently estimated to be 4. $A,B,C,D$ Each plant was measured $1,4,16,4$ times. The diagonal terms that need to be added indicate whether it is still possible to fully reproduce the observed covariance using a unified $\sigma_*^2,\lambda_*$ model. The mean error variances are $4,1,0.25,1$. After adding the unit Brownian covariance, the four diagonal terms become $8,5,4.25,5$. A unified scaling and unified $\lambda$ hypermetric model preserves all diagonal terms being equal; however, it is not possible to reproduce them individually. However, if these errors and variances are determined through a very small number of repeated estimations, it is still necessary to propagate the estimated errors. It cannot be assumed that four observations are sufficient to accurately estimate the parameters, simply because the model is algebraically distinguishable.
+
+#### Case 2. The effective allele-copy denominator
+
+In a certain site $C$, out of 4 independent copies, 2 are derived. The reference frequencies for site $A,B$ are $0.1,0.9$. These values are considered known for now. We need to determine the contributions from the uncorrected and finitely sampled sites $f_3$. The solution is $\hat p_C=0.5$. The original product is $0.4(-0.4)=-0.16$. By subtracting $0.5(0.5)/(4-1)=0.08333$, we get $-0.24333$. These corrected values originate from the same variance within the $\hat p_C$ square. Individual corrected values may lie outside the intuitive original range. Using negative values for a single site to determine the mixing history does not result in any errors. Typically, there is also not enough information available.
+
+#### Case 3. Effective sample size under strong phylogenetic correlation
+
+In the four-tip case, only intercepts are estimated, and $\sigma^2=1$. We need to calculate the variance of the GLS intercept. If we mistakenly assume that each of the four leaves has a variance of 4, what would be the reported variance? Solution: $\mathbf1^\top C^{-1}\mathbf1=2/7+2/5=24/35$. The intercept variance is $35/24=1.4583$. If we ignore the covariance, then the reported value would be $4/4=1$. With each independent leaf providing $1/4$ units of precision, the equivalent sample size for the root mean square value is $4(24/35)=2.743$. This is the equivalent number of samples for the intercept, the specified tree structure, and the covariance model. It cannot replace the tip count in every comparative analysis.
+
+# 7.5 Exchangeability on a tree
+
+Many studies in comparative biology and community ecology often attempt to use non-parametric tip-shuffling permutations instead of parametric PGLS regression. However, this approach is mistakenly believed to be free from the need for distribution assumptions. This section begins with the axiom of exchangeability, and rigorously proves that when data is generated from a tree-structured covariance structure, uniformly random shuffling of tip labels destroys the joint covariance structure under the null hypothesis. This leads to a significant increase in the empirical type I error rate \[Lapointe and Garland, 2001; Anderson and Legendre, 1999\]. Furthermore, we derive the Freedman–Lane phylogenetic permutation test based on Cholesky-decomposed residual re-sampling, along with a comprehensive table comparing various methods used throughout the chapter.
+
+## Exchangeability and permutation on trees
+
+### Exchangeability and experimental units
+
+A greenhouse experiment uses one individual from each of eight herbaceous species. Before observing the outcomes, investigators use a known species tree to select four pairs of close relatives $(A,B),(C,D),(E,F),(G,H)$. Within each pair, a coin toss assigns one plant to extra light and the other to standard light. The four tosses are independent. Each plant contributes two measurements at the end of the experiment, the length of a prespecified leaf and the length of the primary root. This design combines phylogenetic pairing with randomization at known probabilities. We will list all possible allocations, and take another look at the difference that changing the allocation mechanism could bring.
+
+Let $Y_{ij}(1),Y_{ij}(0)$ represent the potential outcomes of unit $i$ under two different lighting conditions, with response $j$. Only one actual outcome occurs. The sharp null hypothesis for the $j$ th response is that $H_{0j}:Y_{ij}(1)=Y_{ij}(0)$ holds true for every $i$. This means that under the null hypothesis, the outcome of any plant, regardless of which plant is designated as the control, can be inferred from the observations. It is also assumed that determining which plant serves as the control does not affect the measurements of the other plants. For this set of eight fixed plants, the derivation relies on the experimental design itself. If it is desired to include all individuals of the same species, or entire plant groups, it is necessary to specify the sampling methodology separately.
+
+In contrast, the situation where “the average value of the treatment effect is zero” allows some plants to benefit, while others suffer damages. In such cases, it becomes impossible to obtain individual results for each plant under the alternative treatment. The accuracy of the small sample size is relevant when dealing with sharp null hypotheses. When the research subject changes to a mean effect, it is necessary to re-evaluate the validity of the test.
+
+### Paired sister species and their test statistic
+
+The following table contains the teaching data prepared for this section. The unit of measurement is millimeters. “Extra” and “Standard” indicate the experimental allocations observed. For ease of notation, each pair of plants within the observation record indicates which plant received additional light exposure. When considering the structure of the distribution, any one of the four pairs can be exchanged without issue.
+
+| Block | Extra / standard | Leaf, extra | Leaf, standard | Root, extra | Root, standard |
+|:------|:-----------------|:------------|:---------------|:------------|:---------------|
+| 1     | $A/B$            | 14          | 10             | 22          | 20             |
+| 2     | $C/D$            | 23          | 20             | 34          | 30             |
+| 3     | $E/F$            | 32          | 30             | 39          | 40             |
+| 4     | $G/H$            | 41          | 40             | 53          | 50             |
+
+Denote the two differences for pair $b$ by $\mathbf d_b=(d_{b1},d_{b2})$, subtracting standard light from extra light. The four vectors are $(4,2),(3,4),(2,-1),(1,3)$ with mean $(2.5,2.0)$ mm. The statistic is the sum $S_j=\sum_{b=1}^4 d_{bj}$, giving $(10,8)$. Each block contributes one difference, so sums and means give identical rankings and tests. The prespecified one-sided alternative is that extra light increases the response. If the research question focuses solely on whether changes occur, then a two-sided rule should be used, and this decision should be made before analyzing the data.
+
+### Exact null distribution by within-pair sign reversal
+
+Assign each pair of symbols to $s_b$. Keep the observation labels for that pair in $s_b=+1$. Exchange the two labels of that pair in $s_b=-1$. Each assignment must ensure that both responses of the same plant move simultaneously. Therefore, the leaf and root differences share the same $s_b$. For all symbols, $\mathbf s\in\{-1,1\}^4$ 
+
+$$
+S_1(\mathbf s)=4s_1+3s_2+2s_3+s_4,\qquad S_2(\mathbf s)=2s_1+4s_2-s_3+3s_4 .
+$$
+
+ The sharp null hypothesis, combined with random assignment, ensures that the probabilities of all sixteen symbol combinations are equal to $1/16$. In the left half of the table below, $s_1=+1$ is fixed; in the right half, the opposite signs of all symbols in each row are taken. Thus, it is sufficient to calculate just eight linear combinations to determine the probabilities for the entire table.
+
+| $\mathbf s$ | $S_1$ | $S_2$ | $-\mathbf s$ | $S_1$ | $S_2$ |
+|:------------|:------|:------|:-------------|:------|:------|
+| $++++$      | 10    | 8     | $----$       | $-10$ | $-8$  |
+| $+++-$      | 8     | 2     | $---+$       | $-8$  | $-2$  |
+| $++-+$      | 6     | 10    | $--+-$       | $-6$  | $-10$ |
+| $++--$      | 4     | 4     | $--++$       | $-4$  | $-4$  |
+| $+-++$      | 4     | 0     | $-+--$       | $-4$  | 0     |
+| $+-+-$      | 2     | $-6$  | $-+-+$       | $-2$  | 6     |
+| $+--+$      | 0     | 2     | $-++-$       | 0     | $-2$  |
+| $+---$      | $-2$  | $-4$  | $-+++$       | 2     | 4     |
+
+For leaf length, the exact one-sided tail probability is 
+
+$$
+p_1=\frac{\#\{\mathbf s:S_1(\mathbf s)\ge 10\}}{16} =\frac1{16}=0.0625 .
+$$
+
+ For root length, two allocations reach or exceed 8, so $p_2=2/16=0.125$. Comparing $|S_j|$ gives two-sided $p$ values of $2/16=0.125$ and $4/16=0.25$, respectively. Reversing all signs makes the tails symmetric here, so doubling a one-sided probability happens to work. In general, use a prespecified two-sided statistic directly. Include ties in the tail and count repeated values once per allocation that produces them.
+
+Even if the differences in the leaf lengths of the four pairs of plants are all positive, the one-sided test still fails to meet the requirements of $0.05$. This is due to the limited resolution caused by the four random assignments made: the minimum one-sided tail probability that can be achieved through non-randomized exact tests is $2^{-4}$. By measuring the same eight plants multiple times, it is possible to reduce measurement errors. However, this does not increase the number of independent treatments assigned to these four cases. If the study is concerned with achieving a sufficiently small tail probability, it is necessary to increase the number of effective blocks during the design process.
+
+### Bias from unrestricted permutation across tips
+
+Ignoring pairs would yield $\binom84=70$ ways to assign extra light to four of the eight plants. Only 16 treat exactly one plant in each pair. The design excludes the other 54, including assignments treating both $A,B$ and placing both $G,H$ in the control group. Including those assignments changes the experiment.
+
+For the unrestricted comparison, record the leaf lengths in order $A,\ldots,H$ as $(14,10,23,20,32,30,41,40)$, totaling 210. If $J$ is the subset with extra light, the difference between the group totals is 
+
+$$
+S_{\mathrm{global}}(J)=\sum_{i\in J}Y_i-\sum_{i\notin J}Y_i =2\sum_{i\in J}Y_i-210 .
+$$
+
+ The total value of the additional groups is 110, with a difference of 10. By examining 70 sets, 27 of them have a difference of at least 10, resulting in $27/70\approx0.386$. The range under global allocation is $[-76,76]$, while under paired allocation, it is $[-10,10]$. The size of the eight plants varies significantly across groups. Global shuffling allows four larger plants to be grouped together in the additional lighting group. However, the actual design ensures that the baseline values for each group can serve as internal controls. Therefore, global shuffling results in a larger value of $p$. In other data or shuffling methods, incorrect allocation mechanisms may also lead to excessively low values of $p$. Moreover, the direction of these deviations is not universal.
+
+#### A single origin with nonrandom group membership
+
+If we replace “extra light exposure” with those ecological types that already exist in natural conditions, then the precise basis for distribution, which is provided by flipping a coin, becomes meaningless. In such cases, we need to demonstrate exchangeability under the model under consideration: the allowed permutation matrix $P$, along with the joint distribution of the random vectors $\mathbf Y$ and $P\mathbf Y$, must be satisfied. It is not sufficient to simply verify that several marginal means are equal.
+
+For example, the four species $(A,B)$ and $(C,D)$ form two pairs of species that share the same depth. It is known that the diagonal elements of the Brown covariance matrix are equal to 2. The covariance between the two pairs of species is 1, while all other elements are zero. For a Gaussian model, it is sufficient to perform tests $P\boldsymbol\mu=\boldsymbol\mu$ and $PCP^\mathsf T=C$ to determine whether the joint distribution remains valid. If the means are constant, swapping $A,B$ will preserve both terms. However, swapping $B,C$ will change the covariance value from 1 to 0 at position $(A,B)$, thereby disrupting the distribution. When a tree has symmetric branch lengths, the covariance is preserved even when the two sister pairs are exchanged. Whether such an exchange is allowed in real experiments depends on the specific allocation scheme used. For non-Gaussian distributions, it may not be sufficient to simply have the same mean and covariance. Even if different papers mention “randomly shuffling the tree’s labels,” their null hypotheses can still differ significantly from each other.
+
+### Synchronized permutations and maximum-statistic correction
+
+If the researcher chooses the most favorable outcome from the two available responses, this same selection should be carried out during each reallocation. In this case, the random symbol is $\operatorname{Var}_0(S_j)=\sum_bd_{bj}^2$, since the symbols are independent, have a mean of zero, and a variance of one. The standard deviations of both outcomes are $\sqrt{30}$; therefore, it’s possible to compare these values directly. If one measure is expressed in centimeters and the other in micrometers, or if the scales have different units of measurement, it’s generally advisable to standardize the units, create appropriate statistical measures for each, and then choose the value with the highest magnitude. The choice of the unit should not determine which outcome seems “most extreme”.
+
+For this single-side test, define $M(\mathbf s)=\max\{S_1(\mathbf s),S_2(\mathbf s)\}$. The null hypothesis of global sharpness states that there is no treatment effect on any of the eight responses. The observed values are $M=10$. In the sixteen rows, $++++$ has a $M=10$, and $++-+$ has a $M=10$. All other values are less than 10. Therefore, the exact value of the global test is $2/16=0.125$. For the $j$ th response, the single-step maxT adjustment uses the same $M$ null distribution to compare with the observed value of that response itself. 
+
+$$
+\widetilde p_j=\frac{\#\{\mathbf s:M(\mathbf s)\ge S_j(\mathbf 1)\}}{16}.
+$$
+
+ For a leaf length threshold of 10, there are two options. For a root length threshold of 8, there are three options. The result is $0.125,0.1875$. If both sides are set to the same value, then use $M_\pm=\max\{|S_1|,|S_2|\}$. This corresponds to $4/16=0.25$ and $6/16=0.375$.
+
+When all null hypotheses are true, the probability of at least one false positive is controlled. This is referred to as weak control of false rates. If even one of the effects actually exists, then strong control is required, meaning that the probability of at least one false positive among all true null hypotheses must still be controlled. For the paired random assignments in this section, and for each response corresponding to a sharp null hypothesis, there is a direct argument: the maximum value is only taken over those responses that truly satisfy the sharp null hypothesis. In this way, the randomized distribution remains effective. For each allocation, the maximum value of the entire set will always be at least as large as the maximum value of the true zero subsets. Therefore, the threshold obtained from the entire set is at least as conservative as well. This argument relies on the fact that the statistics for each response can be calculated using data related to that specific response. Additionally, the randomization of labels for the true zero subsets is effective. When moving the method to settings that involve regression fitting, weak null hypotheses, or adaptive filtering, it is necessary to recheck whether the resampling is effective for the true null subset (Westfall and Troendle, 2008).
+
+The two responses in the null distribution are correlated. In this example $\operatorname{Cov}_0(S_1,S_2)=\sum_b d_{b1}d_{b2}=21$, the correlation coefficient is $21/30=0.70$. If we assign different symbols to leaves and roots independently, this correlation that arises from the shared distribution will be disrupted. As a result, the 16 experimental results would become 256 combinations of artificial responses. The algorithm must move the entire set of experimental units so that the actual dependencies can be preserved whenever the statistical measures reach their maximum values.
+
+### Exact tree-based permutation tests in Python
+
+The following program uses only the Python standard library. The values in the table are directly stored in variables, and integer comparisons are used for evaluating numerical differences. The first section generates all possible label assignments. The second section re-evaluates the comparisons between unilateral and bilateral scenarios. Finally, it lists out the errors in the global design, making it easier to compare the results. The expected outputs are `[1, 2] [2, 3]`, `[2, 4] [4, 6]`, and `27 70`, respectively. In the first two lines, the denominator of each integer is 16.
+
+    from itertools import combinations, product
+
+    diffs = ((4, 2), (3, 4), (2, -1), (1, 3))
+    obs = tuple(sum(pair[j] for pair in diffs)
+                for j in range(2))
+
+    def totals(signs):
+        return tuple(
+            sum(s * pair[j] for s, pair in zip(signs, diffs))
+            for j in range(2)
+        )
+
+    rows = [totals(s) for s in product((1, -1), repeat=4)]
+    assert obs == (10, 8) and len(rows) == 16
+
+    def tail_counts(rows, obs, two_sided=False):
+        f = abs if two_sided else (lambda x: x)
+        vals = [(f(a), f(b)) for a, b in rows]
+        thresholds = [f(x) for x in obs]
+        raw, adjusted = [], []
+        for j, t in enumerate(thresholds):
+            raw.append(sum(v[j] >= t for v in vals))
+            adjusted.append(sum(max(v) >= t for v in vals))
+        return raw, adjusted
+
+    for two_sided in (False, True):
+        print(*tail_counts(rows, obs, two_sided))
+
+    leaves = (14, 10, 23, 20, 32, 30, 41, 40)
+    global_scores = [
+        2 * sum(leaves[i] for i in subset) - sum(leaves)
+        for subset in combinations(range(8), 4)
+    ]
+    print(sum(t >= obs[0] for t in global_scores),
+          len(global_scores))
+
+### The $+1$ estimator of a randomization tail probability
+
+When there are $m$ plants, there are $2^m$ elements involved in the allocation of space. If $m=40$, it would be beyond the necessary cost to enumerate every possible combination of allocations. We can perform $B$ independent, uniform random assignments under the same computational rules, resulting in $T_1,\ldots,T_B$. If the number of times that the observed statistics reach or exceed $T_{\mathrm{obs}}$ is $b$, then the observed results can be considered as exchangeable members. The commonly used randomization test $p$ yields a value of 
+
+$$
+p_{\mathrm{MC}}=\frac{b+1}{B+1}.
+$$
+
+ This method is suitable for uniform random sampling schemes used here. It prevents the situation where “limited number of attempts without picking anything” is considered to have a probability of zero. When all possible distributions have been enumerated and included in the analysis, the exact proportion should be taken directly, without any need for additional adjustments. If repeated draws are performed while forcing the exclusion of original distributions, using importance weights, or considering different distributions that do not have equal probabilities, then the denominator and weights must be calculated according to the appropriate sampling scheme.
+
+Assume that in a random experiment similar to this example, we fix $B=999$. There are $b=60$ simulated values that reach the threshold, and the reported value is $61/1000=0.061$. The precise tail probability for the leaf length in this example is $1/16$. If independent, uniform simulations are used, then the Monte Carlo standard deviation for values exceeding the threshold is approximately $\sqrt{(1/16)(15/16)/999}=0.0077$. This error describes the random fluctuations caused by limited computational resources. It differs from the standard deviation used to estimate the effect. Changing the seed allows us to check the reproducibility of the code. To reduce these computational fluctuations, it is necessary to increase the number of samples or to perform a direct enumeration on a small scale of designs (Phipson and Smyth, 2010).
+
+#### Reporting a tree-based permutation test
+
+“Extra light was assigned at random within four prespecified pairs of related plants, eight plants in all. Mean paired differences in leaf and root length were $2.5$ and $2.0$ mm, respectively. Enumerating all 16 permitted allocations and counting ties gave raw one-sided $p$ values of $0.0625$ and $0.125$. A single-step maximum-statistic adjustment for both outcomes gave $0.125$ and $0.1875$. This statement also specifies the sample size, estimation scale, the type of tests to be used, and the rules governing the tails of the distribution. The proximity relationships within the tree are utilized to define the experimental groups, and the randomness in the predictions comes from each pair of known treatments assigned to a particular group.
+
+#### Checking exchangeability
+
+If we replace the length in millimeters with centimeters, and still directly compare the total values, which response will be favored by the re-run of the global maximum value test? The answer is that the root length with the larger unit remains unchanged. Dividing each value by the respective randomized standard deviation can eliminate the effect of this unit conversion. Does replicating eight plants five times each and then shuffling them individually result in more “extremely small $p$ values”? The software may output such values, but since all five replicates share the same allocation, they do not create any new experimental units. Finally, if the two responses involve clearly different scientific assumptions, and no choice needs to be made between them, then the method of correction should still be determined based on the predetermined testing framework and reporting objectives. It is not appropriate to switch interpretations after observing the results.
+
+## Reproducible reporting of evolutionary statistics
+
+### Definition 7.2. Three elements of a comparative result
+
+Consider the description of the continuous trait study: “The trait vector for four species is $(1,1,3,3)$. This vector is represented on a unit branch-length tree, $K=1.8$. The trait has only two possible values, and each value occurs twice.” This description directly affects the analysis: There are a total of $\binom42=6$ distinct labels that can be assigned to four-leaf plants. Within the same sister pair of plants, there are two possible assignments for the same value. Therefore, using $K$ as the statistical measure, the exact tail probability is $2/6=1/3$. The effectiveness of this approach exceeds the baseline, and it holds true under limited evidence. If there are sampled blocks or environmental layers involved, the replacement must satisfy the exchange conditions under the null hypothesis.
+
+#### Families of hypotheses in multitrait scans
+
+If five comparisons are predetermined, the resulting ordered $p$ value is $0.004,0.015,0.034,0.12,0.80$. The target false discovery rate $q=0.05$ is controlled using the Benjamini–Hochberg method, with a corresponding threshold of $0.01,0.02,0.03,0.04,0.05$. The rank that maximizes $p_{(j)}\le jq/5$ is 2; therefore, the first two hypotheses are rejected. Reporting the three smallest values after pre-screening, along with using 3 as the total number of tests, may lead to missing out on screening steps. Error control for dependent tests depends on the assumptions. Comparisons involving linked windows or overlapping populations must account for shared data.
+
+#### Posterior predictive checks for trait evolution
+
+If the negative value $D_{\mathrm{T}}$ is interpreted as recent expansion, then this interpretation should be used to predict the frequency spectrum of multiple neutral regions. If the non-zero value $D_{\mathrm{AB}}$ is interpreted as gene flow, then changes in the external population or the consistency of results obtained from separate tests of independent regions provide additional information. If trait aggregation is interpreted as a shared ancestral effect, then fitting environmental covariates, observed residuals, transfer branch lengths, and topological uncertainties serve as checks on this interpretation. Each step involves deriving observable phenomena from the original assumptions.
+
+## Differentiation and comparative methods at a glance
+
+Table 7.1 compares the statistical measures related to intra-species/inter-species populations’ genomes, within the context of models that examine macroevolution across species, from a unified perspective of covariance and moment equations \[Patterson et al., 2012; Hahn, 2018; Harmon, 2019; Revell and Harmon, 2022\].
+
+Key Statistical Models for Population Differentiation, Gene Infiltration Tests, and Phylogenetic Comparative Methods (PCM)
+
+| Statistic or model              | Expression or covariance                                                                                                                       | Null or baseline                                             | Properties and sources                                                                                                                                                                                                                                                                        |
+|:--------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------|:-------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Hudson $F_{\mathrm{ST}}$        | $\widehat{F}_{\mathrm{ST}}=\frac{\sum_j (\hat{h}_{B,j}-\hat{h}_{W,j})}{\sum_j \hat{h}_{B,j}}$                                                  | Random mating $F_{\mathrm{ST}}=0$                            | Take the ratio of sums. Within-group diversity $\pi_W$ matters. Reducing $\pi_W$ by background selection may increase $F_{\mathrm{ST}}$ without reduced gene flow \[Hudson et al., 1992; Bhatia et al., 2013\]                                                                                |
+| Absolute divergence $d_{XY}$    | $d_{XY} = \frac{1}{L}\sum_{j=1}^L (\hat{p}_{1j}\hat{q}_{2j}+\hat{q}_{1j}\hat{p}_{2j})$                                                         | Proportional to $2\mu(t_{\mathrm{div}}+2N_e^{\mathrm{anc}})$ | Reflects time to shared ancestry, without a direct effect of subsequent within-population contraction \[Hahn, 2018\]                                                                                                                                                                          |
+| Patterson $D$ (ABBA–BABA)       | $D = \frac{\sum (C_{\mathrm{ABBA}}-C_{\mathrm{BABA}})}{\sum (C_{\mathrm{ABBA}}+C_{\mathrm{BABA}})}$                                            | Tree and symmetric ILS $\mathbb{E}[D]=0$                     | Asymmetry of $P_3$ with $P_2$ ($D>0$) or $P_1$ ($D<0$) may reflect introgression or ancestral structure. Use blocks longer than the linkage scale, e.g. over 5 Mb here \[Durand et al., 2011; Patterson et al., 2012\]                                                                        |
+| Admixture moment $f_3(C; A, B)$ | $\mathbb{E}[(p_C-p_A)(p_C-p_B)]$                                                                                                               | Unadmixed tree $f_3 \ge 0$                                   | Significant $f_3(C;A,B)<0$ supports admixture in $C$ from relatives of $A,B$. Drift in $C$ may mask it \[Patterson et al., 2012; Peter, 2016\]                                                                                                                                                |
+| Brownian motion and PIC/PGLS    | $\boldsymbol{Y}\sim\mathcal{N}(\boldsymbol{X}\boldsymbol{\beta}, \sigma^2 \boldsymbol{C}),\ C_{ij}=t_{\mathrm{MRCA}(i,j)}$                     | Independent, unbiased diffusion with a common rate           | Regression through the origin on contrasts and BM-PGLS with an intercept have equal slopes $\hat{\beta}$ and standard errors \[Felsenstein, 1985b; Martins and Hansen, 1997\]                                                                                                                 |
+| Pagel $\lambda$ / Blomberg $K$  | $C_{ij}^{(\lambda)}=\lambda C_{ij}\ (i\neq j)$ . $K=\frac{\mathrm{MSE}_0/\mathrm{MSE}}{\mathbb{E}_{\mathrm{BM}}[\mathrm{MSE}_0/\mathrm{MSE}]}$ | $\lambda=0$ (star) versus $\lambda=1$ / $K=1$ (BM)           | Estimate $\lambda$ for residual covariance. Weak marginal signals in $X$ or $Y$ alone do not rule out PGLS \[Pagel, 1999a; Blomberg et al., 2003; Revell, 2010\]                                                                                                                              |
+| Ornstein–Uhlenbeck(OU)          | $\mathrm{d}Y_t = -\alpha(Y_t-\theta(t))\,\mathrm{d}t + \sigma\,\mathrm{d}W_t$                                                                  | $\alpha=0$ gives Brownian motion                             | Pair covariance $\frac{\sigma^2}{2\alpha}e^{-2\alpha t_{ij}}(1-e^{-2\alpha t_{\mathrm{root}}})$ on ultrametric trees. Tests shifts in optima $\theta_k$. Small trees $n<30$ and ignored measurement error invite false positives \[Hansen, 1997; Butler and King, 2004; Cooper et al., 2016\] |
+
+# Chapter summary
+
+1\. Combined interpretation of relative and absolute differentiation: Genomic “differentiation islands” with high $F_{\mathrm{ST}}$ values can only be interpreted as barriers to gene flow across species, provided that there is also an increase in $d_{XY}$ (or at least a decrease compared to the surrounding regions). If high $F_{\mathrm{ST}}$ values are accompanied by low $d_{XY}$ values, along with low $\pi$ values within the low population groups, this indicates that areas with low recombination rates are undergoing purifying processes or positive selection, thereby suppressing local $N_e$ and \[Hahn, 2018\] phenomena.
+
+2\. The principle of residuals in comparative methods and intra-species errors: In $\boldsymbol{Y}=\boldsymbol{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon}$, the statistical assumptions for PGLS rely on the error term $\boldsymbol{\varepsilon}\sim\mathcal{N}(\boldsymbol{0},\boldsymbol{V})$. When the intra-species sampling variance of the mean values of samples from different species is known $s_i^2$, this fact must be explicitly stated in $\boldsymbol{V}=\sigma^2\boldsymbol{C}+\operatorname{diag}(s_i^2)$. Otherwise, intra-species noise will distort the signals related to rapid evolution at the ends of lineages, as well as the OU response parameters, causing systematic downward biases $\alpha$ \[Ives et al., 2007; Revell, 2010\].
+
+# Exercises and worked solutions
+
+### Q1
+
+In the folded spectrum with $n=8$, counts for minor allele copy numbers one through four are $2,1,0,1$. Calculate $S$ and $\widehat\theta_\pi$ and determine the sign of Tajima’s $D$.
+
+<details>
+<summary>Show solution</summary>
+
+$S=4$. Folding leaves $w_i$ unchanged, giving $\widehat\theta_\pi=2(7/28)+12/28+16/28=1.50$. With $\widehat\theta_W=4/2.59286=1.543$, the numerator is negative. The near-zero difference means the two estimates are close in this finite sample. It does not establish constant population size.
+
+</details>
+
+### Q2
+
+Two populations in one region have $\hat h_{12}=0.004$ and $\hat h_W=0.003$. Estimates for another region are $0.012,0.009$. Compare relative differentiation and absolute between-population differences.
+
+<details>
+<summary>Show solution</summary>
+
+Both regions have relative differentiation $0.25$. Absolute divergence per callable site is three times as high in the second region. With different site filters, first verify that the means describe comparable regions.
+
+</details>
+
+### Q3
+
+The ABBA and BABA counts in four populations are $14,6$. An investigator resamples the 20 sites individually with replacement. What does this assume if all sites lie in one short recombination interval?
+
+<details>
+<summary>Show solution</summary>
+
+$D_{\mathrm{AB}}=0.4$. Site resampling treats sites as exchangeable and sufficiently independent. It does not resample their shared local genealogy and may underestimate uncertainty. One short region cannot supply many independent blocks. Genome-wide inference requires additional separated regions.
+
+</details>
+
+### Q4
+
+Multiply every branch length in the illustrated quartet by $c>0$. Prove that $K$ in Equation (7.17) is unchanged. What if the same constant is added to every species’ trait value?
+
+<details>
+<summary>Show solution</summary>
+
+Under $C'=cC$, $\hat a$ is unchanged. We have $Q'=\mathbf r^\mathsf T(C')^{-1}\mathbf r=Q/c$ and $H(C')=cH(C)$, so the factor $c$ cancels. Adding a constant shifts the estimated root state without changing residuals. In the absence of measurement error, $K$ is also invariant to multiplying all trait values by the same nonzero factor.
+
+</details>
+
+### Q5
+
+A paper reports “phylogenetic signal $D=0.08$.” List the minimum information required to interpret that number.
+
+<details>
+<summary>Show solution</summary>
+
+Report the statistic, trait type, tree and length sources, binary state counts, both reference models, simulation counts and tail probabilities. For the Fritz–Purvis statistic $D$, the value is close to the Brownian threshold reference. For Patterson’s $D$, specify the four populations in order and their site patterns. A letter and a value alone cannot distinguish these contexts.
+
+</details>
+
+# Further reading
+
+- For authoritative textbooks on phylogenetic comparative methods and population statistics: \[Felsenstein, 2004\] Chapter 25, \[Harmon, 2019\] and \[Revell and Harmon, 2022\] provide detailed explanations of the derivation of models ranging from PIC and PGLS to multi-peaked OU models, along with applications using R language (`ape`, `phytools`, `geiger`, `ouch`). \[Hahn, 2018\] Chapters 5 and 9 delve into the analysis of gene introgressions and related statistics ($F_{\mathrm{ST}}$, $d_{XY}$).
+
+- Foundational work on population differentiation and introgression. Studies \[Weir and Cockerham, 1984\], \[Hudson et al., 1992\] and \[Bhatia et al., 2013\] developed principles for unbiased estimation of $F_{\mathrm{ST}}$. Studies \[Durand et al., 2011\], \[Patterson et al., 2012\], \[Peter, 2016\] and \[Malinsky et al., 2021\] established the theory of ABBA–BABA $D$ and $f$ statistics and efficient calculations from VCF files.
+
+- Articles on the foundations of comparative methods and methodological reviews include: \[Felsenstein, 1985b\], \[Martins and Hansen, 1997\], \[Hansen, 1997\], \[Pagel, 1999a\], \[Blomberg et al., 2003\], \[Butler and King, 2004\], and \[Fritz and Purvis, 2010\], which establish models for comparing continuous and binary traits. \[Ives et al., 2007\], \[Revell, 2010\], \[Boettiger et al., 2012\], \[Maddison and FitzJohn, 2015\], and \[Cooper et al., 2016\] provide insights into measurement errors, residual signals, efficiency in small samples, and the problem of false duplicates.

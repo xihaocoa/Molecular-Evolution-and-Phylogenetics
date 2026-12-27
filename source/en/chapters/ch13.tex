@@ -1,0 +1,134 @@
+\chapter{Viral genomes and evolutionary time}
+\runhead{Viral genomes and evolutionary time}
+\section{Genetic material and replication history}
+
+\subsection*{Genome types and information flow}
+
+Viruses can utilize DNA or RNA as their genetic material. Another classification dimension involves whether the virus has single-stranded or double-stranded RNA. For single-stranded RNA, terms like “positive” and “negative” describe the sequence orientation of the RNA, but this cannot be used to directly determine the rate of evolution. Baltimore classification focuses on how different genomes produce messenger RNA, while phylogenetic classification attempts to describe relationships between common ancestors. These two approaches rely on different criteria for classification. RNA-dependent RNA polymerases (RdRps) use RNA templates to synthesize RNA. Reverse transcriptases (RTs), on the other hand, can use RNA templates to synthesize DNA. Replication errors, correction mechanisms, the environment in which the virus operates, and the offspring that can be sampled all contribute to the observed rates. Some RNA viruses possess correction mechanisms. Even when replication accuracy is the same, differences in generation time can lead to variations in rates over time [Sanjuán et al., 2010].
+
+\subsection*{Stamping-machine and geometric replication}
+
+Consider two idealized scenarios. In the imprint model, many endpoints are considered to have originated from the same source. In the geometric model, intermediate products are allowed to continue producing offspring. The main difference between the two scenarios lies in how many times a certain early change is counted. The actual situation in reality lies somewhere between these two extremes.
+
+\subsubsection*{Example 13.1. Many descendants from a few events}
+
+There are 8 copies of the manuscript. If the first copy was miscopied, resulting in 4 copies with errors at the end, the other 4 copies are error-free. It seems that the same error appears in all 4 copies, but this error must have occurred only once. If all 8 copies were copied directly from the original manuscript, then this phenomenon would require multiple repetitions of the same process. This difference is exactly consistent with the covariance that arises from the shared paths described in Chapter 7.
+
+\section{From frequency recursions to quasispecies equations}
+
+\subsection*{Normalizing counts to obtain frequency equations}
+
+Let $y_i$ represent the non-negative quantities associated with category $i$. $Q_{ij}$ indicates the proportion of contributions originating from $j$, which are categorized under $i$. Thus, the sum of each column equals 1. Here, $Q$ represents the probability matrix, which differs from the generation matrix in Chapter 2, where each column sums to 0. Denote $W_j$ as the contribution rate over a given period of time, and $Y=\sum_i y_i$ as the contribution value. Assuming that the linear system $\dot y_i=\sum_j W_jQ_{ij}y_j$ can be summed over $i$, 
+\eqline{\dot Y=\sum_j W_j y_j\sum_iQ_{ij}=\sum_j W_j y_j=Y\bar W.}
+ According to the derivative rule for quotients $\dot x_i=\dot y_i/Y-x_i\dot Y/Y$, we have $x_i=y_i/Y$. 
+\eqline{\frac{\mathrm{d}x_i}{\mathrm{d}t} = \sum_{j} W_j Q_{ij} x_j(t) - \bar{W}(t) x_i(t), \qquad \bar{W}(t) = \sum_{k} W_k x_k(t). \qquad (13.1)}
+
+Summing up all the categories on the right side, the sum of positive terms is $\bar W$, and the sum of negative terms is also $\bar W$. Thus, the total frequency remains constant at 1. This negative term comes from normalization processes. If we apply the same proportional reduction to all quantities, it will cancel out in the frequency equations, but the absolute quantities will change. When the matrix $Q\operatorname{diag}(W)$ is non-negative and irreducible, the Perron-Frobenius theory provides positive eigenvectors corresponding to the spectral radius. After normalization, a positive equilibrium composition of the continuous system can be obtained. In the next example, the response is ignored, and the matrix can be reduced. It is necessary to check the boundary solutions separately.
+
+\subsubsection*{Proposition 13.1. Eigen’s error threshold on a single-peak landscape [Eigen and Schuster, 1977; Holmes, 2009]}
+
+Investigating simplified single-peaked fitness landscapes (Swetina-Schuster model): Let the dominant sequence $i=0$ have a high replication fitness $W_0$. All other mutation sequences ($i \ge 1$) possess lower consistent background fitness levels $W_m < W_0$. Denote the parameter representing the superiority of the dominant sequence over the background as $\sigma_0 = W_0 / W_m > 1$. Ignoring the extremely low probability of mutations returning to the exact dominant sequence from the mutation cloud ($L \gg 1$), the error-free replication fidelity of the dominant sequence is $Q_{00} = q^L = (1-\mu)^L \approx e^{-\mu L}$. Set $\dot{x}_0 = W_0 Q_{00} x_0 - [W_0 x_0 + W_m(1-x_0)]x_0 = 0$ in equation (13.1) and solve for the equilibrium frequency of the master sequence 
+\eqline{x_0^* = \frac{W_0 Q_{00} - W_m}{W_0 - W_m} = \frac{\sigma_0 q^L - 1}{\sigma_0 - 1}. \qquad (13.2)}
+ For the main sequence to maintain a non-zero steady state within the population ($x_0^* > 0$), condition $\sigma_0 q^L > 1$ must be satisfied. By taking logarithms and utilizing $-\ln(1-\mu) \approx \mu$, we can determine the range of positive equilibrium conditions that exist in this approximate model (error threshold): 
+\eqline{L<\frac{\ln\sigma_0}{-\ln(1-\mu)}\quad\Longleftrightarrow\quad -L\ln(1-\mu)<\ln\sigma_0. \qquad (13.3)}
+ Only when $\mu$ is very small, does the left side approach $L\mu$. If the expression used to calculate the frequency yields a negative value, then the boundary equilibrium $x_0^*=0$ should be adopted. These conclusions are based on the unimodal model without any feedback mechanisms. However, when considering feedback mechanisms, as well as the contributions from finite populations or multiple categories, it cannot be considered as a universal limit for genome length.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig098.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 13.1} There are two idealized models. The performance of peaks compared to their adjacent states is a statistical measure. Replicating past events allows for the sharing of early changes among subsequent observations. The curves in the figure are used for qualitative comparison purposes.\end{minipage}\par\medskip
+
+\subsection*{Survival of the flattest and clinical uses of quasispecies}
+
+“Survival of the flattest” describes landscapes on which the performance of a single state and the long-term distribution across neighboring states yield different rankings [Wilke et al., 2001]. The state space defines the neighborhood. A mean measured across a mixture of states cannot be assigned to its most frequent member. Within-host polymorphism alone does not establish deterministic equilibrium between selection and variation.
+
+\subsection*{Zero frequency, extinction and detection limits}
+
+The first concept concerns a relative frequency tending to zero, the second the absolute number of individuals and the third the observation process. For a true fraction $p$, the probability of no detections in $n$ independent draws is $(1-p)^n$. One zero count cannot establish disappearance. Dependence and reading errors can also affect rare-state counts.
+
+\section{Alternating contexts and time scales}
+
+\subsection*{One lineage in two environments}
+
+If the same trait exhibits different outcomes in two different environments, it is necessary to distinguish between two types of explanations. One possibility is that the environment has indeed changed the relationship between traits and outcomes. The other possibility is that the two environments have different genetic backgrounds. If each background occurs only in one environment, then the two columns of the design matrix will overlap completely, making it impossible to separately estimate these effects. The history of alternating hosts may also involve multiple independent changes, or the ancestral state may be uncertain.
+
+\paragraph*{Complementation, linkage and genetic exchange}
+
+Complements refer to the interaction of different genetic copies within the same environment, which does not necessarily alter the genetic origin. The degree to which copies inherit traits from each other is described as linkage. Recombination and reassortment allow for different genetic components to evolve along different evolutionary paths. When applying one phenomenon to another, it is necessary to first establish a model assumption that can connect these phenomena together.
+
+\section{Ancient viral evidence}
+
+The viral genetic material that remains in the host's reproductive system and is inherited by offspring is referred to as endogenous viral elements (EVE). This material may accumulate mutations, frameshifts, or other alterations within the host’s genome. The rate of evolution subsequent to its integration does not have to be the same as before integration. Endogenous retroviruses are one such important category [Katzourakis and Gifford, 2010; Aswad and Katzourakis, 2016].
+
+\subsection*{Evidence for a minimum age}
+
+If two host species share the same insertion site, and this insertion occurs after vertical inheritance has taken place, then the insertion should occur before the divergence of the two species. As time progresses from now to the past, let $T_I$ represent the age of the insertion, and $T_H$ represent the age of host divergence. Then, $T_I\ge T_H$ can be expressed as follows. If there is any uncertainty regarding $T_H$, this uncertainty should also be taken into account when determining this lower limit. Merely having two sequences that are similar does not necessarily indicate that they were inserted at the same time.
+
+\subsubsection*{Example 13.2. Why absence in an outgroup need not bound the age above}
+
+A and B diverged from each other about 30 million years ago. Both species shared a common insertion event in their evolutionary history. Species C split off from the group about 50 million years ago, and no such insertion events have been reported for C. If C indeed never inherited this insertion event, and there is no additional interaction between the three species over time, then the insertion event could have occurred between 30 and 50 million years ago. However, if C experienced a second deletion event, then the insertion event could have occurred even earlier than 50 million years ago. In the case where there are no available observations for the corresponding region in C, even the premise of a “deletion” becomes invalid.
+
+\subsection*{Comparing sources of time information}
+
+The differences that accumulate along the descendant branches within the host genome represent the history that has been integrated over time. The ancient lineages represented by these elements may not necessarily be the direct ancestors of the most recent common ancestor of extant species. When using fossil-based evidence to constrain more complex relationships, it is necessary to determine which lineage the element belongs to, which direction it operates in, and whether the uncertainties can be treated as known constants.
+
+\section{True and observed variation}
+
+\subsection*{Mapping population frequencies to observations}
+
+In a simple classification model, the true category is either 0 or 1, and the reported category is also either 0 or 1. The probability of reporting a true value of 0 as 1 is denoted as $a$; the error in the reverse case is denoted as $b$. Following the convention used in this chapter, the sources are listed in descending order of importance 
+\eqline{\begin{pmatrix}1-p_{\mathrm{obs}}\\p_{\mathrm{obs}}\end{pmatrix}= \begin{pmatrix}1-a&b\\a&1-b\end{pmatrix} \begin{pmatrix}1-p\\p\end{pmatrix},\qquad p_{\mathrm{obs}}=a+(1-a-b)p.}
+ When $a+b=1$, both sources yield the same column distribution and the observations cannot distinguish them. When the sum is near one, inversion amplifies measurement error by $1/|1-a-b|$. Larger samples can stabilize the estimate of $p_{\mathrm{obs}}$ without identifying all three unknowns $p,a,b$.
+
+\subsubsection*{Example 13.3. Two mechanisms with identical observations}
+
+In an abstract classification table, category 1 accounts for 0.12 of the total categories. If there is no error, the true value will be 0.12. If the value is $a=0.04,b=0.16$, then the true value will be $(0.12-0.04)/(1-0.04-0.16)=0.10$. Both of these interpretations conform to the original proportions. When reporting about rare categories, it’s necessary to specify the source of the observed errors.
+
+\subsection*{Rare classes and diversity indices}
+
+In a binary distribution, if the frequency of certain classes is $p$, and the probability of two independent copies being different is $H_2=2p(1-p)$, then Shannon entropy is $H_1=-p\ln p-(1-p)\ln(1-p)$. When $p$ is very small, $H_2\simeq 2p$ and $H_1\simeq p(1-\ln p)$ also become small. The slope of the latter relative to $p$ is extremely large near zero. This property helps us understand why errors in low-frequency readings can significantly affect certain diversity metrics. It’s important to note that these two exponents refer to different mathematical entities, and their values should not be directly compared based on numerical magnitudes alone.
+
+\subsection*{Multiple timescales along an evolutionary path}
+
+If a certain material entered the host’s genetic profile $T_I$ years ago, and has been evolving at a rate of approximately $r_h$ since then, while in earlier periods $T_V-T_I$ years ago it changed at another rate of $r_v$, then the expected length of the path from $T_V$ years ago to the present can be expressed as follows: 
+\eqline{b=r_v(T_V-T_I)+r_hT_I,\qquad T_V\ge T_I\ge0.}
+ If we use only $b/r_v$ to calculate age, the result will be $T_V+(r_h/r_v-1)T_I$. This number is smaller when the second half of the clock cycle is slower. If both the rates and the point of transition are unknown, then there is not enough information to determine their values. Placing ancient viral materials within a host system tree serves to introduce additional constraints.
+
+\section*{Chapter summary}
+
+The formation equations are derived from the normalization of quantities. The error threshold represents a conclusion based on a certain approximation. Shared endogenous insertions can, under appropriate conditions, constrain the lower bound of the age.
+
+\section*{Exercises and worked solutions}
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 13.1}\quad\ignorespaces
+
+Why does $\sum_i \dot x_i=0$ hold?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Each probability column sums to one. Summing over sources gives total inflow $\bar W$, while the normalization terms sum to $\bar W$.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 13.2}\quad\ignorespaces
+
+With a low rate of back mutation, can a strictly zero frequency remain an equilibrium?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Positive inflow from other classes makes the derivative positive at zero. Zero then ceases to be an equilibrium.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 13.3}\quad\ignorespaces
+
+Does a shared insertion give a minimum age for host divergence or for the insertion?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Known host divergence gives a minimum age for the shared ancestral insertion. Conversely, a known insertion date gives a maximum age for that host divergence.
+
+\par\smallskip
+
+\section*{Further reading}
+
+[Holmes, 2009] Discussing polymorphism within viral populations. [Katzourakis and Gifford, 2010] Exploring different types of endogenous evidence.

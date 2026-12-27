@@ -1,0 +1,17 @@
+build/
+__pycache__/
+*.pyc
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+*.log
+*.aux
+*.xdv
+*.out
+*.toc
+*.bbl
+*.blg
+source/*/main.pdf
+source/zh/primer.pdf
+.env

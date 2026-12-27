@@ -1,0 +1,185 @@
+\chapter{Scales of pathogen evolution}
+\runhead{Scales of pathogen evolution}
+\section{Genomes, copies and time units}
+
+When a paper states that a certain group “evolves rapidly,” there are at least three possible interpretations. It could mean that individual members of that group undergo more changes during a single replication process. It could also indicate that more generations are experienced over the same period of time. Finally, it could mean that more changes are preserved in the selected samples. When comparing RNA viruses, DNA viruses, bacteria, and parasitic eukaryotes, it’s necessary to standardize the objects and units of measurement.
+
+\subsection*{From per-site probabilities to genome-wide quantities}
+
+Two quantities describe different aspects of genetic change. The first is the intrinsic mutation rate $\mu$, the probability per nucleotide per replication cycle of a mismatch or an insertion or deletion (units abbreviated $\mathrm{s/n/c}$). It reflects the combined effects of polymerase fidelity, proofreading, host mismatch repair and nucleic acid editing. The second quantity is the long-term substitution rate $r$, the number of nucleotide substitutions fixed or accumulated per site per year at the population level. It depends on the mutation rate, replication generations per unit time, effective population size $N_e$ and the strength of natural selection [Holmes, 2009; Duffy, 2016].
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig092.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+
+\textbf{Figure 11.1} The genome length, mutation rates, and substitution rates operate on different scales. The shaded areas, contour lines, and represented values in the figure are used to indicate the order of magnitude. These values should not be interpreted as critical values that are shared by all species.\end{minipage}\par\medskip
+
+If the horizontal axis is taken as $\ln L$, and the vertical axis as $\ln\mu$, then the average number of changes per genome, denoted as $U$, corresponds to a straight line with a slope of $-1$. This is because $\ln\mu=\ln U-\ln L$. Conversely, in the regression model $\ln\mu=a+b\ln L$, $b=-1$ indicates that under the power-law model, the conditional geometric mean of $U$ does not change with $L$. If $b=-0.7$ is taken into account, the length of the genome increases by a factor of 10. The fitted value of $\mu$ becomes approximately $0.20$ times larger, while $U$ increases to about $2$ times larger. A negative slope alone is not sufficient to explain a constant rate of genome mutation. [Drake et al., 1998] discussed this relationship of this magnitude in certain microorganisms. The replication mechanisms, units of measurement, definitions of denominators, and measurement errors vary among different groups of organisms [Sanjuán et al., 2010]. The values in the table are used to help readers understand the different scales involved. It’s important to distinguish between biochemical mismatches, genetic mutations, insertions and deletions, and phylogenetic substitutions in different studies. It’s also crucial not to simply replace the term “each cell infection” with “each replication cycle”.
+
+Comparison Table of Genomic Structures, Biochemical Mutation Rates, Long-Term Substitution Rates, and Main Recombination Mechanisms in Representative Pathogen Groups
+
+\par\begingroup
+\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabwidth}{\dimexpr\linewidth-12\tabcolsep-0.2pt\relax}
+\sffamily\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.17}
+\setlength{\LTpre}{3pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15969\tabwidth}>{\raggedright\arraybackslash}p{0.13839\tabwidth}>{\raggedright\arraybackslash}p{0.15137\tabwidth}>{\raggedright\arraybackslash}p{0.15083\tabwidth}>{\raggedright\arraybackslash}p{0.16809\tabwidth}>{\raggedright\arraybackslash}p{0.23163\tabwidth}}
+\toprule
+\color{teal}\bfseries Group and Baltimore class & \color{teal}\bfseries Genome size \cellmath{L} & \color{teal}\bfseries Mutation rate \cellmath{\mu} (\cellmath{\mathrm{s/n/c}}) & \color{teal}\bfseries Mutations per genome \cellmath{U=\mu L} & \color{teal}\bfseries Long-term rate \cellmath{r} per site per year & \color{teal}\bfseries Examples, exchange and proofreading \\
+\midrule
+\endhead
+\bottomrule\endfoot
+Viroids, circular ssRNA & \cellmath{0.25\text{--}0.40\text{ kb}} & \cellmath{10^{-3}\text{--}3\times 10^{-3}} & \cellmath{0.4\text{--}1.0} & — & Avocado sunblotch viroid, hammerhead self-cleavage and robust secondary structure [Sanjuán, 2016] \\[2pt]
+Positive ssRNA (IV, no ExoN) & \cellmath{3.5\text{--}15\text{ kb}} & \cellmath{3\times 10^{-5}\text{--}10^{-3}} & \cellmath{0.2\text{--}1.5} & \cellmath{2\times 10^{-4}\text{--}6\times 10^{-3}} & Poliovirus, dengue and hepatitis C viruses. Polymerase without exonuclease proofreading and template switching [Holmes, 2009] \\[2pt]
+Nidovirales (IV, ExoN) & \cellmath{26\text{--}47.25\text{ kb}} & \cellmath{1\times 10^{-6}\text{--}3\times 10^{-6}} & \cellmath{0.03\text{--}0.10} & \cellmath{4\times 10^{-4}\text{--}1.5\times 10^{-3}} & SARS-CoV-2 and MERS-CoV, nsp14 \cellmath{3'\to 5'} proofreading and homologous recombination [Minskaia et al., 2006; Markov et al., 2023] \\[2pt]
+Negative ssRNA (V) & \cellmath{11\text{--}19\text{ kb}} & \cellmath{2\times 10^{-5}\text{--}3\times 10^{-4}} & \cellmath{0.3\text{--}1.5} & \cellmath{3\times 10^{-4}\text{--}5\times 10^{-3}} & Ebola and rabies viruses are nonsegmented with infrequent homologous recombination. Influenza A has segmented inheritance and reassortment [Holmes, 2009] \\[2pt]
+Retroviruses (VI, pseudodiploid) & \cellmath{7\text{--}11\text{ kb}} & \cellmath{1\times 10^{-5}\text{--}4\times 10^{-5}} & \cellmath{0.1\text{--}0.35} & \cellmath{10^{-3}\text{--}6\times 10^{-3}} & HIV-1, with \cellmath{2\text{--}3} strand transfers and APOBEC3G editing. Foamy viruses show long-term codivergence with primates [Holmes, 2009] \\[2pt]
+ssDNA (II) & \cellmath{1.8\text{--}6\text{ kb}} & \cellmath{10^{-6}\text{--}10^{-4}} & \cellmath{0.005\text{--}0.3} & \cellmath{8\times 10^{-5}\text{--}4\times 10^{-4}} & Canine parvovirus and phage \cellmath{\phi} X174. Distinct mismatch repair contexts, recombination and host associations [Shackelton et al., 2005] \\[2pt]
+dsDNA (I) & \cellmath{5\text{--}1,200\text{ kb}} & \cellmath{10^{-8}\text{--}2\times 10^{-7}} & \cellmath{0.002\text{--}0.01} & \cellmath{10^{-9}\text{--}10^{-7}} (MPXV up to \cellmath{10^{-4}}) & Herpes simplex, vaccinia and monkeypox viruses. High-fidelity polymerases, copy-number changes and host editing [Elde et al., 2012; O’Toole et al., 2023] \\[2pt]
+Largely clonal bacteria & \cellmath{4.41\text{ Mb}} & \cellmath{2\times 10^{-10}} & \cellmath{0.001\text{--}0.003} & \cellmath{10^{-8}\text{--}1.3\times 10^{-7}} (about \cellmath{0.3\text{--}0.5} SNPs/year) & Mycobacterium tuberculosis complex, often clonal in modern samples \\[2pt]
+Recombining bacteria & \cellmath{1.8\text{--}5.5\text{ Mb}} & \cellmath{2\times 10^{-10}\text{--}10^{-9}} & \cellmath{0.002\text{--}0.004} & Core point mutations \cellmath{10^{-7}\text{--}10^{-6}} & Pneumococcus, Helicobacter pylori and meningococcus. Open pan-genomes, transformation, conjugation and transduction [Croucher et al., 2015] \\[2pt]
+\end{longtable}
+\endgroup
+
+\subsection*{Origins of the virosphere and conserved structural proteins}
+
+For groups that are separated by large distances, the nucleotides at the same positions may have undergone multiple changes. Even if the distance correction method used in Chapter 2 is fully applicable, the information provided by finite sequences will still decrease as the number of sequences increases. The ancestors of different modules may also be different from each other. Regarding the deep origins of viruses, various hypotheses provide evidence supporting these ideas. These hypotheses can apply to different groups simultaneously.
+
+\begin{enumerate}
+\item Regressive hypothesis: This hypothesis suggests that existing viruses originated from specialized intracellular parasites that lost their ability to perform independent ribosomal translation and energy metabolism processes. This hypothesis offers insight into giant nucleocytoplasmic large DNA viruses (NCLDVs) such as Mimivirus, whose genome exceeds $1\text{ Mb}$ and encodes some aminoacyl-tRNA synthetases and translation initiation factors. It explains less about minimal RNA viruses that lack recognizable traces of cellular metabolism.
+\item Escaped gene hypothesis: This hypothesis suggests that viruses originated from selfish genetic elements that detached from cellular chromosomes and acquired the ability to replicate independently and to be encapsulated. Typical molecular evidence comes from hepatitis D virus (HDV). The ribozyme encoded by its genome is highly homologous to the intron ribozyme of the human CPEB3 gene. It is possible that the large and small antigens of HDV may be derived from host-derived DIPA-related proteins [Holmes, 2009].
+\item The hypothesis of anterior cellular origin suggests that some of the replication modules may have originated in the early genetic systems. The conserved structures found in modern gene families provide clues for such comparisons, but they cannot be used to determine a definitive origin time.
+\end{enumerate}
+
+\section{From discrete counts to continuous frequencies}
+
+\subsection*{Frequency means, variances and diffusion approximations}
+
+Chapter 1 calculated the sampling distribution after one generation has passed. Now, assume that the number of haploid copies is $N$, the current frequency is $f$, the relative contribution is $1+s$, and it equals 1. A deterministic weighting process converts the frequency to $f_s=f(1+s)/(1+sf)$. If the probability of changes in each direction is $\mu$, then the weighted result after the change is 
+\eqline{p_*=f_s(1-\mu)+(1-f_s)\mu,\qquad Nf'\mid f\sim\mathrm{Binomial}(N,p_*).}
+ Ignore terms with higher order terms such as $\Delta f=f'-f$, $s^2$, and $s\mu$. The first terms of the average displacement and wave quantities are 
+\eqline{A(f)=E(\Delta f\mid f)\simeq sf(1-f)+\mu(1-2f),\qquad B(f)=\operatorname{Var}(\Delta f\mid f)\simeq f(1-f)/N.}
+ $A$ Determines in which direction the entire distribution will move. $B$ Describes how much dispersion occurs among many populations with the same initial frequency. For the smooth test function $g$, $g(f+\Delta f)$ can be expanded, and the expectation of the increment can be taken. In the diffusion limit, $dE[g]/dt=E[A g'+B g''/2]$ holds true. In this limit, the mean square difference between the second-order moments and the variance disappears.
+
+\subsection*{Second derivatives in density equations}
+
+Express the expectation as an integral with respect to the density $\rho(f,t)$. Assume that $g$ has a compact support within the interval. Integrate the term corresponding to $g'$ once, and integrate the term corresponding to $g''$ twice. Each time the derivative is moved, a negative sign is generated. Thus, we obtain $\partial_t\rho=-\partial_f(A\rho)+\partial_f^2(B\rho)/2$. Substituting these coefficients into the equation gives the Fokker–Planck equation. 
+\eqline{\frac{\partial \rho(f,t)}{\partial t} = \frac{1}{2N}\frac{\partial^2}{\partial f^2}\bigl[f(1-f)\rho(f,t)\bigr] - s\frac{\partial}{\partial f}\bigl[f(1-f)\rho(f,t)\bigr] - \mu\frac{\partial}{\partial f}\bigl[(1-2f)\rho(f,t)\bigr]. \qquad (11.1)}
+
+\paragraph*{Initial and boundary conditions}
+
+This formula represents the rate of change within the system. In the absence of mutations, the probabilities of reaching either 0 or 1 should be considered separately, and cannot be simply integrated over the internal density. If there are bidirectional mutations that allow the boundary to move away from equilibrium, corresponding boundary conditions must also be specified. Assuming that diffusion simply represents a tendency to move towards the midpoint would lead to incorrect conclusions.
+
+\paragraph*{Counting independent scales}
+
+By using $N$ as the new unit of time, and setting $\tau=t/N$ equal to $\partial_\tau\rho=N\partial_t\rho$, the original formula’s three coefficients become $1/2$, $Ns$, and $N\mu$. This explains why different papers often report these two composite parameters. If we switch to a diploid system or use a different unit of time, the factors will also change.
+
+\subsection*{Linked sites share evolutionary histories}
+
+Changes that occur across different genetic backgrounds can increase or decrease depending on the specific copy in which they occur. The phenomenon where multiple backgrounds expand and compete with each other over a period of time is called clone interference [Gerrish and Lenski, 1998; Desai and Fisher, 2007]. If a neutral state becomes more likely to occur simply because it is linked to other favored states, this phenomenon is referred to as genetic hitchhiking. On the other hand, if harmful mutations are continuously eliminated, it reduces the diversity of neutral sites in the vicinity, a process known as background selection.
+
+\subsubsection*{Example 11.1. Equal marginal frequencies and different histories}
+
+There are four combinations of two binary markers, arranged in the order $00,01,10,11$. The frequency of marker A in group A is $(0.5,0,0,0.5)$, while that in group B is $(0.25,0.25,0.25,0.25)$. The frequency of the “1” marker in each individual is $0.5$. However, in group A, the frequency of $D=P(11)-P_1P_2$ is $0.25$, whereas in group B, it is 0. If only the frequency curves for individual sites are considered, this dependent structure is lost.
+
+\paragraph*{Reading a traveling-wave model}
+
+The entire distribution is divided into groups based on a certain count $k$. The horizontal axis represents the categories, while the vertical axis shows the proportion of each category. If $\rho(k,t)=\phi(k-vt)$, the shape of the distribution remains approximately unchanged as it moves. The speed at which the center of the distribution moves is determined by $v$. This is a specific approximation. Random fluctuations in a few instances may affect the shape of the distribution’s edges. Therefore, using only the mean and variance generally cannot fully capture all aspects of the dynamics [Rouzine et al., 2003]. In a limited population, if the least critical individuals are randomly lost and cannot be restored through recombination or genetic exchange, then the classic scenario of Muller ratchet occurs.
+
+\section{Genealogies within and between hosts}
+
+\subsection*{Variance under stratified and cluster sampling}
+
+Assume that each independent source has a true proportion $P$. The mean and variance of different sources are respectively $p,v$. By randomly selecting $m$ units from each given source, we obtain a proportion of $\hat p$. According to the formula for total variance, 
+\eqline{\operatorname{Var}(\hat p)=E[P(1-P)/m]+\operatorname{Var}(P) =\frac{p(1-p)}m+\left(1-\frac1m\right)v.}
+ Even if measurements from the same source are infinitely precise, differences between sources still exist $v$. Treating multiple observations from the same host as multiple independent hosts would lead to an overestimation of the level of precision. The concept of a propagation bottleneck refers to the limitation on the genetic diversity that can be transmitted to the next level. Effective initial conditions combine elements of randomness and uneven contribution, and these factors typically cannot be directly quantified based on readings taken at a given point in time.
+
+\subsection*{Observation window and estimated substitution rates}
+
+Short-term observations may still reveal temporary polymorphisms that have not been selected for removal. Long-term analysis is more sensitive to issues such as repeated hits, calibration errors, and model mismatches. Multiple datasets show a negative correlation between the time span and estimated rates [Duchêne et al., 2014]. This is an empirical phenomenon, and should not be interpreted as a precise power-law relationship that applies to every virus.
+
+\subsubsection*{Example 11.2. Apparent slope from short-term excess differences}
+
+Located within the observation range, the average difference can be expressed as $d(t)=a+rt$. Here, $a$ represents the background difference that remains constant over time. When the curve passes through the origin, the rate can be estimated using a single ratio, resulting in $d(t)/t=r+a/t$. If $a>0$ holds true, then $t$ decreases, even though the actual $r$ remains unchanged. This counterexample illustrates that the shape of the curve alone is not sufficient to distinguish different mechanisms.
+
+\section{Coevolution and trade-off hypotheses}
+
+\subsection*{Reciprocal evidence for coevolution}
+
+The Red Queen hypothesis suggests that interacting populations may continuously alter the selective environment in which they operate [Johnson, 2016]. If two populations change over time in the same region, there are at least three possible explanations for this phenomenon. It could be due to direct interactions between the populations, or possibly due to common external factors. Alternatively, it could simply be a result of samples being concentrated at the same time and place. Unilateral selection tests cannot confirm that the other population has also undergone corresponding changes.
+
+\subsection*{Denominators for harm, exposure and observation}
+
+Virulence generally refers to the damage caused under certain host and environmental conditions. Researchers may use various metrics to describe this damage, such as mortality, morbidity, and duration of the disease process. Defining these metrics differently can affect comparative analyses. The trade-off between transmission and virulence explores how multiple traits interact to determine long-term outcomes [Kerr et al., 2012]. The composition of the host population, previous exposure, and medical conditions can also influence these observations. From evolutionary perspectives, it cannot be concluded that all pathogens necessarily become weaker or stronger over time.
+
+\subsubsection*{Example 11.3. Composition and the proportion of severe cases}
+
+It is assumed that the probabilities of severe outcomes for the low-risk and high-risk groups are 0.01 and 0.10, respectively. If the proportion of high-risk groups in the previous period is 0.1, and in the subsequent period it increases to 0.4, then the overall proportion of severe outcomes will increase from $0.9(0.01)+0.1(0.10)=0.019$ to $0.6(0.01)+0.4(0.10)=0.046$. The risk within each group remains unchanged, yet the total number of severe outcomes can still differ by more than twice. Chapter 12 will formally derive this weighted mechanism.
+
+\section{A second derivation of drift across scales}
+
+\subsection*{Forward variance and backward coalescence}
+
+Chapter 1 discussed the concept of ideal group sampling. What value should be used to determine the strength of drift when the average contributions of different parents vary? Suppose there are $M$ potential sources, and the probability of selecting a descendant from source $i$ is $w_i$. This satisfies the condition $w_i\ge0,\sum_iw_i=1$. When two descendants are selected independently, with both coming from the same source, the probability is 
+\eqline{c=\sum_i P(\text{both from }i)=\sum_i w_i^2.}
+ If all sources have equal weights, then $c=1/M$. Based on this, a copy number with a weight that matches the collision probability between single generations can be defined $M_c=1/c$. According to the Cauchy–Schwarz inequality $(\sum_i w_i)^2\le M\sum_iw_i^2$, equality only holds when all weights are equal. $M_c\le M$
+
+\subsubsection*{Example 11.4. Equal numbers of sources with unequal contributions}
+
+When the weights of the four sources equal $(1/4,1/4,1/4,1/4)$, $c=0.25$, $M_c=4$. If the values are changed to $(0.7,0.1,0.1,0.1)$, $c=0.52$, $M_c\simeq1.923$. This number does not have to be an integer; it represents the ideal number of copies required for each probability to occur.
+
+This assumes independent draws of source labels. If the realized number of offspring $k_i$ per source is fixed, drawing two distinct offspring is sampling without replacement from a finite population. Write $K=\sum_i k_i$. The collision probability becomes $\sum_i k_i(k_i-1)/[K(K-1)]$. Distinguish prospective contribution weights from realized frequencies.
+
+\subsection*{Changing population size and the harmonic mean}
+
+If the probability of combining conditions between two lineages across generations is $1/M_1,\dots,1/M_T$, then the probability of still not having combined conditions after $T$ generations is 
+\eqline{S_T=\prod_{t=1}^T(1-1/M_t),\qquad \log S_T=\sum_t\log(1-1/M_t)\simeq-\sum_t1/M_t.}
+ The latter condition requires that the sizes of all generations $1/M_t$ be sufficiently small. To ensure that a constant size $M_H$ results in a similar survival probability, the solution is $T/M_H\simeq\sum_t1/M_t$. If both periods last for the same duration, with sizes of 100 and 900 respectively, then the arithmetic mean would be 500, and the harmonic mean would be 180. Smaller groups receive greater weight in the probability of merging.
+
+\subsubsection*{Note 11.1. Three different effective sizes}
+
+The source concentration measure $M_c$ here, the MCMC effective sample size in Chapter 5 and the cluster sampling effective sample size in Chapter 12 each seek an equivalent idealized setting. They match collision probability, variance of a simulation mean and variance of a survey estimate, respectively. They are not interchangeable.
+
+\subsection*{Combining drift and repeated observation error}
+
+Suppose $M$ new copies follow the Wright–Fisher model. Conditional on original frequency $p$, the true frequency $P'$ in the next generation has variance $p(1-p)/M$. Draw $n$ copies independently with replacement from that generation and denote their sample proportion by $\hat p'$. The law of total variance gives 
+\eqline{\begin{aligned} \operatorname{Var}(\hat p'\mid p) &=\operatorname{Var}(P'\mid p)+E[P'(1-P')\mid p]/n\\ &=p(1-p)\left[\frac1M+\frac{1-1/M}{n}\right]. \end{aligned}}
+ Take $p=0.5,M=100,n=25$ as an example. The drift variance is 0.0025, the contribution of the observation layer is 0.0099, and the total standard deviation is $\sqrt{0.0124}\simeq0.1114$. If we mistakenly assume that the observed values represent a complete population, then the estimated variability will be much smaller. If rerolls are not allowed, then there is also a need for corrections based on the finite population size. This example explains why it’s important to specify clearly which sampling units were used for the two observations taken at different times.
+
+\section*{Chapter summary}
+
+The processes of input replication, population frequency variation, and tree-level substitution belong to different levels of complexity. Diffusion approximations describe mean displacement and random fluctuations respectively. Before discussing overall trends, it is necessary to consider the time span, repetition units, and sample composition.
+
+\section*{Exercises and worked solutions}
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 11.1}\quad\ignorespaces
+
+Why does the log–log line at fixed $U$ have slope $-1$?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+Taking logarithms of $U=L\mu$ gives $\ln\mu=\ln U-\ln L$. The relationship alone specifies no biological mechanism.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 11.2}\quad\ignorespaces
+
+At $f=1/2$, how do the symmetric mutation term and the sampling variance behave?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+The mean displacement term $\mu(1-2f)$ vanishes, while $f(1-f)/N$ reaches its maximum $1/(4N)$. Zero mean change is compatible with substantial fluctuations.
+
+\par\smallskip
+
+\needspace{4\baselineskip}\par\medskip{\sffamily\bfseries\color{teal}Exercise 11.3}\quad\ignorespaces
+
+Can repeated observations of one host independently estimate differences among hosts?
+
+\par{\sffamily\bfseries\color{copper}Solution}\quad\ignorespaces
+
+No. They describe changes over time within one host and supply no independent between-host replication.
+
+\par\smallskip
+
+\section*{Further reading}
+
+Use [Holmes, 2009] for timescales and [Rouzine, 2021] for diffusion and linkage models.
