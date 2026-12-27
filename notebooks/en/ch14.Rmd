@@ -4,9 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
+
+We may draw a family tree for a piece of a genome. Whether that same drawing will do for another piece is an empirical question. Let four specimens be represented in two regions. In one drawing $A$ and $B$ form a pair. In the other $A$ is next to $C$ on the page. Before discussing the biology it is worth deciding whether the two drawings really disagree.
 
 # 14.1 Histories of different genomic regions
 
@@ -29,6 +30,13 @@ Let the two possible topologies be $T_A,T_B$. When optimizing parameters for eac
 | Common topology total | $-185$        | $-199$        | $+14$      |
 
 The overall preference is for $T_A$, but the second segment prefers $T_B$. If both segments are allowed to use the optimal topology, then the total value would be $-177$. Increasing the degree of freedom can improve the maximum likelihood, but it’s not appropriate to simply declare that a certain event has occurred based on this improvement alone. When using the same branch length parameter across different segments, the individual optimal values for each segment cannot be directly added together.
+
+
+## Three readings of a disagreement
+
+If the second drawing also contains the split $AB\mid CD$, we have merely rotated a branch. If it contains a star, the drawing leaves the split unresolved. If it contains $AC\mid BD$, the two resolved splits are incompatible on a single unrooted four-leaf tree. Only the last of these three comparisons gives us a topological conflict.
+
+Even then, one inferred split could be wrong. An unresolved edge, an incorrect match between specimen identifiers and a genuine difference in ancestry have quite different meanings. In particular, one conflict between estimated trees cannot be entered in a results table as one observed reassortment event. The number of historical events depends on the history assumed between the observations.
 
 # 14.2 Interpreting local differences
 
@@ -148,14 +156,6 @@ Suppose the first tree has labels from A to E, while the second tree only has la
 # Chapter summary
 
 Inter-tree conflicts provide evidence related to genetic history. Division, distance, local models, network nodes, and historical events all have different units of measurement and analysis.
-
-# R · Agreement between independent tree draws
-
-```{r demo-ch14, echo=TRUE}
-p <- c(0.8,0.1,0.1)
-q <- c(0.6,0.3,0.1)
-c(agree=sum(p*q), disagree=1-sum(p*q))
-```
 
 # Exercises and worked solutions
 

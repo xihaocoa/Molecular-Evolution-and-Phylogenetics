@@ -1,0 +1,21 @@
+---
+title: "15 · 病毒蛋白质演化、适应度景观与模型解释 / Molecular phenotypes and measurement"
+output: html_document
+---
+
+取对数会改变交互对比吗？
+
+Does the interaction contrast change on taking logs?
+
+```{r example-ch15}
+# Interaction and scale
+y <- c(2,4,6,12)
+contrast <- function(x) sum(x*c(1,-1,-1,1))
+c(raw=contrast(y), log_scale=contrast(log(y)))
+```
+
+## 核对结果 · Check your answer
+
+原尺度对比为 4。首尾之积等于中间两数之积，所以对数对比为零，极小的余数来自数值舍入。
+
+The raw contrast is 4. The product of the first and last observations equals that of the middle pair. This makes the log contrast zero up to rounding.

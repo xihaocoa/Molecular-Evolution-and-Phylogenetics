@@ -1,0 +1,23 @@
+---
+title: "18 · 病毒组学、宏转录组与深层演化证据 / Viromes and diversity"
+output: html_document
+---
+
+两个样本中，哪个更丰富？哪个更均匀？
+
+Which of the two samples is richer? Which is more even?
+
+```{r example-ch18}
+# Richness and Shannon entropy
+H <- function(x) {
+  p <- x[x>0]/sum(x)
+  -sum(p*log(p))
+}
+c(even=H(rep(10,10)), skewed=H(c(91,rep(1,9))))
+```
+
+## 核对结果 · Check your answer
+
+两者都是十类。约 2.303 和 0.500 的熵反映的是均匀度的差别。
+
+Both contain ten categories. Entropies of about 2.303 and 0.500 reflect their different evenness.

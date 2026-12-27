@@ -1,0 +1,23 @@
+---
+title: "07 · 群体分化与比较方法 / Population contrasts and comparative methods"
+output: html_document
+---
+
+若一个单拷贝变异改为双拷贝变异，两种估计如何变？
+
+What happens if one singleton becomes a doubleton?
+
+```{r example-ch07}
+# Two estimators from a folded spectrum
+n <- 8
+xi <- c(2,1,0,1)
+i <- seq_along(xi)
+c(theta_pi=sum(xi*i*(n-i)/choose(n,2)),
+  theta_W=sum(xi)/sum(1/seq_len(n-1)))
+```
+
+## 核对结果 · Check your answer
+
+分离位点数仍为四。改变后的位点多分开了五对拷贝，成对多样性增加 (12−7)/28。
+
+The count of segregating sites stays at four. Pairwise diversity rises by (12−7)/28 because the changed site separates five more pairs.

@@ -44,7 +44,7 @@ In computers with double-precision floating-point arithmetic, multi-site contigu
 
 The length $m$ corresponds to $L=\prod_j L_j$ under the condition of independence. If $L_j=0.01$ and $m=1000$ hold, then $L=10^{-2000}$. Ordinary floating-point numbers may result in zero. The log-likelihood $\ell=\sum_j\log L_j$ is approximately $-4605.17$, which preserves relatively high precision. If we want to calculate the probability sum for multiple trees, simply taking the arithmetic mean of the logs is not correct. For any $a_i=\log w_i$, let $c=\max_i a_i$ be 
 \eqline{\log\sum_i w_i=c+\log\sum_i e^{a_i-c}.}
- For example, in case $a=(-1000,-1002)$, the result is $-1000+\log(1+e^{-2})=-999.8731$. After applying a common constant to all weights, the posterior relative weights remain unchanged. If all weights are zero, it should be reported that this observation is impossible under the given model. Only then can the special case of $\log 0$ be processed.
+ For example, when $a=(-1000,-1002)$, the result is $-1000+\log(1+e^{-2})=-999.8731$. After applying a common constant to all weights, the posterior relative weights remain unchanged. If all weights are zero, it should be reported that this observation is impossible under the given model. Only then can the special case of $\log 0$ be processed.
 
 \paragraph*{Exact summation and maximum-term approximations}
 
@@ -90,7 +90,7 @@ One implementation of the bootstrap parameter is to fit a null model using the o
 
 \paragraph*{Benjamini–Hochberg thresholds}
 
-The five original $p$ values are arranged in ascending order as $0.004,0.012,0.031,0.20,0.60$. The sequential threshold for the Benjamini-Hochberg procedure under $q=0.05$ is $0.01,0.02,0.03,0.04,0.05$. The last candidate that meets the criteria is ranked second; the first two candidates are discarded. The third candidate, $p$, is less than $0.05$, but still fails to meet the criteria for this multiple testing procedure. If each gene is tested individually, then it would be necessary to choose one out of several hundred genes to consider. The error-control approach used in testing also changes in such cases.
+The five original $p$ values are arranged in ascending order as $0.004,\allowbreak 0.012,\allowbreak 0.031,\allowbreak 0.20,\allowbreak 0.60$. The sequential threshold for the Benjamini-Hochberg procedure under $q=0.05$ is $0.01,\allowbreak 0.02,\allowbreak 0.03,\allowbreak 0.04,\allowbreak 0.05$. The last candidate that meets the criteria is ranked second; the first two candidates are discarded. The third candidate, $p$, is less than $0.05$, but still fails to meet the criteria for this multiple testing procedure. If each gene is tested individually, then it would be necessary to choose one out of several hundred genes to consider. The error-control approach used in testing also changes in such cases.
 
 \section{Distributions and formulas for molecular evolution}
 
@@ -150,7 +150,7 @@ Path sampling & \cellmath{\ln p(Y\mid M)=\int_0^1 \mathbb{E}_{\psi\mid Y,\beta}[
 
 \begin{enumerate}
 \item The log-likelihoods for both models are $-921$ and $-924$. Both models have the same number of parameters. What is the ratio of the maximized likelihoods? Also, explain what is missing when converting the results to posterior probabilities.
-\item If the percentage difference $\hat p=0.70$ is increased by $0.01$, then the first-order change in the JC69 distance can be calculated using the above formula. Compare the consequences of this change with those in the case where $\hat p=0.10$ is used.
+\item If the percentage difference $\hat p=0.70$ is increased by $0.01$, then the first-order change in the JC69 distance can be calculated using this expression. Compare the consequences of this change with those in the case where $\hat p=0.10$ is used.
 \item Two types of tree weights $0.75,0.25$, conditional mean $4,8$, conditional variance $1,9$ – used to calculate the overall mean and variance.
 \end{enumerate}
 

@@ -4,7 +4,6 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
@@ -36,7 +35,7 @@ Standard Definitions of Professional Terms in Molecular Sequence Evolution and C
 | Site rates         | Among-site rate variation (ASRV)                         | Sites with different constraints may evolve at different rates. Models include a mean-normalized discrete gamma ($+\Gamma_k$) and FreeRate mixtures $+R_k$ \[Yang, 1994\].                                                         |     |
 | Heterotachy        | Heterotachy & covarion                                   | Rates at a homologous site change across branches or periods as constraints shift. Covarion models allow transitions between rate classes \[Tuffley and Steel, 1998; Kolaczkowski and Thornton, 2004\].                            |     |
 | Ascertainment      | Ascertainment bias correction                            | When only variable sites are observed, divide each column likelihood by the probability of being variable to correct the upward bias in lengths \[Lewis, 2001\].                                                                   |     |
-| Rate ratio         | Nonsynonymous/synonymous rate ratio ( $\omega=d_N/d_S$ ) | Nonsynonymous and synonymous rates are normalized by their respective opportunities. $\omega<1$ suggests purifying selection, $\omega=1$ is neutral and $\omega>1$ suggests diversifying selection \[Goldman and Yang, 1994\].     |     |
+| Rate ratio         | Nonsynonymous / synonymous rate ratio ( $\omega=d_N/d_S$ ) | Nonsynonymous and synonymous rates are normalized by their respective opportunities. $\omega<1$ suggests purifying selection, $\omega=1$ is neutral and $\omega>1$ suggests diversifying selection \[Goldman and Yang, 1994\].     |     |
 | Episodic selection | Episodic positive selection                              | Positive selection at particular sites on a subset of historical branches, potentially followed by renewed constraint \[Zhang et al., 2005; Murrell et al., 2012\].                                                                |     |
 
 # Phylogenetic trees and comparative methods

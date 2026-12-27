@@ -4,11 +4,12 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
-A phylogenetic tree is a mathematical model that represents the evolutionary relationships between biological taxonomic units — such as species, populations, or homologous gene copies — and their common ancestors \[Semple and Steel, 2003; Felsenstein, 2004; Baum et al., 2005\]. In empirical literature, a tree diagram typically represents three distinct types of mathematical quantities: the discrete topological relationships determined by the edge splitting structure; the continuous branching lengths, measured in terms of the expected number of substitutions per site or calendar time; and the sampling support or posterior probabilities indicated at the internal nodes or branches. Many biological misinterpretations occur due to the failure to distinguish clearly between the topological invariants of trees and the metrics used to describe their structure \[Gregory, 2008; Heled and Bouckaert, 2013\]. For example, determining genetic relationships based on the vertical arrangement of leaves, confusing the age of the crown with the time of stem differentiation, or mistakenly treating certain intervals as unconditional distributions in the abstract topology. This chapter presents a rigorous framework for representing phylogenetic trees using graph theory, determining root transformations, and generating posterior statistical summaries. This framework relies on a five-classification unit benchmark tree, where all parameters are known. The tip labels correspond to $A,B,C,D$, while the outgroup labels correspond to $O$.
+On the first tree that I draw for a class, let the names at the tips be $A,B,C,D$. Exchange the positions of $A$ and $B$ by turning a fork of the tree. If we have really turned the fork, every edge still joins the same two vertices. The eye notices the alteration at once. A calculation of the length of the path from $A$ to $C$ cannot detect it.
+
+We shall use this small example to separate three properties of a tree. The connections tell us which groups can be separated by cutting an edge. The lengths tell us how much change is attributed to the paths. A root, when justified, gives the paths a direction in time.
 
 # 3.1 Graphs, clades and Newick syntax
 
@@ -73,22 +74,17 @@ To clearly define the criteria for defining taxa in systematics and comparative 
 
 ## Newick syntax
 
-Newick represents the subtree list of a node using parentheses, with different subtrees of the same node separated by commas. The name of the internal node can be written after the right parenthesis of a subtree. The number following the colon typically indicates the branch length from that node to its parent node. A tree is terminated by a semicolon. The encoding used in Figure 3.1 can be expressed as follows:
+In a Newick record each pair of parentheses encloses descendants of a common node. A colon separates a label from the length of the edge leading to its parent. Consider two pairs of leaves, A and B below node $u$, and C and D below node $v$. The two pairs join at $x$ and the remaining leaf O joins at the root.
 
-    (((A:3,B:3)u:2,(C:2,D:2)v:3)x:1,O:6)r;
-
-Looking at the innermost layer, `(A:3,B:3)u:2` indicates that A and B are each three time units away from $u$, while $u$ is two units away from its parent $x$. The entire row lacks any indication of units or a root date; this information must be obtained from elsewhere in the document. It should not be assumed that all numbers are years simply because they are integers. There are no branches pointing upward after the root name `r` – this is consistent with the fact that no branches are considered in this example.
+A and B each lie three units from $u$, which lies two units from $x$. The record alone supplies neither physical units nor a date for the root.
 
 ### Example 3.1 Reading lengths and support from a Newick string
 
 Scan from left to right. When encountering a left parenthesis, a new branch point is created that is not yet closed. When encountering a leaf name, that leaf is attached to the current branch point. When encountering a comma, the process moves to the next subtree under the same parent node. When encountering a right parenthesis, the set of subtrees is completed, and the group name along with the branch length is read. The internal label `95` can represent a node numbered 95, or it can be designated as a bootstrap support level by some tool. The Newick syntax itself does not specify any statistical significance associated with this number. Furthermore, it is not possible to distinguish between $0.95$ and $95\%$ based solely on the value of this number.
 
-The following two lines describe the same set of tags, identical tree lengths, and a rooted topology. Comparing each item individually reveals that the non-trivial descendant sets and their corresponding branch lengths are indeed the same.
+Exchange the order of the two descendants at each fork. The written record now begins with O. The descendant sets and their branch lengths are unchanged.
 
-    (((A:3,B:3)u:2,(C:2,D:2)v:3)x:1,O:6)r;
-    (O:6,((D:2,C:2)v:3,(B:3,A:3)u:2)x:1)r;
-
-There is also a potential issue with the appearance of the root in the file. Many programs begin by selecting three adjacent subtrees from an arbitrary internal node in order to represent an unrooted tree. This node merely serves as the starting point for recursive text processing. If the root corresponds to outgroups, clocks, or fossil constraints, this information must be determined from metadata, file format annotations, or research methods. The Newick format used by PHYLIP provides conventions for punctuation, spacing, and reference names.
+There is also a potential issue with the appearance of the root in the file. Many programs begin by selecting three adjacent subtrees from an arbitrary internal node to represent an unrooted tree. This node merely serves as the starting point for recursive text processing. If the root corresponds to outgroups, clocks, or fossil constraints, this information must be determined from metadata, file format annotations, or research methods. The Newick format used by PHYLIP provides conventions for punctuation, spacing, and reference names.
 
 ## Gene trees and species trees
 
@@ -190,7 +186,7 @@ When independent evidence supports the conclusion that O lies outside the within
 
 #### The midpoint rule
 
-Find the pair of leaves that are the farthest apart from each other on the tree. Place the root at the midpoint along their path. If all leaves are sampled at approximately the same molecular rate of evolution, then the distances from the root to each tip will be similar. This geometric operation can sometimes restore reasonable directions. Long-lived branches may also arise from high substitution rates; therefore, treating the midpoint as an independent chronological indicator would lead to an overestimation of the amount of information available. When using a standard stationary reversible substitution model, fitting the data based solely on undated sequences usually fails to provide a reliable determination of the root. The molecular clock, foreign groups, and irreversible models utilize different sources of information.
+Find the pair of leaves that are the farthest apart from each other on the tree. Place the root at the midpoint along their path. If all leaves are sampled at approximately the same molecular rate of evolution, then the distances from the root to each tip will be similar. This geometric operation can sometimes restore reasonable directions. Long-lived branches may also arise from high substitution rates; therefore, treating the midpoint as an independent chronological indicator would lead to an overestimation of the amount of information available. When using a standard stationary reversible substitution model, fitting the data based solely on undated sequences usually fails to provide a reliable determination of the root. The molecular clock, foreign groups, and irreversible models use different sources of information.
 
 ## Rerooting and monophyly
 
@@ -239,6 +235,11 @@ When four copies of a species are derived from the same local population, the sa
 #### Why a tree is not a ladder of progress
 
 At the moment of true divergence between two species $T_s$, a pair of alleles originating from different species typically still represents two independent ancestral lines. In the simplified scenario where there is no hybridization and the ancestral population maintains a constant diploid size $N_e$, it is necessary to wait for $2N_e$ generations after returning to the more ancient ancestral population before coalescence can occur. Therefore, the age of gene divergence cannot be directly used as an unbiased estimate of the time of species divergence. $E[T_g]=T_s+2N_e$ generations are not enough time to achieve this. With four-year generations and $N_e=25{,}000$, the additional expected time is $0.20$ million years. Independent loci help estimate this distribution. Subdividing one fully linked region into many windows does not create independent genealogies. Before comparing dates, identify which level of divergence each describes.
+
+
+## Dating an ancestor from the position of a root
+
+Let the distance between two leaves be 10 units. A root placed three units from the first leaf leaves seven for the second. Moving the root two units towards the second makes both paths five units long. In both drawings the leaf distance is 10. Only in the second drawing would a strict clock with contemporaneous samples be compatible with these two lengths. Even then we need to know what a unit means before writing a calendar year beside the root.
 
 # 3.3 Crown ages, stems and posterior trees
 
@@ -315,7 +316,7 @@ In the analysis of paleontology and macroevolution, it is crucial to distinguish
 
 ## Checking a serially sampled time tree
 
-Let age $h$ increase toward the past. Each parent–child edge on a time tree satisfies $\ell_{pc}=h_p-h_c\ge 0$. For contemporaneous living tips $h_c=0$, each root path equals the root age. With ancient or fossil samples, add each tip age to its path before comparing it with root age. A software warning that tip depths differ cannot alone rule out a strict clock under serial sampling. It is necessary to distinguish between the time represented by the tree length, and the number of substitutions per site estimated by the model.
+Let age $h$ increase toward the past. Each parent–child edge on a time tree satisfies $\ell_{pc}=h_p-h_c\ge 0$. For contemporaneous living tips $h_c=0$, each root path equals the root age. With ancient or fossil samples, add each tip age to its path before comparing it with root age. A software warning that tip depths differ cannot alone rule out a strict clock under serial sampling. We must distinguish between the time represented by the tree length, and the number of substitutions per site estimated by the model.
 
 ### Example 3.4 Checking time and substitution units with ancient and living specimens
 
@@ -550,14 +551,6 @@ $$
 
 ##
 
-# R · Distance between two tips
-
-```{r demo-ch03, echo=TRUE}
-depth <- c(B=6, D=6, x=1)
-sum(depth[c("B","D")]) - 2*unname(depth["x"])
-# 10
-```
-
 # Exercises with solutions
 
 1.  In the case of leaf margins, if the state of $C$ cannot be determined, then assuming all other conditions remain unchanged, we need to find the posterior probability that $v$ equals 0. Explain why the result is consistent with that obtained when only $U_v$ is normalized.
@@ -616,7 +609,7 @@ One specimen was collected in 2024, while the other was collected in 2001. If th
 
 #### Case 4 Misassigned dates
 
-The genetic inference regarding the tree structure is completely accurate. However, the annotation table has swapped the names of samples belonging to two different geographical categories. Any topological or branch length estimates that do not utilize labels can remain unchanged. On the other hand, the monophyly of labels, regional frequencies, and trait mappings will change. If geographical information was used in the fitting of the tree or in the selection of sub-samples, the error could even indirectly affect the structure of the tree itself. Therefore, it is necessary to verify the identities at the tips by comparing the names on the tree with the names recorded in the metadata. Additionally, records of any substitutions should be documented. Compare versions using an order-independent hash of the tip set or a complete list of labels. Vertical order in the drawing can change.
+The genetic inference regarding the tree structure is completely accurate. However, the annotation table has swapped the names of samples belonging to two different geographical categories. Any topological or branch length estimates that do not use labels can remain unchanged. On the other hand, the monophyly of labels, regional frequencies, and trait mappings will change. If geographical information was used in the fitting of the tree or in the selection of sub-samples, the error could even indirectly affect the structure of the tree itself. Therefore, it is necessary to verify the identities at the tips by comparing the names on the tree with the names recorded in the metadata. Additionally, records of any substitutions should be documented. Compare versions using an order-independent hash of the tip set or a complete list of labels. Vertical order in the drawing can change.
 
 #### Case 5 Negative durations on a summary tree
 

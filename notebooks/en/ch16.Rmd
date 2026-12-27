@@ -4,9 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
+
+A specimen that has lain in a collection for fifty years can be news today. Its date of discovery, the date written on its label and the date of the ancestor it shares with another specimen may be separated by decades. The historical interest of such material lies partly in the opportunity to put these dates in their proper order.
 
 # 16.1 Three clocks in influenza history
 
@@ -21,6 +22,13 @@ Some seasonal H3N2 samples exhibit a structure with a long-lasting main trunk an
 ### Example 16.1. Retrospective selection of a trunk
 
 In the 2010 cross-section, there were five abstract lineages that coexisted at the same time. Researchers first examined the samples from 2020, then selected those lineages that still had descendants. They then returned to the 2010 situation to analyze the characteristics of these lineages. Such diagrams are useful for understanding the history of successful lineages. If it is claimed that these characteristics can predict future continuation, then it is necessary to provide information about the characteristics of the other four lineages, as well as the available classifications from that year, and any information related to the unknown outcomes.
+
+
+## How a record changes the argument
+
+Imagine that the earliest recognised specimen in a collection was dated 1970. A second specimen dated 1955 is subsequently identified as belonging to the same lineage. The documented history has lengthened by at least fifteen years. It does not follow that every estimated ancestral date should move backwards by fifteen years. A previous estimate of 1940 for the ancestor could be consistent with both specimens.
+
+There is a different difficulty if 1965 had been proposed as the date of the ancestor of the enlarged group. A correctly dated member of that group already existed in 1955. Something in the membership, the dating or the original interpretation must be reconsidered. This simple inequality is often the most useful result of finding an old specimen.
 
 # 16.2 Historical HIV specimens
 
@@ -124,14 +132,6 @@ Both models have equal weights. The posterior standard deviations of their nodes
 # Chapter summary
 
 Both time, branching, and spatial inferences are based on the scope of the samples and the model itself. Valuable historical evidence often imposes constraints on multiple interpretations simultaneously, yet it still retains elements that are not easily identifiable.
-
-# R · Clock residuals
-
-```{r demo-ch16, echo=TRUE}
-expected <- c(0.01,0.02,0.03)
-observed <- c(0.008,0.025,0.031)
-data.frame(expected, observed, residual=observed-expected)
-```
 
 # Exercises and worked solutions
 

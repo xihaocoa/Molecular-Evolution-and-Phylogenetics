@@ -4,11 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
-In molecular phylogenetic inference, the reversible substitution model directly measures the branch lengths, measured in the number of expected substitutions per site $b_e$. However, in fields such as macroevolution biology, historical biogeography, and epidemiology of infectious diseases, it is often necessary to use time trees calibrated against absolute calendar time units — such as millions of years $\mathrm{Ma}$ or years/days \[Zuckerkandl and Pauling, 1965; Yang, 2014; dos Reis et al., 2016\]. Since the expected substitution amount on any branch is equal to the integral of the evolution rate $r_e(s)$ over the time interval $\Delta_e = t_v - t_u$ $b_e = \int_{t_u}^{t_v} r_e(s)\,\mathrm{d}s = \bar{r}_e \Delta_e$, when there is no external time reference point, the age of all nodes in the tree is multiplied by a certain constant $c>0$. At the same time, all evolution rates are reduced by the same factor $1/c$. In this way, the sequence likelihood remains unchanged. What’s more profound is that when heterogeneity in evolutionary rates between lineages is allowed to exist (a phenomenon known as “relaxation of the molecular clock”), even if the length of the genome sequence becomes infinite ($L\to\infty$), and the substitution length at each branch is precisely determined to have zero variance ($b_e$), the uncertainty surrounding the rate deviations still results in a non-zero asymptotic lower bound for the divergence time interval \[Yang and Rannala, 2006; Zhu et al., 2015\]. This chapter focuses on this core aspect of statistical identifiability. It establishes a systematic framework for the analysis of molecular clocks, time-based signal diagnostics, and calibration-based dating methods.
+There are several dates one might put against a specimen in a museum. The animal was collected on one date, the specimen was entered in a catalogue on another, and its sequence may have been published a century later. A clock fitted to the sequences will use whichever number we supply. It has no means of discovering that we have supplied a publication date.
 
 # 5.1 Strict clocks and rate–time nonidentifiability
 
@@ -133,6 +132,17 @@ $$
 #### Adding sites and the lower bound on interval width
 
 Suppose simulations at three lengths $L=500,2000,8000$ yield root age interval widths of $11.0,8.0,7.4$ million years. With the assumed parameters, calibration and model, some uncertainty falls as alignment length increases, followed by diminishing returns. Choosing only the narrowest replicate exaggerates precision. A wrongly centered calibration may make the three intervals increasingly stable around a biased value. It is also necessary to indicate the median width of each segment, as well as the true value coverage and the estimated deviation. The coverage is derived from multiple independent datasets generated independently. Therefore, multiple nodes on a tree do not necessarily represent multiple independent repetitions.
+
+
+## The two paths need not be equally long
+
+Suppose that specimens date from 1980 and 2020, the rate is 0.001 substitutions per site per year and their distance is 0.08. Write $a$ for the calendar year of the common ancestor. The two paths together account for 80 lineage-years.
+
+$$
+0.08=0.001\{(1980-a)+(2020-a)\},\qquad a=1960.
+$$
+
+The older specimen lies twenty years from the ancestor, the more recent one sixty. Treating them as contemporaneous in 2020 would have given 1980. We would have assigned the whole discrepancy in dates to the age of their ancestor. A useful check is that the inferred ancestor cannot be younger than the older specimen.
 
 # 5.2 Serial sampling and temporal signal
 
@@ -375,7 +385,7 @@ Assume that a certain parent branch is estimated to be relatively stable. A newl
 
 ## Sensitivity of deep extrapolations to clock choice
 
-The following exercise demonstrates how time signals, root selection, and prediction can be integrated into a single design. A museum possesses historical specimens of two types of perennial plants. The goal is to estimate the age of their common ancestor, given a defined set of leaves. The data includes information on the collection area, year of collection, batch number, and sequence. Of course, this does not represent any actual research results. This table serves merely as a tool for practicing how to transform complex problems into verifiable calculations. First, write the target as “the MRCA age of this clade”. Also, note the number of trees on which this clade exists as a monophyletic group. If we are interested in determining the divergence time of individual species, we need to consider whether individual gene trees can truly represent species relationships. Different models must use the same estimator in order to be comparable.
+The following exercise demonstrates how time signals, root selection, and prediction can be integrated into a single design. A museum possesses historical specimens of two types of perennial plants. The goal is to estimate the age of their common ancestor, given a defined set of leaves. The data includes information on the collection area, year of collection, batch number, and sequence. Of course, this does not represent any actual research results. This table serves merely as a tool for practicing how to transform complex problems into verifiable calculations. First, write the target as “the MRCA age of this clade”. Also, note the number of trees on which this clade exists as a monophyletic group. If we are interested in determining the divergence time of individual species, we need to consider whether individual gene trees can truly represent species relationships. Different models must use the same estimator to be comparable.
 
 ### How the time span affects rate precision
 
@@ -695,7 +705,7 @@ The length of one branch is 2 million years. It is expected that there is one su
 
 #### 4. Dependence among calibrations based on one specimen
 
-Both papers derive the minimum age of 50 million years for the root node based on the same specimen. Should this be considered as two independent pieces of evidence? Solution: The specimen and the age measurements have only one source of information. It is necessary to trace the fossil’s origin, its systematic location, and the age measurements, in order to distinguish between independent re-dating procedures and duplicate references. The square value of the hard lower bound remains constant. However, if both values represent soft probability densities, multiplying them typically leads to an overestimation of the constraints imposed on the problem.
+Both papers derive the minimum age of 50 million years for the root node based on the same specimen. Should this be considered as two independent pieces of evidence? Solution: The specimen and the age measurements have only one source of information. It is necessary to trace the fossil’s origin, its systematic location, and the age measurements, to distinguish between independent re-dating procedures and duplicate references. The square value of the hard lower bound remains constant. However, if both values represent soft probability densities, multiplying them typically leads to an overestimation of the constraints imposed on the problem.
 
 #### 5. Limits of randomization with a single lineage spanning time periods
 
@@ -723,27 +733,19 @@ Comparison table of molecular clock rate models, calibration mechanisms, and div
 | Uncorrelated lognormal or exponential (UCLN / UCED) | Independent draws $r_e \stackrel{\text{i.i.d.}}{\sim}\mathrm{LogNormal}(\mu,\sigma^2)$    | `BEAST 1/2` , `MCMCTree` , `MrBayes`    | Abrupt differences among neighboring lineages. Wide uncertainty for long uncalibrated branches \[Drummond et al., 2006\]                                             |
 | Autocorrelated clock (GBM / CIR)                    | Rates diffuse from parental values                                                        | `MCMCTree` , `PhyloBayes`               | Gradual inheritance of traits such as generation time and metabolic rate \[Thorne et al., 1998; Lepage et al., 2007\]                                                |
 | Random local clock                                  | Indicators mark inherited shifts on a few branches                                        | `BEAST 1/2` , `PAML baseml`             | Clade-specific acceleration or deceleration \[Drummond and Suchard, 2010\]                                                                                           |
-| Least squares (LSD / LSD2)                          | Fixed tree $\hat{b}_e$ and weighted residuals under order constraints $t_u \le t_v$       | `LSD2` , `IQ-TREE –date` , `TreeTime`   | Near-linear scaling to large datasets. Conditional on topology \[To et al., 2016; Sagulenko et al., 2018\]                                                           |
+| Least squares (LSD / LSD2)                          | Fixed tree $\hat{b}_e$ and weighted residuals under order constraints $t_u \le t_v$       | `LSD2` , `IQ-TREE` , `TreeTime`   | Near-linear scaling to large datasets. Conditional on topology \[To et al., 2016; Sagulenko et al., 2018\]                                                           |
 | Penalized likelihood                                | Poisson log likelihood with a penalty for abrupt changes $\lambda\sum(r_e-r_{p(e)})^2$    | `treePL` , `ape::chronos`               | Smooths rates over large trees. Select strength $\lambda$ by cross-validation \[Sanderson, 2002\]                                                                    |
 | Node dating and fossilized birth–death dating (FBD) | Node priors or molecular and morphological data with fossils as tips or sampled ancestors | `MCMCTree` , `BEAST 2 (SA)` , `MrBayes` | FBD models fossil ages and sampling explicitly, reducing reliance on arbitrary upper bounds \[Ronquist et al., 2012; Heath et al., 2014; Gavryushkina et al., 2017\] |
 
 ### Checking the joint prior without sequence data before Bayesian dating
 
-During the multi-node fossil calibration process, the user inputs the edge calibration distributions (such as log-normal or exponential distributions) into the software interface for several internal nodes. These distributions are then multiplied by the global tree dynamics/coalescence process priors, as well as the strict inequalities governing topology between ancestors and descendants $t_{\mathrm{parent}} > t_{\mathrm{child}}$. As a result, the effective prior that actually affects the nodes often deviates significantly from the original distribution settings \[Heled and Drummond, 2012; dos Reis et al., 2016\]. The standard textbook analysis process requires that, before performing sequence alignment, it is necessary to generate samples with a constant likelihood (using Sample From Prior in `BEAST`, or `usedata = 0` in `MCMCTree`) to verify the validity of the prior distribution at each calibration node. The results should be plotted in a graph, where the effective prior and posterior densities are compared against each other.
+During the multi-node fossil calibration process, the user inputs the edge calibration distributions (such as log-normal or exponential distributions) into the software interface for several internal nodes. These distributions are then multiplied by the global tree dynamics/coalescence process priors, as well as the strict inequalities governing topology between ancestors and descendants $t_{\mathrm{parent}} > t_{\mathrm{child}}$. As a result, the effective prior that actually affects the nodes often deviates significantly from the original distribution settings \[Heled and Drummond, 2012; dos Reis et al., 2016\]. The standard textbook analysis process requires that, before performing sequence alignment, it is necessary to generate samples with a constant likelihood (using Sample From Prior in `BEAST`, or prior sampling in `MCMCTree`) to verify the validity of the prior distribution at each calibration node. The results should be plotted in a graph, where the effective prior and posterior densities are compared against each other.
 
 # Chapter summary
 
 1\. Non-identizability of rate-time product and infinite-site limit: The likelihood of the sequence depends solely on rate and time, as described in $b_e=\bar{r}_e\Delta_e$. Under the assumption of relaxed molecular clocks, the total posterior variance can be decomposed into two components: sequence-limited sampling errors, which decrease with the number of sites $L^{-1}$ and loci $G^{-1}$; and inherent uncertainties in the calibration priors, which remain regardless of $L,G\to\infty$. The key to improving dating accuracy lies in high-quality independent calibrations and cross-gene rate modeling techniques, rather than simply stacking and splicing sequence lengths \[Zhu et al., 2015; dos Reis et al., 2016\].
 
 2\. Time signal diagnostic criteria: `TempEst` Ordinary regression from root to leaf should be used only as an exploratory tool for detecting outliers; ordinary regression should not be used in such cases. $p$ Claims that time signals are significant should be based on formal tests. This includes using the Clustered DRT method for randomization tests, or comparing Bayesian Time Signal Estimates (BETS) between synchronous and asynchronous models, by comparing log-likelihoods/Bayesian factors. \[Rambaut et al., 2016; Murray et al., 2016; Duchêne et al., 2020\]
-
-# R · Time under a strict clock
-
-```{r demo-ch05, echo=TRUE}
-r <- c(0.001, 0.002, 0.004)
-d <- 0.04
-data.frame(rate=r, age=d/(2*r))
-```
 
 # Exercises and worked solutions
 

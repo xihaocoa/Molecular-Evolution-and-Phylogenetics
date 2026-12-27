@@ -4,7 +4,6 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
@@ -72,7 +71,7 @@ $$
 \log\sum_i w_i=c+\log\sum_i e^{a_i-c}.
 $$
 
- For example, in case $a=(-1000,-1002)$, the result is $-1000+\log(1+e^{-2})=-999.8731$. After applying a common constant to all weights, the posterior relative weights remain unchanged. If all weights are zero, it should be reported that this observation is impossible under the given model. Only then can the special case of $\log 0$ be processed.
+ For example, when $a=(-1000,-1002)$, the result is $-1000+\log(1+e^{-2})=-999.8731$. After applying a common constant to all weights, the posterior relative weights remain unchanged. If all weights are zero, it should be reported that this observation is impossible under the given model. Only then can the special case of $\log 0$ be processed.
 
 #### Exact summation and maximum-term approximations
 
@@ -172,7 +171,7 @@ A quick reference table for key algebraic and asymptotic formulas in phylogeneti
 
 1.  The log-likelihoods for both models are $-921$ and $-924$. Both models have the same number of parameters. What is the ratio of the maximized likelihoods? Also, explain what is missing when converting the results to posterior probabilities.
 
-2.  If the percentage difference $\hat p=0.70$ is increased by $0.01$, then the first-order change in the JC69 distance can be calculated using the above formula. Compare the consequences of this change with those in the case where $\hat p=0.10$ is used.
+2.  If the percentage difference $\hat p=0.70$ is increased by $0.01$, then the first-order change in the JC69 distance can be calculated using this expression. Compare the consequences of this change with those in the case where $\hat p=0.10$ is used.
 
 3.  Two types of tree weights $0.75,0.25$, conditional mean $4,8$, conditional variance $1,9$ – used to calculate the overall mean and variance.
 

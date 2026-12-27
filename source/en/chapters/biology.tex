@@ -1,5 +1,9 @@
-\chapter*{Biological foundations}
-\runhead{Biological foundations}
+\chapter*{An Introduction to Molecular Biology}\runhead{An Introduction to Molecular Biology}
+
+We shall begin with an observation that can be written in three letters. In one coding sequence we read GAA and in another GAG. The last letter has changed, yet a translation of either triplet in the standard genetic code gives glutamic acid. Replace GAA by GAC instead and we obtain aspartic acid. We have made one change in each comparison. Why should the results be different?
+
+\textbf{The molecule and its record.} A printed line of letters has a direction. It may describe a DNA strand, the transcript of a gene or an inferred ancestral sequence. In the last instance no physical specimen need exist. In every instance we should establish which end of the molecule comes first, what each letter represents and whether the first letter is also the beginning of a codon.
+
 \section*{1. Genetic material and gene expression}
 
 Molecular evolution studies how genetic information passes from one generation to the next and how it changes along the way. A nucleic acid sequence records the order of nucleotides. A protein sequence records the order of amino acid residues. To relate the two, we need the coding region, the reading frame and the genetic code.
@@ -16,7 +20,7 @@ A gene is a unit of inheritance that produces functional RNA or a protein. Durin
 
 During translation, the ribosome reads successive triplet codons in a defined reading frame. Of the $4^3=64$ codons in the standard genetic code, 61 specify amino acids and three signal termination. More than one codon can specify the same amino acid. This property is called degeneracy of the genetic code.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig001.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig001.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure I-1} Nucleotides, codons and amino acids in a continuous coding sequence\end{minipage}\par\medskip
 
@@ -64,7 +68,7 @@ In Table I-1, sequence B is AGCA before alignment. Its third nucleotide C appear
 \subsection*{Ambiguity codes and conditional likelihood}
 
 In a four-state model ordered A, C, G, T, R represents A or G and Y represents C or T. Coding only for compatibility with the observation, we can represent resolved, ambiguous and unknown bases as follows 
-\eqline{\boldsymbol{\ell}_{\mathrm A}=(1,0,0,0),\quad \boldsymbol{\ell}_{\mathrm R}=(1,0,1,0),\quad \boldsymbol{\ell}_{\mathrm N}=(1,1,1,1).}
+\eqline{\boldsymbol{\ell}_{\mathrm A}=(1,\allowbreak 0,\allowbreak 0,\allowbreak 0),\quad \boldsymbol{\ell}_{\mathrm R}=(1,\allowbreak 0,\allowbreak 1,\allowbreak 0),\quad \boldsymbol{\ell}_{\mathrm N}=(1,\allowbreak 1,\allowbreak 1,\allowbreak 1).}
  Each component gives the likelihood contribution of the observation conditional on a particular true state. The components need not sum to one. In a model with explicit measurement error, the corresponding observation probabilities can replace the compatibility indicators.
 
 \subsection*{Recursion for global alignment}
@@ -72,6 +76,27 @@ In a four-state model ordered A, C, G, T, R represents A or G and Y represents C
 Let $F(i,j)$ be the optimal global alignment score for prefixes of lengths $i$ and $j$. Let $s(x_i,y_j)$ score a pair of characters and $g>0$ be the penalty per gap. The three possible types of final column give the recurrence [Needleman and Wunsch, 1970] 
 \eqline{F(i,j)=\max\{F(i-1,j-1)+s(x_i,y_j),\ F(i-1,j)-g,\ F(i,j-1)-g\}.}
  The boundary conditions are $F(0,0)=0$, $F(i,0)=-ig$ and $F(0,j)=-jg$. If both sequences start with A and the match score and gap penalty are both 2, then $F(1,1)=\max\{2,-4,-4\}=2$.
+
+\subsection*{Two descriptions of a point mutation}
+
+Let us return to GAA. Adenine and guanine are purines. Cytosine and thymine are pyrimidines. An exchange within either class is a \textbf{transition}. An exchange between classes is a \textbf{transversion}. Of the three alternatives to A, one is a transition and two are transversions. This count tells us how many alternatives there are, without telling us how frequently any of them occurs.
+
+\begin{center}\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.23}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.295\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}\toprule
+Codons & Base change & Amino acids & Effect\\\midrule
+GAA to GAG & Transition & Glu to Glu & Synonymous\\
+GAA to GAC & Transversion & Glu to Asp & Nonsynonymous\\
+GAA to GGA & Transition & Glu to Gly & Nonsynonymous\\
+GCT to GCA & Transversion & Ala to Ala & Synonymous\\\bottomrule\end{tabular}\endgroup\end{center}
+
+The first and third rows are both transitions. Only one preserves the amino acid. The second and fourth rows are both transversions. Again, only one preserves the amino acid. The labels in the second column of our comparison belong to the nucleotide alphabet. A synonymous or nonsynonymous change can be assigned only after the reading frame and the genetic code have been specified.
+
+There is another small difficulty. Suppose that the only two records available read GAA and GAG. We know that they differ. We do not yet know which state the ancestor carried, or whether a third state intervened. In a table of differences a site is counted once. In a history of substitutions the same site may have several entries. This simple observation is the reason for the distance corrections in Chapter 2.
+
+\subsection*{The fate of an inherited difference}
+
+A new variant can be transmitted to many descendants, to one or to none. If the expected contribution of its carriers is the same as that of other individuals in the model, we call it neutral in that model. Synonymy concerns the amino acid sequence. Neutrality concerns reproductive success under specified conditions. A synonymous change can affect an RNA molecule, and some changes in amino acid sequence have little effect under the conditions being considered.
+
+An organism that reproduces clonally still has a genealogy. A whole chromosome, a region of that chromosome and a small element inherited independently can have different genealogies. Nor does the term non-Mendelian mean simply asexual. Cytoplasmic inheritance in a sexually reproducing organism provides a familiar counterexample. Our choice of a gene copy, a cell or an individual as the unit of observation must therefore appear in the mathematics.
 
 \section*{3. Molecular variation and sequence polymorphism}
 
@@ -85,7 +110,7 @@ In population genetics a substitution often means that a new allele replaces the
 
 Fix the sample order. The vector of states down one alignment column is its site pattern. A column is constant when all states agree and variable when two or more states occur. A parsimony-informative site contains at least two states each occurring at least twice. At a biallelic site, a state that occurs only once defines a singleton.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig002.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig002.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure I-2} State distribution in columns 33–40 of an alignment of four simulated moss specimens\end{minipage}\par\medskip
 

@@ -1,0 +1,22 @@
+---
+title: "13 · 病毒分子演化、准种理论与古病毒学 / Viral genomes and evolutionary time"
+output: html_document
+---
+
+观测误差总使表观频率增高吗？
+
+Does the observation error always increase the apparent frequency?
+
+```{r example-ch13}
+# Observation error and frequency
+p <- c(0.1,0.5,0.9)
+a <- 0.02
+b <- 0.08
+data.frame(p, observed=a+(1-a-b)*p)
+```
+
+## 核对结果 · Check your answer
+
+偏差是 0.02 减去真实频率的 0.1 倍，在 0.2 处变号。
+
+The bias is 0.02 minus 0.1 times the true frequency. It changes sign at 0.2.

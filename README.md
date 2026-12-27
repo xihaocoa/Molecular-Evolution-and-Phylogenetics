@@ -1,6 +1,6 @@
 # Molecular Epidemiology of Pathogens: An Evolutionary Biology Approach
 
-[中文说明](README.zh-CN.md) · [Chinese textbook](books/Pathogen-Evolution-zh.pdf) · [English first edition](books/Pathogen-Evolution-en.pdf) · [Chapter notebooks](notebooks/README.md) · [Figure sources](figures/README.md)
+[Read online](https://xihaocoa.github.io/Molecular-Evolution-and-Phylogenetics/#en/history) · [中文说明](README.zh-CN.md) · [Chinese textbook](books/Pathogen-Evolution-zh.pdf) · [English first edition](books/Pathogen-Evolution-en.pdf) · [Reading chapters](notebooks/README.md) · [Figure sources](figures/README.md)
 
 **Xihao Cao · Gemini**  
 First Edition · 2026-12-07
@@ -8,52 +8,46 @@ First Edition · 2026-12-07
 College of Preventive Veterinary Medicine  
 China Agricultural University
 
-How much change can two identical sequences conceal? Why can a well-supported branch have a poorly estimated age? This textbook connects the biology of inheritance to probability models and tree inference. A four-specimen moss alignment runs through several examples so that readers can check a result by hand and then reproduce it with code.
+In 1854, what could a household's water bill tell John Snow about cholera? A century and a half later, what could matching bacterial fingerprints tell an investigator about contact between two patients? Both questions require us to decide what an observation represents. The same question recurs when we count gene copies in fruit flies, compare molecular distances and interpret a dated tree.
 
-## Read the book
+## Read the first edition
 
-Download the repository, extract it and open [docs/index.html](docs/index.html) in a current browser. The complete reader is contained in that file. GitHub's source viewer displays the file as code. The published GitHub Pages version opens as a book.
+The expanded Chinese and English texts have 388 and 533 pages respectively. Four essays on the history of microbiology and evolutionary genetics, pathogens, molecular biology and mathematics lead into 18 chapters with 96 numbered sections, 87 chapter exercises with answers, integrated problems, three appendices and references.
 
-The chapter menu begins with Chapter 1. Select the book title to return to the biological and mathematical foundations. The language button keeps the current chapter. Use the section menu and full-text search, enlarge a figure, copy an example or reveal an answer after solving a problem. Six interactive plots cover drift, JC69 correction, clock dating, RF distance, standardization and diversity. The browser calculates these examples locally and displays R code for use in RStudio.
-
-The Chinese first edition has 333 pages. The full English edition has 399 pages. Both cover the biological and mathematical foundations, 18 chapters, 96 numbered sections, 87 chapter exercises with worked solutions, integrated problems and three appendices. Each edition contains 106 figures and 110 tables. The 512 displayed equations and equation groups appear alongside the arguments that use them.
-
-The English translation was prepared with machine assistance, including Tencent HY-MT1.5. The numerical notation and chapter structure were checked against the source. This edition has yet to receive an independent line-by-line scientific review. Please include the chapter, equation or figure number when reporting a discrepancy.
+Open [docs/index.html](docs/index.html) in a current browser after extracting the archive. The reader works offline. Choose the title to open the history essay. The contents begin with Chapter 1. Switch language in place, search the current language, enlarge illustrations and reveal answers. The six adjustable figures demonstrate drift, distance correction, clock dating, split distance, standardisation and diversity. GitHub Pages serves the same reader from the docs folder after deployment.
 
 ## Study materials
 
-| Resource | Contents |
+| Resource | Use |
 |---|---|
-| [R Markdown](notebooks/README.md) | Editable chapters in both languages, with local images and a runnable base R example in each numbered chapter |
-| [Examples](examples) | 18 short R scripts, one per chapter |
-| [Exercises in English](exercises/en) · [中文习题](exercises/zh) | Questions organized by chapter |
-| [Solutions in English](solutions/en) · [中文解答](solutions/zh) | Worked answers, numbered to match the questions |
-| [Figures](figures/README.md) | 58 standalone illustrations and 48 inline diagrams per language, plus 18 supplementary plots |
-| [Teaching data and labs](source/zh/lab) | Original teaching scripts and tables. The [quartet data](source/zh/quartet.fasta) and [worked calculation](source/zh/quartet_lab.py) are also included. |
-| [Chinese source](source/zh) · [English source](source/en) | XeLaTeX sources and references |
-| [Reader tools](tools/reader) | Web layout, controls and chapter refresh utility |
+| [Chapter programs](code/README.md) | An R script and a separate bilingual RStudio practical for each chapter, with links to additional files |
+| [Illustrations](figures/README.md) | Figure index, scripts, data and sources for the new historical plates and simulation panels |
+| [English questions](exercises/en) · [中文习题](exercises/zh) | Chapter question sheets |
+| [English solutions](solutions/en) · [中文解答](solutions/zh) | Corresponding worked answers |
+| [Reading chapters](notebooks/README.md) | Text and illustrations used to build the bilingual reader |
+| [Appendix C](code/appC/README.md) | Checks for the four- and eight-specimen teaching data |
+| [Chinese sources](source/zh/README.md) · [English sources](source/en/README.md) | Print layout, chapter files and bibliography |
 
-## Reproduce an example
+In Chapter 1, the counts for the scarlet tiger moth come from the original notes. The five drift illustrations are new simulations. The input counts, model and output tables are documented in [the chapter folder](code/ch01). Scripts and editable R Markdown practicals are separate from the two books and the reader.
 
-The numerical checks for the original teaching examples use only the Python standard library. Run these commands from the repository root.
+## Rebuilding the material
+
+Run the following commands at the repository root. The first two use the Python standard library. The figure script needs R. The reader builder needs Pandoc with MathML support.
 
 ```sh
 python source/zh/check_examples.py
 python source/zh/quartet_lab.py
+Rscript figures/scripts/field_notes.R
+python tools/reader/build.py
 ```
 
-To regenerate the standalone figures, install Python 3.10 or later and a CJK font such as Noto Sans CJK SC. Run the commands below. The output is written to `build/figures/`, separate from the book files.
+The print files and the web chapters are maintained separately. When changing a figure, also refresh the matching image in notebooks/images before rebuilding the reader. The [figure index](figures/README.md) explains how to regenerate the other figures.
 
-```sh
-python -m pip install -r requirements.txt
-python tools/figures.py
-```
+## Editorial status and reuse
 
-See [the notebook guide](notebooks/README.md) for RStudio, rebuilding a chapter and publishing the reader. For print builds, follow the [Chinese instructions](source/zh/README.md) or the [English instructions](source/en/README.md). The published PDFs are included for reading without a TeX installation.
+The English text includes machine-assisted translation of the earlier lectures using Tencent HY-MT1.5. The expanded edition awaits independent scientific and language review. When reporting an error, please give the chapter or section and the relevant expression, table or figure.
 
-## Sources and reuse
-
-The textbook bibliography and [BibTeX records](source/zh/references.bib) identify the scientific sources. Many plots use simulated or simplified examples to illustrate a mathematical relationship. Read the caption before reusing a value. The supplied micrograph used in Chapter 16 retains its original attribution and rights. No blanket license for redistribution of the text, code or third-party material is granted here.
+The [bibliography](source/zh/references.bib) and the source notes in the opening essays identify the literature. Illustrations taken from earlier notes and the Chapter 16 micrograph retain their respective rights. See the [image inventory](source/plates/README.md) before distributing or reusing third-party material. No blanket reuse licence is implied.
 
 ## Acknowledgments
 

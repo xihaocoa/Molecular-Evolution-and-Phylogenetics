@@ -1,12 +1,16 @@
 ---
-title: "Biological foundations"
+title: "An Introduction to Molecular Biology"
 output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
+
+We shall begin with an observation that can be written in three letters. In one coding sequence we read GAA and in another GAG. The last letter has changed, yet a translation of either triplet in the standard genetic code gives glutamic acid. Replace GAA by GAC instead and we obtain aspartic acid. We have made one change in each comparison. Why should the results be different?
+
+**The molecule and its record.** A printed line of letters has a direction. It may describe a DNA strand, the transcript of a gene or an inferred ancestral sequence. In the last instance no physical specimen need exist. In every instance we should establish which end of the molecule comes first, what each letter represents and whether the first letter is also the beginning of a codon.
+
 
 # Genetic material and gene expression
 
@@ -81,6 +85,27 @@ F(i,j)=\max\{F(i-1,j-1)+s(x_i,y_j),\ F(i-1,j)-g,\ F(i,j-1)-g\}.
 $$
 
  The boundary conditions are $F(0,0)=0$, $F(i,0)=-ig$ and $F(0,j)=-jg$. If both sequences start with A and the match score and gap penalty are both 2, then $F(1,1)=\max\{2,-4,-4\}=2$.
+
+## Two descriptions of a point mutation
+
+Let us return to GAA. Adenine and guanine are purines. Cytosine and thymine are pyrimidines. An exchange within either class is a **transition**. An exchange between classes is a **transversion**. Of the three alternatives to A, one is a transition and two are transversions. This count tells us how many alternatives there are, without telling us how frequently any of them occurs.
+
+| Codons|Base change|Amino acids|Effect |
+| ---|---|---|--- |
+| GAA to GAG|Transition|Glu to Glu|Synonymous |
+| GAA to GAC|Transversion|Glu to Asp|Nonsynonymous |
+| GAA to GGA|Transition|Glu to Gly|Nonsynonymous |
+| GCT to GCA|Transversion|Ala to Ala|Synonymous |
+
+The first and third rows are both transitions. Only one preserves the amino acid. The second and fourth rows are both transversions. Again, only one preserves the amino acid. The labels in the second column of our comparison belong to the nucleotide alphabet. A synonymous or nonsynonymous change can be assigned only after the reading frame and the genetic code have been specified.
+
+There is another small difficulty. Suppose that the only two records available read GAA and GAG. We know that they differ. We do not yet know which state the ancestor carried, or whether a third state intervened. In a table of differences a site is counted once. In a history of substitutions the same site may have several entries. This simple observation is the reason for the distance corrections in Chapter 2.
+
+## The fate of an inherited difference
+
+A new variant can be transmitted to many descendants, to one or to none. If the expected contribution of its carriers is the same as that of other individuals in the model, we call it neutral in that model. Synonymy concerns the amino acid sequence. Neutrality concerns reproductive success under specified conditions. A synonymous change can affect an RNA molecule, and some changes in amino acid sequence have little effect under the conditions being considered.
+
+An organism that reproduces clonally still has a genealogy. A whole chromosome, a region of that chromosome and a small element inherited independently can have different genealogies. Nor does the term non-Mendelian mean simply asexual. Cytoplasmic inheritance in a sexually reproducing organism provides a familiar counterexample. Our choice of a gene copy, a cell or an individual as the unit of observation must therefore appear in the mathematics.
 
 # Molecular variation and sequence polymorphism
 

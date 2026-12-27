@@ -1,5 +1,15 @@
-\chapter*{Mathematical foundations}
-\runhead{Mathematical foundations}
+\chapter*{An Introduction to Mathematics for Molecular Epidemiology}\runhead{An Introduction to Mathematics for Molecular Epidemiology}
+
+The arithmetic of the following example is elementary. The interpretation is less so. There are four specimens, $A,B,C,D$. In a pairwise comparison we write $AB,AC,AD,BC,BD,CD$. There are six entries in the notebook. If we lose specimen $A$, we lose three of the six entries. An observation made on $A$ has therefore entered the table three times.
+
+Let the measurements on the four specimens be 1, 2, 4 and 5. The absolute differences, in the same order, are 1, 3, 4, 2, 3 and 1. Their sum is 14. For any number $n$ of specimens, the mean pairwise distance is written
+
+\essayeq{\bar d=\frac{1}{\binom n2}\sum_{i<j}|x_i-x_j|,\qquad \bar d_{\{A,B,C,D\}}=\frac{14}{6}=\frac73.}
+
+The restriction $i<j$ does two jobs. It omits the zero distance of a specimen from itself and prevents us from counting $AB$ again as $BA$. In a square distance matrix the sum of all entries would be 28. Division by $4^2$ would give 1.75. This answers a different question, namely the expected distance when two specimens are drawn independently with replacement. The second draw can then repeat the first.
+
+\textbf{The sampling unit.} Calculating the mean uses six numbers. Calculating its uncertainty calls for the way in which those numbers were obtained. A small error in $x_A$ can alter three distances together. We shall meet this difficulty in estimating nucleotide diversity and again in comparing several trees. Before manipulating a sum, it is often helpful to write the first few terms out in full.
+
 \section*{1. Sets, sums and combinatorial counting}
 
 In molecular evolution we count samples, sequences, alignment sites, pairs of samples and branches of a tree. Specify the set being counted and its indices before determining the range or denominator of a statistic.
@@ -227,7 +237,7 @@ Assume that $n$ independent sites exhibit differences with a probability of $p$.
 
 In Figure I-2, specimens A and B have $n=40$ comparable sites, $k=2$. Substituting these values into the equation, we obtain $L(p)=780p^2(1-p)^{38}$ and $\hat p=0.05$. The relative likelihood is defined as $R(p)=L(p)/L(\hat p)$.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig003.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig003.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure II-1} The relative likelihood curves of differences in binomial models ($n=40$, $k=2$)\end{minipage}\par\medskip
 
@@ -376,3 +386,17 @@ B & 198 & 5 & 208 & 221.03 \\[2pt]
 \endgroup
 
 Both criteria favor lower values. Adding two parameters decreases $-2\hat\ell$ by 6 and increases the AIC penalty by 4 and the BIC penalty by $2\ln100\approx9.21$. Thus AIC favors B and BIC favors A. Compare the same observations on the same likelihood scale. A relative ranking cannot establish absolute model adequacy.
+
+
+\subsection*{Two occurrences of the binomial distribution}
+
+Suppose we have an urn containing equal numbers of two colours. Take 32 draws with replacement and suppose that 18 are blue. For a second set of 32 draws we can either return to the original urn or make up a new urn with 18 blue and 14 white balls. The first 32 entries in the notebook look identical under the two arrangements. The expected number of blue balls in the next 32 draws is 16 in one case and 18 in the other.
+
+Write $P_1$ for the frequency in the first set and $P_2$ for the frequency in the second. Let $p$ denote the original frequency and $M$ the number of draws. When we use the new urn, the rules of conditional expectation and variance give
+
+\essayeq{E(P_2\mid P_1)=P_1,\qquad \operatorname{Var}(P_2\mid P_1)=P_1(1-P_1)/M.}
+
+\essayeq{\operatorname{Var}(P_2)=\frac{E[P_1(1-P_1)]}{M}+\operatorname{Var}(P_1)=p(1-p)\left(\frac{2}{M}-\frac{1}{M^2}\right).}
+
+In the last equality we used $E(P_1^2)=p^2+p(1-p)/M$. If $p=1/2$ and $M=32$, the variance after one draw of a generation is 0.0078125 and the variance after two generations is about 0.01538. Returning to the original urn would leave it at 0.0078125. The difference is the inheritance of the first sampling error. We have just constructed the simplest model of drift that will be used in Chapter 1.
+

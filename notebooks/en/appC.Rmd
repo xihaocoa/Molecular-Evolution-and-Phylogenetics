@@ -4,7 +4,6 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
@@ -50,8 +49,6 @@ Let `id` represent the unique primary key, `sample_date` represent the sampling 
 
 #### Support values and branch lengths in Newick
 
-    ((A:1,B:1)95:3,(C:1,D:1)88:3);
-
 These are two pairs of leaf groups. The side length from each leaf to its root is 3, while the distance from the root to the end of each leaf is 4. The numbers 95 and 88 are located at the positions marked on the labels. Whether they represent bootstrap values, some form of support level, or simply node identifiers, depends on the instructions provided by the program used to generate the file. It’s not possible to recover the statistical names or units using only parentheses, colons, and numbers.
 
 # Missing data, trimming and distance denominators
@@ -84,13 +81,7 @@ All eight specimens have N in column 230. Assign a vector of ones to each tip. M
 
 ## Reversible coordinate mapping after trimming
 
-In the partition table, ranges 1–96 and 97–240 represent closed intervals with a base point. In Python, slice notations `seq[0:96]` and `seq[96:240]` indicate open intervals with a base point at the right end. If the same pair of integers is written in both files without any adjustments, the columns located at the boundaries may be misallocated. The script uses a base point to indicate the positions of obscured columns internally; when used in Python indexing, these positions are adjusted by subtracting one. To cover the boundaries, it is necessary to verify that columns 96 and 97 actually belong to different sections. This approach is more rigorous than simply adding up the lengths of individual sections. It’s possible for two sections to have correct lengths but still overlap with each other, thereby failing to cover certain areas.
-
-    #nexus
-    begin sets;
-      charset slow = 1-96;
-      charset fast = 97-240;
-    end;
+Number the columns from 1 to 240. The first region contains columns 1 through 96 and the second contains columns 97 through 240. If we number from zero instead, column 96 is now at position 95. With the right endpoint excluded, the intervals are $[0,96)$ and $[96,240)$. Check the two columns on either side of the boundary. Adding the two lengths alone will fail to reveal an overlap of one column accompanied by an omission elsewhere.
 
 #### Indexing retained columns
 
@@ -102,7 +93,7 @@ Let $m_i$ indicate whether original column $i$ was retained, and define $K(i)=\s
 
 #### Keeping coordinates synchronized
 
-If we first delete the columns that are available only for a single sample, and then delete that sample itself, the resulting set of retained samples will be different from that obtained by first deleting all samples and then evaluating the integrity of all columns. Therefore, statements like “deleting samples with high missing rates” must specify the respective thresholds, processing order, and whether iteration is necessary to achieve stability. For different genes, it’s also important to specify whether the denominator should be based on all samples or those genes that actually cover those samples. Our strict filtering method serves merely as a teaching tool. Removing all ten columns doesn’t necessarily be the most effective way of processing real data. Probability models can utilize a large amount of observed data. Blindly taking the intersection of these data will change the relative weights of different partitions.
+If we first delete the columns that are available only for a single sample, and then delete that sample itself, the resulting set of retained samples will be different from that obtained by first deleting all samples and then evaluating the integrity of all columns. Therefore, statements like “deleting samples with high missing rates” must specify the respective thresholds, processing order, and whether iteration is necessary to achieve stability. For different genes, it’s also important to specify whether the denominator should be based on all samples or those genes that actually cover those samples. Our strict filtering method serves merely as a teaching tool. Removing all ten columns doesn’t necessarily be the most effective way of processing real data. Probability models can use a large amount of observed data. Blindly taking the intersection of these data will change the relative weights of different partitions.
 
 ## Denominators under pairwise and complete deletion
 
@@ -136,11 +127,9 @@ MAFFT sorts homologous sequences into alignment formats. During visualization, i
 
 #### Fixed substitution parameters
 
-The file `quartet.fasta` in the source package has exactly the pattern table used in the four-tip example of Chapter 4. With the executable named `iqtree3`, the following example applies in the exercise directory.
+The four-leaf alignment in Chapter 4 gives a useful numerical control. We take the JC69 model as the common starting point.
 
-    iqtree3 -s quartet.fasta -m JC -seed 2026
-
-If the command name is `iqtree` or `iqtree2`, replace it with the actual command name. `-m JC` fixes the JC model for easier comparison with manual calculations. Open `.iqtree` to check the number of sequences, sites, models, and likelihood. Then open `.treefile` to verify there are no root splits and branch lengths. The software reoptimizes the parameters, and the optimal likelihood values should be consistent with those used in Chapter 4’s benchmark comparison examples.
+Check the sequence and site counts before comparing likelihoods. Distances in the estimated tree should be read in substitutions per site.
 
 #### An inequality for constrained and unconstrained likelihoods
 
@@ -148,7 +137,7 @@ Under the same data, stable JC model, logarithmic definition, and topology, the 
 
 #### Dual support and ModelFinder
 
-In alignments where sufficient information is available, models can be selected using `-m MFP`, `-B`, and `-alrt` based on official documentation. Super-fast bootstrap and SH-aLRT methods can also be utilized. Both types of support levels can exist at the same node simultaneously; however, the order of labels must be specified in the report. IQ-TREE 3 also introduces hybrid models, gene-level consistency factors, and site-level consistency factors, as well as simulation techniques \[Wong et al., 2026\] (see [Official tutorial](https://iqtree.github.io/doc/Tutorial)).
+Model selection and the assessment of branch support address separate questions. ModelFinder compares candidate models of change. The ultrafast bootstrap and the SH-aLRT yield two measures of support that may be printed beside one branch. Establish the order of the labels from the report before interpreting either value. Neither number is the probability that the model selected is correct.
 
 ## Branch length linkage and likelihood checks
 
@@ -174,13 +163,9 @@ The combined log-likelihood for the two-stage independent rate model is approxim
 
 ## Reviewing a `IQ-TREE` report
 
-The following commands are executed within the `moss_run` directory created by the script. The program name is written as `iqtree3`, following the convention used in IQ-TREE 3. Each command is written on a separate line. These commands correspond to options for fixed topology, fixed branch length, and site-specific likelihood functions. They have been verified according to the official documentation. The provided numerical values are based on a local Python implementation. The specific version of the external software and the actual logs should be recorded on the reader’s machine. The results of small-scale tests are not representative of the running times of search strategies across different trees on large datasets.
+First compare the two partitions on the same reference tree. Holding the lengths fixed separates a discrepancy in the likelihood from a difference in optimisation.
 
-    iqtree3 -s slow.fasta -m JC -te slow_subst.nwk -blfix -wsl --prefix sfix
-    iqtree3 -s fast.fasta -m JC -te fast_subst.nwk -blfix -wsl --prefix ffix
-    iqtree3 -s moss8.fasta -m JC -seed 2026 --prefix pooled
-
-The first two lines refer to the separate FASTA regions and their substitution trees. Each branch on the common time tree is multiplied by $0.014$ or $0.032$. The option `-te` fixes the topology, while `-blfix` also fixes lengths. Under stationary reversible JC69, suppressing the degree-two root or moving the computational root along one unrooted edge preserves the probability. The reference log likelihoods at the generating parameters are $-367.318707$ and $-816.821003$ for the slow and fast regions. Replacing these two inputs with `chronogram.nwk` in time units need not give the same result. In contrast, the third line searches freely over topology and branch lengths in the concatenated alignment to infer a shared substitution tree from the data.
+To express the branches of the common chronogram in substitutions per site, multiply each duration by $0.014$ for the slow region and by $0.032$ for the fast region. Keep both the topology and the resulting lengths fixed. Under a stationary, reversible JC69 model, suppressing the degree-two root or moving the computational root along an edge leaves the probability unchanged. The reference log likelihoods are $-367.318707$ and $-816.821003$, respectively. Using the original durations as branch lengths changes the model. A separate analysis estimates a shared tree and its lengths from the concatenated alignment.
 
 #### Reports, trees, logs and checkpoints
 
@@ -188,11 +173,9 @@ First, let’s look at the software version, actual commands, and termination in
 
 #### Partition definitions and merging
 
-For the original, uncompressed 240 columns, the following command can be used to learn how to fit the partitions according to the likelihood of the output partitions. In this example, the partition file is written only in the write section. If a more specific NEXUS model definition is used, it can be explicitly declared and confirmed in `charpartition`, thereby ensuring that the correct model is used in the report.
+A partitioned analysis of the 240 columns should account for each column once and only once.
 
-    iqtree3 -s moss8.fasta -p parts.nex -m JC -wpl --prefix parted
-
-`-p` A partitioning model where corresponding side lengths are proportional to each other. It shares the same topology and basic branch length pattern, allowing for differences in overall rates between partitions. `-wpl` The log-likelihood of partitions is calculated. Even though the partition rates are similar to those obtained using Python, the basic branch length can be adjusted based on data in this IQ-TREE analysis. In contrast, Python-based methods fix the branch length at all times. Therefore, the total likelihood and rate parameters have different scales. When reading the report in practice, it is necessary to check the partition name, number of columns, substitution model, relative rate, and the way edge lengths are associated with each other. One cannot simply assume that a file with the extension `part` fulfills the required model requirements. (See [IQ-TREE command documentation](https://iqtree.github.io/doc/Command-Reference))
+In a proportional branch length model the partitions share a topology and a pattern of lengths. One multiplier for each partition allows rates to differ. If the common lengths are also fitted, the result need not reproduce a calculation that holds all durations fixed. Check the number of columns, the model, the relative rate and the log likelihood of each partition before comparing the totals.
 
 #### Four checks for unexpected likelihoods
 
@@ -204,14 +187,7 @@ Under the same model and with the same observations, if the branch length is adj
 
 ## Checking topology and branch lengths in R
 
-Use `ape` below. The integer values representing side lengths in the code correspond to those in the Newick format used in this appendix. These values differ from the JC69 branch lengths mentioned in the alignment examples described in Chapter 4.
-
-    library(ape)
-    tr <- read.tree(text="((A:1,B:1):3,(C:1,D:1):3);")
-    stopifnot(Ntip(tr) == 4, is.ultrametric(tr))
-    path <- cophenetic.phylo(tr)
-    print(path[c("A","B"), c("B","C")])
-    print(sort(unname(branching.times(tr))))
+In this four-leaf tree the lengths are in whole units. They are quite independent of the fitted JC69 lengths in Chapter 4.
 
 The output should include $d(A,B)=2$, $d(A,C)=8$ and $d(B,C)=8$. Node ages before the present are ordered $(1,1,4)$. The units come from the input. Branch lengths measured in substitutions retain those units. The function `branching.times` is applied here to a contemporaneously sampled ultrametric tree. Direct application to a heterochronous tree would confound sample ages and branch lengths (see [ape manual](https://cran.r-project.org/package=ape)).
 
@@ -261,19 +237,7 @@ Two independent runs each retain 500 trees after burn-in. If 420 and 330 trees, 
 
 ## Checking heterochronous node heights in R
 
-The following R code assumes that the working directory has been set to `moss_run`, and that `ape` has been installed. The code is based on a real tree structure, and the numbers listed can be verified by adding up the branch lengths. These lines of R code were not executed during sessions where `ape` was used. The function `node.depth.edgelength` calculates the cumulative branch lengths or time durations, with units inherited from the input tree. `cophenetic.phylo` returns the tree-based distance matrix between samples. When calling “root distance” on an unrooted tree, the chosen root must also have biological significance.
-
-    library(ape)
-    tr <- read.tree("chronogram.nwk")
-    tips <- read.delim("tips.tsv", stringsAsFactors=FALSE)
-    stopifnot(!anyDuplicated(tr$tip.label))
-    ix <- match(tr$tip.label, tips$id)
-    stopifnot(!anyNA(ix), nrow(tips) == Ntip(tr))
-    droot <- node.depth.edgelength(tr)[seq_len(Ntip(tr))]
-    ages <- tips$age_before_present[ix]
-    stopifnot(max(abs(droot + ages - 8)) < 1e-9)
-    paths <- cophenetic.phylo(tr)
-    paths[c("Moss_A","Moss_G"),c("Moss_B","Moss_H")]
+For each tip of the dated moss tree, the path length from the root plus the age of the tip must be eight time units.
 
 The four values that need to be verified are $d_{AB}=4,\ d_{AH}=15.5,\ d_{GB}=16,\ d_{GH}=1.5$. The first four numbers, arranged in rows within the matrix, correspond to $(4,15.5)$ and $(16,1.5)$. If we only consider the distance from the root to the tips, then the total number of specimens is 8, with $H$ being 7.5. However, when considering the age of the samples, the total value becomes 8. This difference is sufficient to cause the simple simultaneous sampling method to return a negative result. If we want to determine the age of the $GH$ most common ancestor, it can be determined independently using $(d_{GH}+h_G+h_H)/2=(1.5+0+0.5)/2=1$. Reading the node directly through the average path from the tip will result in an underestimation of its age.
 
@@ -299,8 +263,6 @@ In this exercise, eight fictional moss specimens were used to create a dataset w
 
 Specimen identifiers run from `Moss_A` through `Moss_H`. The true root age is 8 and the two main clades each have age 5. The four sister pairs $AB,CD,EF,GH$ have ages $2,3,3,1$. Every specimen was sampled at time zero except $H$ at age 0.5. The illustrative time unit can be changed to millions of years provided rate units change accordingly. The slow section consists of 96 columns, with a rate of $0.014$ substitutions per site/time unit relative to the actual time. The fast section has 144 columns, with a rate of $0.032$ substitutions per site/time unit. Each site picks a base from a uniform root distribution, and then generates the final state along a fixed time tree using the JC69 transition probabilities. Therefore, this represents a teaching experiment where the topology is known, the duration is known, and it operates under a finite-length constraint.
 
-    python lab/tree_workflow.py --out moss_run
-
 The output directory contains files labeled `moss8.fasta`, `parts.nex`, `chronogram.nwk`, `tips.tsv`, and `complete_columns.tsv`. Additionally, there are two additional directories, each containing FASTA files and Newick files representing different substitution scales, useful for experiments involving fixed parameters. The original FASTA files start with a SHA-256 hash that begins with `d93a60f39bc8` and ends with `cd27b40f`. The script prints out the entire 64-bit hexadecimal value of these hashes. The hashing process is based on the specified ASCII content and line breaks. In terms of another line-breaking convention, although the character matrix remains the same, the file-level hashing will still change. When hashing inconsistencies occur, it’s necessary to distinguish between the byte identities and the biological input identities. It’s possible to retain the original file hashing, as well as a logical list of elements obtained by sorting according to certain criteria and converting all characters to uppercase.
 
 #### Raw data and derived files
@@ -309,7 +271,7 @@ FASTA provides the observed characters. The partition file determines which colu
 
 #### Verifying random seeds
 
-Running without the `–out` parameter only produces output. When the same directory is specified again, the script checks the existing files for any changes. If there are differences, it stops so that manual modifications can be preserved. Copying existing directories to a new location before making changes allows testing the impact of those changes. Do not assume that the script can successfully exit means there are no errors in the data. It’s necessary to manually verify the number of leaves, total length, boundary conditions, sparse positions, and the distance between known leaves. Using a fixed random seed ensures that the same results can be reproduced across implementations. If the random number generator is replaced manually, or the order in which tree nodes are visited is changed, the statistical model will still remain the same. However, the values generated in a single run using FASTA will be different.
+When the same calculation is repeated with the same inputs, all recorded values should agree to the stated precision.
 
 # Cross-software checks and reproducible archives
 
@@ -365,21 +327,10 @@ Details on partitioning and site-specific likelihoods can be found in [IQ-TREE c
 
 Try to have only the analysis results reported to another reader. If the recipient can only draw trees of the same color, but is unable to distinguish node labels and branch length units from the original report, then the reproduction process is still incomplete. For tools that require a web-based platform, it’s also important to keep track of the local output, the version of the service used, and the date of download.
 
-## Index of computational examples
+## Reproducible calculations
 
-Table C.2 lists all the Python and R scripts included with the textbook source code, along with their corresponding positions in the main text. All scripts use deterministic random seeds or publicly available benchmark datasets, allowing for direct execution of the text-based calculations from a local terminal.
+Each worked calculation has a separate record in the companion repository. For a comparison between implementations we need three items from the record. The alignment identifies the observations, the tree and the model define the calculation, and the expected distances or likelihoods provide the check. A match in the drawing alone settles very little.
 
-Along with the book, there are also calculation scripts, input data, and corresponding index tables for each section of the article.
-
-| Section                   | Files                                                         | Checks and requirements                                                                                                |
-|:--------------------------|:--------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------|
-| Chapter 1, tree sequences | `python3 lab/tree_sequence_lab.py`                            | Local trees from node and edge intervals and the duality of branch and site diversity (standard Python)                |
-| Chapter 4, worked example | `python3 quartet_lab.py` , `quartet.fasta`                    | Pattern compression, four-point distances, Fitch scores, JC69 likelihood and bootstrap on 40 columns (standard Python) |
-| Chapter 4, long branches  | `python3 lab/quartet_experiments.py`                          | All 16 binary patterns on four tips, the Felsenstein zone, KL divergence and heterotachy (standard Python)             |
-| Chapter 4, power          | `python3 lab/phylo_power.py`                                  | Four categories of 256 JC69 patterns, power, interval coverage and star trees (NumPy and SciPy)                        |
-| Chapter 7, allometry      | `Rscript lab/mammals_baseline.R` , `lab/mammals_validation.R` | `MASS::mammals` 62 mammals, log regression, smearing, Cook’s distance and paired holdouts (R and MASS)                 |
-| Chapter 9, finches        | `python3 lab/empirical_tree.py` , `lab/finch_*.tsv`           | A 14-species tree, LTT area, 1,001 four-tip subsets, PD, MPD and contrasts (standard Python)                           |
-| Appendix C, software      | `python3 lab/tree_workflow.py`                                | An eight-tip example, reversible coordinates and partitioned likelihood (standard Python)                              |
 
 # Software review questions and answers
 

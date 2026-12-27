@@ -1,5 +1,8 @@
 \chapter{Scales of pathogen evolution}
 \runhead{Scales of pathogen evolution}
+
+An infection may last a few days while its ancestors can be traced back over centuries. Between the two lies the history of a population within a host. A generation of gene copies, an interval between infections and a year of surveillance all describe time. The number printed beside a rate has little meaning until we have settled which of these clocks was used.
+
 \section{Genomes, copies and time units}
 
 When a paper states that a certain group “evolves rapidly,” there are at least three possible interpretations. It could mean that individual members of that group undergo more changes during a single replication process. It could also indicate that more generations are experienced over the same period of time. Finally, it could mean that more changes are preserved in the selected samples. When comparing RNA viruses, DNA viruses, bacteria, and parasitic eukaryotes, it’s necessary to standardize the objects and units of measurement.
@@ -8,7 +11,7 @@ When a paper states that a certain group “evolves rapidly,” there are at lea
 
 Two quantities describe different aspects of genetic change. The first is the intrinsic mutation rate $\mu$, the probability per nucleotide per replication cycle of a mismatch or an insertion or deletion (units abbreviated $\mathrm{s/n/c}$). It reflects the combined effects of polymerase fidelity, proofreading, host mismatch repair and nucleic acid editing. The second quantity is the long-term substitution rate $r$, the number of nucleotide substitutions fixed or accumulated per site per year at the population level. It depends on the mutation rate, replication generations per unit time, effective population size $N_e$ and the strength of natural selection [Holmes, 2009; Duffy, 2016].
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig092.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig092.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 11.1} The genome length, mutation rates, and substitution rates operate on different scales. The shaded areas, contour lines, and represented values in the figure are used to indicate the order of magnitude. These values should not be interpreted as critical values that are shared by all species.\end{minipage}\par\medskip
 
@@ -78,11 +81,20 @@ Changes that occur across different genetic backgrounds can increase or decrease
 
 \subsubsection*{Example 11.1. Equal marginal frequencies and different histories}
 
-There are four combinations of two binary markers, arranged in the order $00,01,10,11$. The frequency of marker A in group A is $(0.5,0,0,0.5)$, while that in group B is $(0.25,0.25,0.25,0.25)$. The frequency of the “1” marker in each individual is $0.5$. However, in group A, the frequency of $D=P(11)-P_1P_2$ is $0.25$, whereas in group B, it is 0. If only the frequency curves for individual sites are considered, this dependent structure is lost.
+There are four combinations of two binary markers, arranged in the order $00,\allowbreak 01,\allowbreak 10,\allowbreak 11$. The frequency of marker A in group A is $(0.5,\allowbreak 0,\allowbreak 0,\allowbreak 0.5)$, while that in group B is $(0.25,\allowbreak 0.25,\allowbreak 0.25,\allowbreak 0.25)$. The frequency of the “1” marker in each individual is $0.5$. However, in group A, the frequency of $D=P(11)-P_1P_2$ is $0.25$, whereas in group B, it is 0. If only the frequency curves for individual sites are considered, this dependent structure is lost.
 
 \paragraph*{Reading a traveling-wave model}
 
 The entire distribution is divided into groups based on a certain count $k$. The horizontal axis represents the categories, while the vertical axis shows the proportion of each category. If $\rho(k,t)=\phi(k-vt)$, the shape of the distribution remains approximately unchanged as it moves. The speed at which the center of the distribution moves is determined by $v$. This is a specific approximation. Random fluctuations in a few instances may affect the shape of the distribution’s edges. Therefore, using only the mean and variance generally cannot fully capture all aspects of the dynamics [Rouzine et al., 2003]. In a limited population, if the least critical individuals are randomly lost and cannot be restored through recombination or genetic exchange, then the classic scenario of Muller ratchet occurs.
+
+
+\subsection*{The contribution of one host}
+
+Suppose two hosts contribute 90 and 10 records. A neutral marker occurs in 18 of the first host's records and 8 of the second's. Drawing one record at random from the file gives a probability of $26/100$. Choosing a host at random and then a record within that host gives a different answer.
+
+\essayeq{\frac12\left(\frac{18}{90}+\frac{8}{10}\right)=0.50 .}
+
+If we ask instead whether the marker was observed at least once in each host, the result is two out of two. A change in the unit of sampling has given us 0.26, 0.50 and 1 from a single table. None can be converted into a proportion of infections in the wider community without information on how the two hosts came to be examined.
 
 \section{Genealogies within and between hosts}
 
@@ -124,7 +136,7 @@ Chapter 1 discussed the concept of ideal group sampling. What value should be us
 
 \subsubsection*{Example 11.4. Equal numbers of sources with unequal contributions}
 
-When the weights of the four sources equal $(1/4,1/4,1/4,1/4)$, $c=0.25$, $M_c=4$. If the values are changed to $(0.7,0.1,0.1,0.1)$, $c=0.52$, $M_c\simeq1.923$. This number does not have to be an integer; it represents the ideal number of copies required for each probability to occur.
+When the weights of the four sources equal $(1/4,1/4,1/4,1/4)$, $c=0.25$, $M_c=4$. If the values are changed to $(0.7,\allowbreak 0.1,\allowbreak 0.1,\allowbreak 0.1)$, $c=0.52$, $M_c\simeq1.923$. This number does not have to be an integer; it represents the ideal number of copies required for each probability to occur.
 
 This assumes independent draws of source labels. If the realized number of offspring $k_i$ per source is fixed, drawing two distinct offspring is sampling without replacement from a finite population. Write $K=\sum_i k_i$. The collision probability becomes $\sum_i k_i(k_i-1)/[K(K-1)]$. Distinguish prospective contribution weights from realized frequencies.
 

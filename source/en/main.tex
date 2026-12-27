@@ -1,33 +1,33 @@
-\documentclass[10pt,oneside,openany]{book}
-\usepackage[a4paper,top=18.5mm,bottom=18.5mm,left=16.5mm,right=16.5mm,headheight=15pt,headsep=5mm]{geometry}
+\documentclass[11pt,oneside,openany]{book}
+\usepackage[a4paper,top=21mm,bottom=21mm,left=27mm,right=27mm,headheight=15pt,headsep=5mm]{geometry}
 \usepackage{amsmath,amssymb,bm,fontspec,graphicx,xcolor,booktabs,fancyhdr,titlesec,tikz,enumitem,microtype,needspace,longtable,array}
 \setmainfont{Latin Modern Roman}
 \setsansfont{Latin Modern Sans}
 \setmonofont{Latin Modern Mono}
-\definecolor{ink}{HTML}{132F42}
-\definecolor{teal}{HTML}{006761}
-\definecolor{copper}{HTML}{984325}
-\definecolor{light}{HTML}{A9E0D5}
+\definecolor{ink}{HTML}{111111}
+\definecolor{teal}{HTML}{111111}
+\definecolor{copper}{HTML}{111111}
+\definecolor{light}{HTML}{B8B8B8}
 \usepackage[unicode,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Molecular Epidemiology of Pathogens: An Evolutionary Biology Approach (First Edition)},pdflang={en},pdfauthor={Xihao Cao, Gemini}]{hyperref}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{1.85pt plus .5pt}
-\renewcommand{\baselinestretch}{0.975}
+\renewcommand{\baselinestretch}{1.028}
 \setcounter{tocdepth}{1}
 \setcounter{secnumdepth}{1}
-\titleformat{\chapter}[display]{\sffamily\bfseries\color{ink}\raggedright\fontsize{28}{32}\selectfont}{\color{copper}\normalsize\MakeUppercase{\chaptertitlename}\ \thechapter}{6pt}{}
+\titleformat{\chapter}[display]{\bfseries\color{ink}\raggedright\fontsize{20}{24}\selectfont}{\color{copper}\normalsize\MakeUppercase{\chaptertitlename}\ \thechapter}{6pt}{}
 \titlespacing*{\chapter}{0pt}{-8pt}{16pt}
-\titleformat{\section}{\sffamily\Large\bfseries\color{teal}\raggedright}{\thesection}{.65em}{}
-\titleformat{\subsection}{\sffamily\large\bfseries\color{teal}\raggedright}{\thesubsection}{.5em}{}
-\newcommand{\origin}[1]{\par\nobreak\vspace{-4pt}{\color{copper}\sffamily\footnotesize #1\par}\nobreak}
+\titleformat{\section}{\Large\bfseries\color{teal}\raggedright}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}\raggedright}{\thesubsection}{.5em}{}
+\newcommand{\origin}[1]{\par\nobreak\vspace{-4pt}{\color{copper}\footnotesize #1\par}\nobreak}
 \newcommand{\eqline}[1]{\par\begingroup\centering\noindent\setbox0=\hbox{$\displaystyle #1$}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\box0}\else\box0\fi\par\endgroup}
 \newcommand{\runhead}[1]{\markboth{#1}{#1}}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{teal}\nouppercase{\leftmark}}
-\fancyhead[R]{\sffamily\footnotesize\color{ink}MOLECULAR EPIDEMIOLOGY}
-\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
-\fancyfoot[L]{\sffamily\footnotesize\color{copper}FIRST EDITION}
+\pagestyle{plain}\fancyhf{}
+\fancyhead[L]{\footnotesize\color{teal}\nouppercase{\leftmark}}
+\fancyhead[R]{\footnotesize\color{ink}MOLECULAR EPIDEMIOLOGY}
+\fancyfoot[C]{\thepage}
+\fancyfoot[L]{\footnotesize\color{copper}FIRST EDITION}
 \renewcommand{\headrulewidth}{.3pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 \raggedbottom
 \emergencystretch=5em
 \clubpenalty=8000\widowpenalty=8000
@@ -35,7 +35,7 @@
 \newlength{\tabwidth}
 \newcommand{\cellmath}[1]{\begingroup\setbox0=\hbox{$#1$}\ifdim\wd0>.95\linewidth\resizebox{.95\linewidth}{!}{\box0}\else\box0\fi\endgroup}
 \newcommand{\cellcode}[1]{\begingroup\setbox0=\hbox{\texttt{#1}}\ifdim\wd0>.95\linewidth\resizebox{.95\linewidth}{!}{\box0}\else\box0\fi\endgroup}
-\titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{copper}\raggedright}{}{0pt}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{copper}\raggedright}{}{0pt}{}
 \titleformat{\paragraph}[block]{\normalsize\bfseries\color{ink}\raggedright}{}{0pt}{}
 \titlespacing*{\section}{0pt}{10pt plus 2pt}{4pt}
 \titlespacing*{\subsection}{0pt}{7pt plus 2pt}{3pt}
@@ -66,12 +66,25 @@ China Agricultural University\par}
 \vspace*{.147\paperheight}
 \end{titlepage}
 }
+
+\usepackage{needspace}
+\newcommand{\essayeq}[1]{\par\begingroup\centering\noindent\setbox0=\hbox{$\displaystyle #1$}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\box0}\else\box0\fi\par\endgroup}
+\newcommand{\storyimage}[3]{\par\addvspace{7pt}\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth,height=0.43\textheight,keepaspectratio]{../plates/#1}\par\smallskip\small\raggedright #3\end{minipage}\par\addvspace{8pt}}
+\newcommand{\sidetitle}[1]{\par\Needspace{4\baselineskip}\addvspace{6pt}\noindent\textbf{#1}\par\nobreak}
+\newcommand{\sourcesub}[1]{\par\begingroup\small\raggedright\hangindent=1.3em\hangafter=1 #1\par\endgroup}
+\clubpenalty=8000\widowpenalty=8000
+\hypersetup{linkcolor=black,citecolor=black,urlcolor=black}
+
 \begin{document}
 \frontmatter
+\hypersetup{pageanchor=false}
 \coverpage
-\color{ink}
+\hypersetup{pageanchor=true}
+\color{black}
 \begingroup\small\setlength{\parskip}{0pt}\renewcommand{\baselinestretch}{1.0}\selectfont\tableofcontents\endgroup
 \mainmatter
+\input{chapters/history}
+\input{chapters/pathogens}
 \input{chapters/biology}
 \input{chapters/mathematics}
 \part{Theory and methods}

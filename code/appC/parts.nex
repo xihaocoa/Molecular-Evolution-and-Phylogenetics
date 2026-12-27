@@ -1,0 +1,5 @@
+#nexus
+begin sets;
+  charset slow = 1-96;
+  charset fast = 97-240;
+end;

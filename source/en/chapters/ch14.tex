@@ -1,5 +1,8 @@
 \chapter{Recombination and reassortment}
 \runhead{Recombination and reassortment}
+
+We may draw a family tree for a piece of a genome. Whether that same drawing will do for another piece is an empirical question. Let four specimens be represented in two regions. In one drawing $A$ and $B$ form a pair. In the other $A$ is next to $C$ on the page. Before discussing the biology it is worth deciding whether the two drawings really disagree.
+
 \section{Histories of different genomic regions}
 
 \subsection*{Two units of inheritance}
@@ -33,6 +36,13 @@ Common topology total & \cellmath{-185} & \cellmath{-199} & \cellmath{+14} \\[2p
 
 The overall preference is for $T_A$, but the second segment prefers $T_B$. If both segments are allowed to use the optimal topology, then the total value would be $-177$. Increasing the degree of freedom can improve the maximum likelihood, but it’s not appropriate to simply declare that a certain event has occurred based on this improvement alone. When using the same branch length parameter across different segments, the individual optimal values for each segment cannot be directly added together.
 
+
+\subsection*{Three readings of a disagreement}
+
+If the second drawing also contains the split $AB\mid CD$, we have merely rotated a branch. If it contains a star, the drawing leaves the split unresolved. If it contains $AC\mid BD$, the two resolved splits are incompatible on a single unrooted four-leaf tree. Only the last of these three comparisons gives us a topological conflict.
+
+Even then, one inferred split could be wrong. An unresolved edge, an incorrect match between specimen identifiers and a genuine difference in ancestry have quite different meanings. In particular, one conflict between estimated trees cannot be entered in a results table as one observed reassortment event. The number of historical events depends on the history assumed between the observations.
+
 \section{Interpreting local differences}
 
 \subsection*{Distance, similarity and topology}
@@ -64,7 +74,7 @@ Rotating nodes in a tanglegram can remove crossings without changing splits. Sub
 
 In Bayesian tree summaries, “maximum clade credibility” refers to the credibility of the most significant branching structure. In comparing historical documents, a “maximally compatible clade” refers to groups of species that cannot be further divided under defined compatibility rules. When reading a paper, it’s important to understand the full term used. The former term describes a group of trees as a whole, while the latter describes the parts that can be jointly explained among multiple input trees [Barrat-Charlaix et al., 2022].
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig099.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig099.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 14.1} There are two ways of representing network models and tree-based conflicts. When looking back in time, a sample can have different ancestral paths in different regions. It’s important to distinguish between the inferred objects in the graph and the actual characters observed in the samples.\end{minipage}\par\medskip
 
@@ -122,7 +132,7 @@ When there are $m$ trees in total, the distance matrix consists of $m(m-1)/2$ un
 
 \subsubsection*{Example 14.2. One difference counted three times}
 
-Suppose there are four rooted four-leaf plants. The first three of them support the value $AB\mid CD$, while the fourth supports the value $AC\mid BD$. The six RF distances are arranged in the order $12,13,14,23,24,34$, and the resulting sequence is $0,0,2,0,2,2$. All three non-zero values are related to the fourth plant. Even if these plants are all observed accurately, these three comparisons still do not reveal any three independent historical events.
+Suppose there are four rooted four-leaf plants. The first three of them support the value $AB\mid CD$, while the fourth supports the value $AC\mid BD$. The six RF distances are arranged in the order $12,\allowbreak 13,\allowbreak 14,\allowbreak 23,\allowbreak 24,\allowbreak 34$, and the resulting sequence is $0,\allowbreak 0,\allowbreak 2,\allowbreak 0,\allowbreak 2,\allowbreak 2$. All three non-zero values are related to the fourth plant. Even if these plants are all observed accurately, these three comparisons still do not reveal any three independent historical events.
 
 \subsection*{Pooling before or after comparison}
 

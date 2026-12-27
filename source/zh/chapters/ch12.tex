@@ -1,6 +1,8 @@
 \chapter{病原体系统发育动力学与演化分析方法}
 \label{ch:surveillance}
-快速演化的 RNA 与单链 DNA 病毒及部分细菌病原体具有极高的核苷酸替换速率（通常为 $10^{-4}$--$10^{-2}$ 替换/位点/年），使得病原体基因组突变积累的时间尺度与群体流行病学传播动力学及宿主免疫选择处于同一日历时间量级。\citet{grenfell2004unifying} 据此提出	extbf{系统发育动力学（phylodynamics）}理论框架，旨在从异时采样的病原体序列时间树中定量反演有效感染规模、有效再生数 $R_e(t)$、跨区域引入频次及变异株竞争优势 \citep{volz2009phylodynamics,frost2010viral,stadler2013birth}。然而，公共卫生基因组监测数据极少满足经典统计学的简单随机抽样前提：重症住院病例、聚集性暴发调查或口岸输入病例往往具有显著更高的测序送检概率，近期采样记录普遍受到测序与归档报告延迟（reporting delay）导致的右截断扭曲，且宿主内多态性与未采样中间感染者使得“基因树内部节点分叉顺序”并不等价于“个体间谁传染谁的有向传播链” \citep{didelot2014bayesian,romeroseverson2014timing,villabona2020phylogenetic}。本章将抽样设计分母、流行病学登记基线与时间树概率模型显式联立，确立经得起审计的病原体基因组推断规范。
+
+\nocite{grenfell2004unifying,volz2009phylodynamics,frost2010viral,stadler2013birth,didelot2014bayesian,romeroseverson2014timing,villabona2020phylogenetic}
+设想两家供水公司交给斯诺的只有发生过死亡的住址，很容易看出这时的比较会遇到什么困难。今天的序列数据库有时就像这样一张名单。它对收到的每份标本可以记得极其详尽，却很少告诉我们究竟有多少人或动物从未送来标本。
 
 \section{基因组监测层级、送检偏倚与缺失锐界}
 病原体基因组流行病学（genomic epidemiology）旨在利用临床、动物或环境监测测序数据实时追踪变异株流行态势与传播动力学 \citep{grenfell2004unifying,grubaugh2019tracking}。然而，从社区真实感染人群、就诊确诊登记病例到最终扩增测序成功的基因组库，每一层漏斗筛选均受检测能力、哨点医院布局及样本病毒载量的强烈非随机调制。本节建立监测数据的多级目标总体与分母核算体系，推导消除地区送检配比漂移的直接标准化与逆概率加权（IPW）估计量，构造针对分型失败缺失记录的无假设 Manski 识别锐界区间 \citep{manski2003partial}，并阐明为何相对占比上升不能直接推断绝对发病率增长及负对照偏差诊断方法。
@@ -153,6 +155,13 @@ p_u=\frac{k p_s}{1-p_s+k p_s}.
 \begin{example}[非因果时间平移负对照排查季节趋势混杂算例]
 假设周报中第六周的谱系占比上升，而独立基线在第七周才有变化。可在事前预定的若干不可能有因果解释的时间偏移上重复计算同一关联，用作排查季节趋势与周期性同步的诊断。如果各偏移都很高，说明两序列共享缓慢趋势，单个峰值位置难以解释为领先一周。若只测试能产生最大相关的偏移，最大值的参照也应在每次模拟或置换中重复相同搜索。时间序列的自相关要求保留合适的时间块。随意打散每周值会破坏同一季节内的依赖。负对照显示异常能削弱一个简单解释，负对照未见异常也不能证明所有潜在偏倚都消失。
 \end{example}
+
+
+\subsection*{两个地区都没有变化时的上升}
+
+甲地某谱系占当地记录的十分之一，乙地占十分之七。四月两地分别贡献 80 条和 20 条记录，五月分别贡献 20 条和 80 条。因此，这个谱系两个月的记录数分别为 $8+14=22$ 和 $2+56=58$。合并曲线上升了 36 个百分点。
+
+若以两个地区各占一半的群体作标准，两个月均得 $0.5(0.1)+0.5(0.7)=0.4$。这次标准化说明了构成变化的作用。两个地区各占一半是否符合真实群体，还得查阅其他资料。各地总数、送检原因以及从送检到登记之间的延迟，都值得随图交代。
 
 \section{报告延迟截断、整群方差与清单整合}
 在疫情实时研判时点上，从标本采集、实验室湿实验建库测序到序列上传入库往往存在数天至数周的报告延迟（reporting delay），导致近期采样窗口呈现系统性右截断（right truncation）——若对不同平均延迟的监测渠道直接按采样日汇总，极易在近端制造虚假的变异株更替拐点。本节建立二维采样-报告延迟三角表与即时预测（nowcasting）逆截断校正方程，推导家庭或聚集性暴发整群抽样（cluster sampling）下组内相关系数（ICC）引起的设计效应（design effect）与有效样本量折减，以及多源流行病学清单去重合并与周期抽样混叠核查准则。
@@ -342,7 +351,7 @@ Karcher 等（2016）讨论采样强度与有效大小动态相关时的后果�
 \end{enumerate}
 
 \section{实时突变注释树与监测报告准则}
-面对全球数万至上千万条病原体基因组的近实时暴发追踪需求，传统简约增量树缺乏贝叶斯时间与速率不确定性量化，而基于 Felsenstein 剪枝的传统 MCMC 又受困于 $\mathcal{O}(NL)$ 算力瓶颈。本节系统阐述基于简约突变注释树（MAT）的超快实时样本放置引擎 \texttt{UShER} \citep{turakhia2021usher}，深入推导在此基础上通过引入带连续时间戳的显式突变注释树（EMAT）数据增强、将完整贝叶斯系统发育动力学采样提速百至千倍并扩展至十万基因组量级的 \texttt{Delphy} 精确泊松重构框架 \citep{varilly2026delphy}，最后汇总基因组监测公报证据审计清单与全章模型选型总表。
+面对全球数万至上千万条病原体基因组的近实时暴发追踪需求，传统简约增量树缺乏贝叶斯时间与速率不确定性量化，而基于 Felsenstein 剪枝的传统 MCMC 又受困于 $\mathcal{O}(NL)$ 算力瓶颈。本节讨论基于简约突变注释树（MAT）的超快实时样本放置引擎 \texttt{UShER} \citep{turakhia2021usher}，深入推导在此基础上通过引入带连续时间戳的显式突变注释树（EMAT）数据增强、将完整贝叶斯系统发育动力学采样提速百至千倍并扩展至十万基因组量级的 \texttt{Delphy} 精确泊松重构框架 \citep{varilly2026delphy}，最后汇总基因组监测公报证据审计清单与全章模型选型总表。
 
 \subsection{实时突变注释树与版本回溯}
 Nextstrain 将数据整理、分析结果与时间地理浏览联系起来。UShER 研究了把新样本放在既有树上的方法。增量更新节省计算量。既有树的不确定性也会传递至新样本。当多个位置并列最优，若界面只显示一处，就应在图注注明。一棵动态更新的树，需要同时保存数据截点、最晚采样日、树版本和命名版本。同一季度的两份快照可能因历史样本回补、分类调整或骨架树改变而不同。2026 年 Nextstrain 平台论文给出了跨病原体自动更新公开分析的实例。
@@ -364,10 +373,13 @@ p_{\rm mix}=\frac{w_1p_1+w_2p_2}{w_1+w_2}.
 \begin{definition}[显式突变注释树（EMAT）与连续时间增强泊松似然 \citep{varilly2026delphy}]
 一棵显式突变注释树由四元组 $\mathcal{E} = (\mathcal{T},\,\bm{t},\,\mathcal{M},\,\mathcal{I}_{\mathrm{miss}})$ 唯一界定：其中 $(\mathcal{T},\bm{t})$ 为带显式日历节点时间 $t_u$ 的有根二叉树拓扑，$\mathcal{I}_{\mathrm{miss}}$ 显式记录每个缺失或测序未覆盖基因组区段在树上的精确遮蔽子树范围，而 $\mathcal{M}=\{(e_m,\,s_m,\,a_m\to b_m,\,t_m)\}_{m=1}^{|\mathcal{M}|}$ 为沿树枝显式发生并带有精确发生时刻 $t_m$、位点坐标 $s_m$ 与碱基跳变 $a_m\to b_m$ 的突变事件集合（给定根节点祖先序列 $\bm{x}_{\mathrm{root}}$ 与 $\mathcal{M}$ 后，全树任意位置 $\tau$ 与位点 $s$ 的碱基状态 $x_s(\tau)$ 即被确定性唯一诱导且与全部未遮蔽叶端观测严格一致）。在位点相对速率 $\nu_s$ 与瞬时生成矩阵 $\mathbf{Q}(t)$ 下，完整增强演化路径 $(\bm{x}_{\mathrm{root}},\mathcal{M})$ 的精确联合似然退化为简洁的非齐次泊松点过程密度：
 \begin{equation}
+\begin{split}
   p(\bm{x}_{\mathrm{root}}, \mathcal{M} \mid \mathcal{T}, \bm{t}, \mathbf{Q}, \bm{\nu})
-  = \left(\prod_{s=1}^{L} \pi_{x_{\mathrm{root},s}}\right)
-    \exp\!\left(-\sum_{s=1}^{L} \nu_s \int_{\mathcal{T}_{\mathrm{obs}}(s)} \bigl|q_{x_s(\tau),\,x_s(\tau)}(\tau)\bigr|\,\mathrm{d}\tau\right)
+  &= \left(\prod_{s=1}^{L} \pi_{x_{\mathrm{root},s}}\right)
+    \\
+    &\quad {}\times\exp\!\left(-\sum_{s=1}^{L} \nu_s \int_{\mathcal{T}_{\mathrm{obs}}(s)} \bigl|q_{x_s(\tau),\,x_s(\tau)}(\tau)\bigr|\,\mathrm{d}\tau\right)
     \prod_{m \in \mathcal{M}} \nu_{s_m}\, q_{a_m,\,b_m}(t_m),
+\end{split}
 \end{equation}
 其中 $\mathcal{T}_{\mathrm{obs}}(s) = \mathcal{T} \setminus \mathcal{I}_{\mathrm{miss}}(s)$ 为位点 $s$ 非缺失的可观测有效树区域。
 \end{definition}

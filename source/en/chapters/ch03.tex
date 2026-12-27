@@ -1,6 +1,9 @@
 \chapter{Trees and ancestral states}
 \runhead{Trees and ancestral states}
-A phylogenetic tree is a mathematical model that represents the evolutionary relationships between biological taxonomic units — such as species, populations, or homologous gene copies — and their common ancestors [Semple and Steel, 2003; Felsenstein, 2004; Baum et al., 2005]. In empirical literature, a tree diagram typically represents three distinct types of mathematical quantities: the discrete topological relationships determined by the edge splitting structure; the continuous branching lengths, measured in terms of the expected number of substitutions per site or calendar time; and the sampling support or posterior probabilities indicated at the internal nodes or branches. Many biological misinterpretations occur due to the failure to distinguish clearly between the topological invariants of trees and the metrics used to describe their structure [Gregory, 2008; Heled and Bouckaert, 2013]. For example, determining genetic relationships based on the vertical arrangement of leaves, confusing the age of the crown with the time of stem differentiation, or mistakenly treating certain intervals as unconditional distributions in the abstract topology. This chapter presents a rigorous framework for representing phylogenetic trees using graph theory, determining root transformations, and generating posterior statistical summaries. This framework relies on a five-classification unit benchmark tree, where all parameters are known. The tip labels correspond to $A,B,C,D$, while the outgroup labels correspond to $O$.
+
+On the first tree that I draw for a class, let the names at the tips be $A,B,C,D$. Exchange the positions of $A$ and $B$ by turning a fork of the tree. If we have really turned the fork, every edge still joins the same two vertices. The eye notices the alteration at once. A calculation of the length of the path from $A$ to $C$ cannot detect it.
+
+We shall use this small example to separate three properties of a tree. The connections tell us which groups can be separated by cutting an edge. The lengths tell us how much change is attributed to the paths. A root, when justified, gives the paths a direction in time.
 
 \section{Graphs, clades and Newick syntax}
 
@@ -36,7 +39,7 @@ In the most common type of rooted binary trees, each internal node has exactly t
 
 In a rooted tree, if one must pass through node $v$ to reach tip $i$, then $v$ is considered the ancestor of $i$. All common ancestors of $i,j$ lie on a single ordered path. Among these ancestors, the one closest to the root is referred to as the nearest common ancestor, denoted as $\mathrm{MRCA}(i,j)$. In this example, the root $r$ divides into outer nodes O and inner nodes $x$. Node $x$ further divides into nodes $u$ (A, B) and $v$ (C, D). The horizontal axis represents time, with the root moment being 0. All terminals have a moment of 6.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig020.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig020.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.1} The five-leaf teaching time tree. The horizontal lines represent the duration of time, while the vertical lines indicate the branching points where subsequent generations are spaced apart for easier identification. The four internal nodes are marked with the number $r,x,u,v$.\end{minipage}\par\medskip
 
@@ -64,42 +67,33 @@ If a node directly connects to three or more sub-branches, then this situation i
 
 Figure 3.2 visually illustrates the equivalence of rotating internal nodes: The drawing of the left and right subtrees around any internal node is simply ordered differently, with no changes to the planar embedding order. This does not affect any rooted tree structures or relationships between nodes.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig023.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig023.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.2} Internal rotations and rooted topology. The two panels show the same rooted five-tip tree before and after rotation. Neighboring labels can change in the vertical order, yet the descendant set at each internal node $u,v,m$ and the depth of each pair’s common ancestor remain invariant.\end{minipage}\par\medskip
 
 To clearly define the criteria for defining taxa in systematics and comparative genomics, Figure 3.3 uses the phylogenetic tree of five species from the vertebrate amnion class as a specific biological example. It compares the rules for including ancestors of various taxa: clades (those belonging to the Archosauria), paraphyletic groups (traditional reptiles excluding birds), and polyphyletic groups (those combining mammals and birds based on endothermy). Only clades fully correspond to a single natural lineage throughout evolution.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig024.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig024.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.3} Examples of clades, monophyletic groups, and polyphyletic groups within a rooted phylogenetic tree are analyzed. Based on comparisons of rooted trees of amniphian animals consisting of humans, mice, lizards, crocodiles, and sparrows, the methods for defining these three taxonomic units are determined. (a) Clade (monophyletic group): This represents the most recent common ancestor of all archosaurs, including crocodiles and sparrows (as representatives of birds), along with all their descendants. (b) Paraphyletic group: The traditionally defined “Reptilia” includes the common ancestor of lizards and crocodiles (marked with a solid circle). However, the lineage of birds, including sparrows, which evolved from this common ancestor, is artificially excluded from this group. (c) A polyphyletic group. Classifying mammals (human and mouse) together with birds (sparrow) by homeothermy combines two distantly related lineages in which this phenotype evolved independently. It excludes their deeper amniote common ancestor, shown by the open circle.\end{minipage}\par\medskip
 
 \subsection*{Newick syntax}
 
-Newick represents the subtree list of a node using parentheses, with different subtrees of the same node separated by commas. The name of the internal node can be written after the right parenthesis of a subtree. The number following the colon typically indicates the branch length from that node to its parent node. A tree is terminated by a semicolon. The encoding used in Figure 3.1 can be expressed as follows:
+In a Newick record each pair of parentheses encloses descendants of a common node. A colon separates a label from the length of the edge leading to its parent. Consider two pairs of leaves, A and B below node $u$, and C and D below node $v$. The two pairs join at $x$ and the remaining leaf O joins at the root.
 
-\begingroup\small
-\begin{verbatim}
-(((A:3,B:3)u:2,(C:2,D:2)v:3)x:1,O:6)r;
-\end{verbatim}
-\endgroup
 
-Looking at the innermost layer, \texttt{(A:3,B:3)u:2} indicates that A and B are each three time units away from $u$, while $u$ is two units away from its parent $x$. The entire row lacks any indication of units or a root date; this information must be obtained from elsewhere in the document. It should not be assumed that all numbers are years simply because they are integers. There are no branches pointing upward after the root name \texttt{r} – this is consistent with the fact that no branches are considered in this example.
+
+A and B each lie three units from $u$, which lies two units from $x$. The record alone supplies neither physical units nor a date for the root.
 
 \subsubsection*{Example 3.1 Reading lengths and support from a Newick string}
 
 Scan from left to right. When encountering a left parenthesis, a new branch point is created that is not yet closed. When encountering a leaf name, that leaf is attached to the current branch point. When encountering a comma, the process moves to the next subtree under the same parent node. When encountering a right parenthesis, the set of subtrees is completed, and the group name along with the branch length is read. The internal label \texttt{95} can represent a node numbered 95, or it can be designated as a bootstrap support level by some tool. The Newick syntax itself does not specify any statistical significance associated with this number. Furthermore, it is not possible to distinguish between $0.95$ and $95\%$ based solely on the value of this number.
 
-The following two lines describe the same set of tags, identical tree lengths, and a rooted topology. Comparing each item individually reveals that the non-trivial descendant sets and their corresponding branch lengths are indeed the same.
+Exchange the order of the two descendants at each fork. The written record now begins with O. The descendant sets and their branch lengths are unchanged.
 
-\begingroup\small
-\begin{verbatim}
-(((A:3,B:3)u:2,(C:2,D:2)v:3)x:1,O:6)r;
-(O:6,((D:2,C:2)v:3,(B:3,A:3)u:2)x:1)r;
-\end{verbatim}
-\endgroup
 
-There is also a potential issue with the appearance of the root in the file. Many programs begin by selecting three adjacent subtrees from an arbitrary internal node in order to represent an unrooted tree. This node merely serves as the starting point for recursive text processing. If the root corresponds to outgroups, clocks, or fossil constraints, this information must be determined from metadata, file format annotations, or research methods. The Newick format used by PHYLIP provides conventions for punctuation, spacing, and reference names.
+
+There is also a potential issue with the appearance of the root in the file. Many programs begin by selecting three adjacent subtrees from an arbitrary internal node to represent an unrooted tree. This node merely serves as the starting point for recursive text processing. If the root corresponds to outgroups, clocks, or fossil constraints, this information must be determined from metadata, file format annotations, or research methods. The Newick format used by PHYLIP provides conventions for punctuation, spacing, and reference names.
 
 \subsection*{Gene trees and species trees}
 
@@ -174,7 +168,7 @@ There is an internal branch between $A,B$ and $C,D$, with a length of $e$. The l
 
 \subsubsection*{Example 3.2 Least-squares inference from noisy quartet distances}
 
-Record a hypothetical set of distances in order $AB,CD,AC,BD,AD,BC$ as $4,4,8,9,10,8$. The three sums are $8,17,18$. In a simplified fit with a fixed split and equal weights for the sums, set the shared prediction for the two larger sums to their mean $17.5$. This gives $e=(17.5-8)/2=4.75$. The data suggest $AB\mid CD$ and exhibit a measurable departure from the four-point condition. Unequal variances or correlations among the six distances affect the least squares weights and uncertainty. All six distances come from the same four specimens and share branches and sites. It is not appropriate to assume that the errors in the six measurements are independent of each other, and then to assign seemingly precise ranges to the branch lengths. In practice, it is better to re-evaluate the appropriate sites or genetic regions, and repeat the entire process of calculating differences, adjusting distances, and fitting trees.
+Record a hypothetical set of distances in order $AB,CD,AC,BD,AD,BC$ as $4,\allowbreak 4,\allowbreak 8,\allowbreak 9,\allowbreak 10,\allowbreak 8$. The three sums are $8,17,18$. In a simplified fit with a fixed split and equal weights for the sums, set the shared prediction for the two larger sums to their mean $17.5$. This gives $e=(17.5-8)/2=4.75$. The data suggest $AB\mid CD$ and exhibit a measurable departure from the four-point condition. Unequal variances or correlations among the six distances affect the least squares weights and uncertainty. All six distances come from the same four specimens and share branches and sites. It is not appropriate to assume that the errors in the six measurements are independent of each other, and then to assign seemingly precise ranges to the branch lengths. In practice, it is better to re-evaluate the appropriate sites or genetic regions, and repeat the entire process of calculating differences, adjusting distances, and fitting trees.
 
 \paragraph*{Finding pendant lengths from three tips}
 
@@ -186,7 +180,7 @@ For any third leaf $C$, if $A,B$ represents a pair of cherries, and $d_{AC}-d_{B
 
 A edge of an undirected tree can divide the tree into two subsets of leaves, for example, $AB\mid CDO$. This results in a non-directional division of the tree. If the root is moved to a different edge, many pairwise distances and the structure of the tree remains unchanged. However, the subsets of leaves that form branches under a rooted context may change. Taking the four-leaf undirected tree $AB\mid CD$ as an example, if the root is moved to the edge leading to A, the rooted form becomes $(A,(B,(C,D)))$. If the root is moved to the edge leading to C, then the rooted form becomes $(C,(D,(A,B)))$. At this point, there are different opinions regarding whether C and D form a mutually exclusive rooted subtree.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig021.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig021.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.4} There are two candidate root positions on the four-leafed plant without roots. When the roots are moved, the total length of the original edges remains unchanged; the distances between all pairs of nodes remain the same. The root-related ternary relationships change with the change of root positions.\end{minipage}\par\medskip
 
@@ -196,7 +190,7 @@ When independent evidence supports the conclusion that O lies outside the within
 
 \paragraph*{The midpoint rule}
 
-Find the pair of leaves that are the farthest apart from each other on the tree. Place the root at the midpoint along their path. If all leaves are sampled at approximately the same molecular rate of evolution, then the distances from the root to each tip will be similar. This geometric operation can sometimes restore reasonable directions. Long-lived branches may also arise from high substitution rates; therefore, treating the midpoint as an independent chronological indicator would lead to an overestimation of the amount of information available. When using a standard stationary reversible substitution model, fitting the data based solely on undated sequences usually fails to provide a reliable determination of the root. The molecular clock, foreign groups, and irreversible models utilize different sources of information.
+Find the pair of leaves that are the farthest apart from each other on the tree. Place the root at the midpoint along their path. If all leaves are sampled at approximately the same molecular rate of evolution, then the distances from the root to each tip will be similar. This geometric operation can sometimes restore reasonable directions. Long-lived branches may also arise from high substitution rates; therefore, treating the midpoint as an independent chronological indicator would lead to an overestimation of the amount of information available. When using a standard stationary reversible substitution model, fitting the data based solely on undated sequences usually fails to provide a reliable determination of the root. The molecular clock, foreign groups, and irreversible models use different sources of information.
 
 \subsection*{Rerooting and monophyly}
 
@@ -220,7 +214,7 @@ If certain $i,j$'s $\pi_iP_{ij}(t)$ do not equal $\pi_jP_{ji}(t)$, moving the ro
 
 Figure 3.5 illustrates the geometric principles behind the rerooting and redistribution of roots in an undirected tree structure. Changing the position of the root on the undirected skeleton does not affect the additive distance between any two leaves, nor does it alter the splitting of undirected edges. However, it directly influences the assignment of roots to individual components and the determination of their evolutionary polarity.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig025.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig025.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.5} The rerooting operation for rooted trees preserves the splitting of unrooted edges and the pairing of path distances. (a) The primate four-species rooted tree, derived from the time-reversible substitution model, exhibits a unique, non-trivial internal edge splitting pattern $\{\text{human},\text{chimpanzee}\}\mid\{\text{gorilla},\text{macaque}\}$. (b) By inserting the external branches containing closely related macaques at the roots of the tree (point 1), the original edge lengths are split into the sum of the lengths on both sides of the root ($0.020+0.025=0.045$) Thus, a correct sister group hierarchy between humans, chimpanzees, and gorillas can be established. (c) Incorrectly placing the root on the terminal branch leading to the chimpanzee (point 2) leaves all six pairwise path distances and all unrooted splits unchanged. It changes the rooted clades and the direction of ancestor–descendant relationships.\end{minipage}\par\medskip
 
@@ -241,6 +235,11 @@ When four copies of a species are derived from the same local population, the sa
 \paragraph*{Why a tree is not a ladder of progress}
 
 At the moment of true divergence between two species $T_s$, a pair of alleles originating from different species typically still represents two independent ancestral lines. In the simplified scenario where there is no hybridization and the ancestral population maintains a constant diploid size $N_e$, it is necessary to wait for $2N_e$ generations after returning to the more ancient ancestral population before coalescence can occur. Therefore, the age of gene divergence cannot be directly used as an unbiased estimate of the time of species divergence. $E[T_g]=T_s+2N_e$ generations are not enough time to achieve this. With four-year generations and $N_e=25{,}000$, the additional expected time is $0.20$ million years. Independent loci help estimate this distribution. Subdividing one fully linked region into many windows does not create independent genealogies. Before comparing dates, identify which level of divergence each describes.
+
+
+\subsection*{Dating an ancestor from the position of a root}
+
+Let the distance between two leaves be 10 units. A root placed three units from the first leaf leaves seven for the second. Moving the root two units towards the second makes both paths five units long. In both drawings the leaf distance is 10. Only in the second drawing would a strict clock with contemporaneous samples be compatible with these two lengths. Even then we need to know what a unit means before writing a calendar year beside the root.
 
 \section{Crown ages, stems and posterior trees}
 
@@ -290,13 +289,13 @@ By extracting the minimum and maximum years for each of the two nodes, and then 
 
 Beginners often confuse the dimension of the length of branches when interpreting the literature tree diagram. Figure 3.6 shows the same primate rooted topology as both a pure topological branching diagram, a substitution distance tree, and a chronogram. The substitution distance tree uses the cumulative molecular evolution of horizontal length measurements (substitution/site) to determine the rate of progression of different branches. As a result, the branches with faster rates protrude to the right. The chronogram, on the other hand, converts the horizontal axis into absolute or relative physical time through the use of molecular clocks and chronological calibration. This ensures that the leaves of species living in the same period are perfectly aligned, thereby allowing for the precise determination of the branching points at each internal node.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig026.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig026.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.6} Comparison of topological branching diagrams, molecular substitution trees, and time trees under the same rooted topology. Using four primate species — humans, chimpanzees, gorillas, and macaques — as examples, the horizontal axes of these three common tree diagrams are used to represent different evolutionary relationships. (a) Pure topological branching diagrams: The branching levels serve only for hierarchical arrangement purposes and do not represent evolutionary measures. They merely indicate nested monofunctional relationships between species. (b) Molecular substitution phylogeny: The horizontal branch length is proportional to the expected number of nucleotide substitutions per site. For example, the total length of the path between humans and chimpanzees is $0.039$ substitutions/site. Due to the different rates of evolution among various lineages, the tips of modern species do not align along the same vertical line. (c) Time Tree: The horizontal axis represents calendar time in millions of years since the beginning of the last period. All living species sampled during this period are aligned at a specific point in time $0\,\mathrm{Ma}$. The horizontal coordinates of the internal nodes indicate the dates of divergence. For example, the common ancestor of humans and chimpanzees lived around $6\,\mathrm{Ma}$ ago.\end{minipage}\par\medskip
 
 \subsection*{Crown and stem ages}
 
-First, determine the time coordinates. Figure 3.1 starts at the root moment $t=0$. All leaves are harvested simultaneously at $t=6$. If one unit in $t$ corresponds to one year, then the root moment falls in 2014. Thus, $x$ represents the year 2015, $u$ represents 2017, and $v$ represents 2018. All samples are harvested in 2020. If we use “number of years until 2020” as the horizontal axis, then the corresponding ages of these four groups are $6,5,3,2$ years respectively. Swapping “2017” with “3 years ago” will reverse the direction completely. For samples across different eras, it’s necessary to specify a common reference date. If the software assumes that the latest sample date is zero, it’s also important to correctly convert the fractional years into numerical values.
+First, determine the time coordinates. Figure 3.1 starts at the root moment $t=0$. All leaves are harvested simultaneously at $t=6$. If one unit in $t$ corresponds to one year, then the root moment falls in 2014. Thus, $x$ represents the year 2015, $u$ represents 2017, and $v$ represents 2018. All samples are harvested in 2020. If we use “number of years until 2020” as the horizontal axis, then the corresponding ages of these four groups are $6,\allowbreak 5,\allowbreak 3,\allowbreak 2$ years respectively. Swapping “2017” with “3 years ago” will reverse the direction completely. For samples across different eras, it’s necessary to specify a common reference date. If the software assumes that the latest sample date is zero, it’s also important to correctly convert the fractional years into numerical values.
 
 \paragraph*{Divergence, the crown and first detection}
 
@@ -329,13 +328,13 @@ If a trait is observed only at one end, the tree indicates the point where that 
 
 In the analysis of paleontology and macroevolution, it is crucial to distinguish clearly between the time points of the crown group and the stem group. As shown in Figure 3.7, the age of the stem group within the same lineage is always older than that of the crown group. Additionally, the end of extinction fossils coincides with their actual stratigraphic age (i.e., the end of the asynchronous tree does not represent a supermeasure). The anatomical similarities among these taxa determine whether they represent the age limit for the stem group nodes or the crown group nodes.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig027.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig027.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.7} The age of the crown group on the time tree, as well as the age of the stem group, are determined based on the locations of fossil samples from different periods. In the phylogenetic time tree that includes two extant representatives of the genus Pinus, two extinct species ($\mathrm{F}_1,\mathrm{F}_2$), and an extant species of spruce, all nodes share the same timeline, with a duration of one million years since the beginning of the record. The crown age of the Pinus genus (6 Ma) is determined by the most recent common ancestor of all extant members of the genus Pinus. The stem age of the pine genus (12 Ma) is determined by the divergence point between the entire lineage of the pine genus and its closest living sister taxon, the spruce. Extinct fossils $\mathrm{F}_1$ found on stem branches before the divergence of the coniferous clade (sample date: 7 Ma) can only provide a minimum age limit for the stem group. On the other hand, fossils embedded within the coniferous clade $\mathrm{F}_2$ (sample date: 2 Ma) can provide a minimum age limit for the coniferous group.\end{minipage}\par\medskip
 
 \subsection*{Checking a serially sampled time tree}
 
-Let age $h$ increase toward the past. Each parent–child edge on a time tree satisfies $\ell_{pc}=h_p-h_c\ge 0$. For contemporaneous living tips $h_c=0$, each root path equals the root age. With ancient or fossil samples, add each tip age to its path before comparing it with root age. A software warning that tip depths differ cannot alone rule out a strict clock under serial sampling. It is necessary to distinguish between the time represented by the tree length, and the number of substitutions per site estimated by the model.
+Let age $h$ increase toward the past. Each parent–child edge on a time tree satisfies $\ell_{pc}=h_p-h_c\ge 0$. For contemporaneous living tips $h_c=0$, each root path equals the root age. With ancient or fossil samples, add each tip age to its path before comparing it with root age. A software warning that tip depths differ cannot alone rule out a strict clock under serial sampling. We must distinguish between the time represented by the tree length, and the number of substitutions per site estimated by the model.
 
 \subsubsection*{Example 3.4 Checking time and substitution units with ancient and living specimens}
 
@@ -375,7 +374,7 @@ For a specified set of tips, list the full tip names, total number of posterior 
 
 The twelve trees mentioned above can be represented using a discrete probability distribution. The conditional probabilities at positions $h=2$ and $h=4$ are both $5/9,4/9$. The unconditional probability of being located at position $h=2,4,9$ is $5/12,4/12,3/12$. The age values on the horizontal axis are identical for all trees, and the total probability on the vertical axis is also equal to 1. What changes is the specific tree that is considered in the calculation. When extending the conditional distribution to the range of the unconditional distribution, the probability at point $h=9$ becomes exactly zero. Therefore, in the diagram, it should be represented as a continuous density with a low value, rather than a zero value. In cases where there are only a few discrete states, the point mass diagram tends to be more accurate than the kernel density curve.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig022.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig022.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 3.8} The conditional age of the same set of leaves, compared to the unconditional MRCA age. Slight horizontal displacements between adjacent points are used to distinguish between two types of probabilities; pairs of adjacent points represent individuals of the same age.\end{minipage}\par\medskip
 
@@ -518,7 +517,7 @@ Let $W_t$ be standard Brownian motion,
 
 \subsubsection*{Integrating over posterior trees}
 
-The complete target can be written as \cellmath{\Pr(X_v=i\mid Y)=\int\Pr(X_v=i\mid Y,T,\eta)\,p(T,\eta\mid Y)\,\mathrm dT\,\mathrm d\eta}, where $\eta$ contains the process parameters and the root distribution. This representation implies a certain condition: the elements in $v$ within each rooted tree must have a consistent definition. If the goal is to determine “the MRCA of A and B”, then every rooted tree will contain nodes of these types. However, some trees may also contain nodes of type C. If the goal is to identify those branches whose occurrence probability is exactly one, then it is necessary to specify this probability and analyze the state of such branches within the trees involved. The file numbers at each node will result in a mix of different ancestors across the trees.
+The marginal probability is \cellmath{\Pr(X_v=i\mid Y)=\int\Pr(X_v=i\mid Y,T,\eta)\,p(T,\eta\mid Y)\,\mathrm dT\,\mathrm d\eta}, where $\eta$ contains the process parameters and the root distribution. This representation implies a certain condition: the elements in $v$ within each rooted tree must have a consistent definition. If the goal is to determine “the MRCA of A and B”, then every rooted tree will contain nodes of these types. However, some trees may also contain nodes of type C. If the goal is to identify those branches whose occurrence probability is exactly one, then it is necessary to specify this probability and analyze the state of such branches within the trees involved. The file numbers at each node will result in a mix of different ancestors across the trees.
 
 \paragraph*{Effects of topology and the outgroup}
 
@@ -583,7 +582,7 @@ One specimen was collected in 2024, while the other was collected in 2001. If th
 
 \paragraph*{Case 4 Misassigned dates}
 
-The genetic inference regarding the tree structure is completely accurate. However, the annotation table has swapped the names of samples belonging to two different geographical categories. Any topological or branch length estimates that do not utilize labels can remain unchanged. On the other hand, the monophyly of labels, regional frequencies, and trait mappings will change. If geographical information was used in the fitting of the tree or in the selection of sub-samples, the error could even indirectly affect the structure of the tree itself. Therefore, it is necessary to verify the identities at the tips by comparing the names on the tree with the names recorded in the metadata. Additionally, records of any substitutions should be documented. Compare versions using an order-independent hash of the tip set or a complete list of labels. Vertical order in the drawing can change.
+The genetic inference regarding the tree structure is completely accurate. However, the annotation table has swapped the names of samples belonging to two different geographical categories. Any topological or branch length estimates that do not use labels can remain unchanged. On the other hand, the monophyly of labels, regional frequencies, and trait mappings will change. If geographical information was used in the fitting of the tree or in the selection of sub-samples, the error could even indirectly affect the structure of the tree itself. Therefore, it is necessary to verify the identities at the tips by comparing the names on the tree with the names recorded in the metadata. Additionally, records of any substitutions should be documented. Compare versions using an order-independent hash of the tip set or a complete list of labels. Vertical order in the drawing can change.
 
 \paragraph*{Case 5 Negative durations on a summary tree}
 

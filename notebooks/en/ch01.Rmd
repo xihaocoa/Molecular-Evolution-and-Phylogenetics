@@ -4,11 +4,12 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
-Population genetics and molecular phylogenetics share a natural mathematical consistency at the level of sample lineages \[Hudson, 1990; Wakeley, 2009; Hahn, 2018\]. When several homologous sequence copies are randomly selected from a natural population, the observed nucleotide polymorphisms can arise either from recent mutations located near the modern tip, or from mutations that occurred at deeper levels within the population, and have been inherited by multiple descendant samples. The former increases only the count of low-frequency singletons. The latter substantially increases mean pairwise sequence differences \[Tajima, 1983; Tajima, 1989\]. To understand the distribution of sequence polymorphism, connect the random drift of allele frequencies across generations to the random genealogy obtained by tracing the sampled copies back to their common ancestors \[Wright, 1931; Kingman, 1982\]. This chapter uses the model of an ideal diploid population with autosomal random mating as a reference framework (the haploid scenario will explicitly indicate the difference inploidy coefficients). It systematically discusses the principles of genetic drift, mutation-drift equilibrium, Kingman coalescent process, statistical inference using site frequency spectra, and the evolution of local trees under the influence of recombination.
+When we counted the blue balls we returned each one before making the next draw. A fruit fly has no such obligation. It may leave several descendants or none at all. What, then, justifies the use of an urn to describe a population? It is the chance that two descendants have taken their copies from the same parent that we wish to represent. We can count the copies forwards through the generations or follow two of them backwards until they meet.
+
+Consider a site at which one of six copies differs from the other five. It contributes five unequal pairs. A second site with three copies of each type contributes nine. A count of variable sites gives one to each, whereas a count of unequal pairs gives them different weights. The lengths of the branches on which the changes occurred will eventually allow us to relate the two counts.
 
 # 1.1 Genetic diversity and forward drift
 
@@ -16,7 +17,7 @@ The evolution of molecules within natural populations begins with the emergence 
 
 ## Units of genetic variation and heterozygosity
 
-A “site” refers to a specific location within a genome. The genetic state that can be distinguished at a particular location is called an “allele”. A site can exist in either of two states, and the number of alleles at that site may vary across different populations or generations. An “haplotype” represents the combination of states at multiple sites on a single chromosome. If two sequences are obtained from different chromosomes, then simply combining the states of each heterozygous site may not result in a truly unique haplotype. In genealogical analysis, it is first necessary to determine what kind of genetic copy the tree represents.
+Let us mark a position on a chromosome. We shall call it a site and the alternative forms observed there alleles. A collection of chromosomes may contain one, two or more alleles at that site. The combination of alleles along one chromosome is its haplotype. If a diploid individual is heterozygous at two positions, knowing the genotype at each position may still leave two ways of assigning alleles to the two chromosomes. This ambiguity is called uncertainty of phase. A genealogy follows the copies on the chromosomes.
 
 Let the true frequency of allele $A$ in the population be $p$. The frequency of the other state $a$ is $q=1-p$. Randomly select $n$ copies from the population, resulting in $k$ instances of $A$. Given the observational model $p$, it can be expressed as 
 
@@ -24,7 +25,7 @@ $$
 \Pr(K=k\mid p)=\binom{n}{k}p^k(1-p)^{n-k},\qquad \widehat p=k/n,\quad \operatorname{Var}(\widehat p\mid p)=p(1-p)/n .
 $$
 
- The variance here describes the situation where a new sample is drawn at the same time point. The genetic drift discussed in the next section arises from the generation of a new generation of offspring. Both phenomena can be expressed as binomial distributions, but they occur at different levels. When drawing multiple samples from a finite population without reinsertion of those samples, the variance in the above formula must be multiplied by the appropriate correction factor for the finite population.
+ The variance here describes the variation among samples taken at the same time. The genetic drift discussed in the next section arises from random sampling of the next generation. Both phenomena can be expressed as binomial distributions, but they occur at different levels. When drawing multiple samples from a finite population without reinsertion of those samples, the variance in this expression must be multiplied by the appropriate correction factor for the finite population.
 
 ### Example 1.1 Allele frequencies and Hardy–Weinberg heterozygosity in a diploid sample
 
@@ -44,7 +45,67 @@ $$
 h=1-\sum_a\frac{n_a(n_a-1)}{n(n-1)} =\frac{n}{n-1}\left[1-\sum_a(n_a/n)^2\right]. \qquad (1.3)
 $$
 
- In the formula, $n/(n-1)$ represents the exclusion of comparisons where the same copy is involved. When the level of similarity is two and the type of counting is $i$, it becomes $h=2i(n-i)/[n(n-1)]$. This formula will be used later to calculate nucleotide diversity directly.
+ In the formula, $n/(n-1)$ represents the exclusion of comparisons where the same copy is involved. For a biallelic site with one allele count equal to $i$, it becomes $h=2i(n-i)/[n(n-1)]$. This formula will be used later to calculate nucleotide diversity directly.
+
+
+## Hardy and Weinberg's principle
+
+A dominant character can be rare. To see why this rather elementary point caused some difficulty, suppose that nine people in every hundred show a recessive character. A beginner might be tempted to count the other ninety-one as carriers of two dominant alleles. Many of them, however, may pass on the recessive allele. Dominance by itself supplies no reason for an allele to become more frequent.
+
+In 1908 G. H. Hardy and Wilhelm Weinberg independently described the relation between allele and genotype frequencies under random union of gametes. Suppose that the two gamete pools have the same allele frequency $p$ and put $q=1-p$. A heterozygote can be obtained in either order. That is the origin of the coefficient 2 in $2pq$.
+
+![hardy 1](../images/plate-figure5.webp) ![hardy 2](../images/plate-figure6.webp)
+
+Plate 1A. G. H. Hardy and Wilhelm Weinberg. Their calculations distinguish the frequency of a character from the frequency of an allele.
+
+![mating 1](../images/plate-mating.webp)
+
+Figure 1B. The margins give the gamete frequencies. With $p=0.6$ and $q=0.4$, the two shaded rectangles each have area 0.24. Together they account for all heterozygotes.
+
+We can now count $A$ among the offspring without considering their appearance. An $AA$ individual contributes two copies and an $Aa$ individual contributes one. Thus
+
+$$
+p'=\frac{2p^2+2pq}{2}=p(p+q)=p.
+$$
+
+At the start of our example $q^2=0.09$ would give $q=0.3$ and $2pq=0.42$, provided that penetrance is complete and the model applies. Of the ninety-one individuals without the recessive appearance, forty-two in expectation are heterozygotes. A randomly formed generation establishes the genotype proportions at this locus. Preserving the same value of $p$ over many generations requires further assumptions concerning selection, migration, mutation and drift.
+
+**Several alleles.** With three alleles the same reasoning gives three homozygotes and three unordered heterozygotes. In general, $k$ alleles give $k(k+1)/2$ unordered diploid genotypes. Their probabilities are the terms obtained by expanding $(p_1+\cdots+p_k)^2$. In raising this sum to a higher power we are assuming independent draws of more copies. The actual behaviour of chromosomes in a polyploid may require a different model.
+
+## The scarlet tiger moth
+
+In the sample of scarlet tiger moths discussed in Ford's *Ecological Genetics*, three patterns of white spotting were distinguished. For this exercise we take the heavily spotted, intermediate and lightly spotted forms to identify $AA$, $Aa$ and $aa$ respectively. This assumption is doing some work. If the first two classes could not be distinguished, we would have lost the direct count of heterozygotes.
+
+| Wing pattern|Genotype|Observed|Expected|Contribution to $X^2$ |
+| ---|---|---|---|--- |
+| White-spotted|$AA$|1,469|1,467.397|0.00175 |
+| Intermediate|$Aa$|138|141.206|0.07279 |
+| Little spotting|$aa$|5|3.397|0.75641 |
+| Total||1,612|1,612.000|0.83095 |
+
+There are 1,612 moths and 3,224 gene copies. The five rare homozygotes contribute ten copies of $a$. The 138 heterozygotes contribute another 138. We therefore obtain
+
+$$
+\widehat q=\frac{2(5)+138}{2(1612)}=0.045906,\qquad \widehat p=1-\widehat q=0.954094.
+$$
+
+Multiplying $\widehat p^2$, $2\widehat p\widehat q$ and $\widehat q^2$ by 1,612 gives the three expectations in the table. The largest absolute discrepancy is in the middle class, but the last class contributes most to Pearson's statistic. A discrepancy of fewer than two moths means rather a lot when only 3.397 were expected.
+
+$$
+X^2=\sum_{i=1}^3\frac{(O_i-E_i)^2}{E_i}=0.83095.
+$$
+
+Three counts are subject to a fixed total and we have estimated one allele frequency. This leaves one degree of freedom. The usual large-sample approximation gives $P=0.3620$. Even with so many moths, one expected count is quite small. We can avoid relying on the approximation by conditioning on the observed 148 copies of $a$.
+
+Let $h$ be the number of heterozygotes. There must be $(148-h)/2$ rare homozygotes and $(3076-h)/2$ common homozygotes. The possible values of $h$ run from 0 to 148 in steps of two. Write these two homozygote counts as $j$ and $i$. Conditional on the allele count, the relative weight of a table is
+
+$$
+w(h)=\frac{2^h}{i!\,h!\,j!},\qquad \Pr(H=h\mid m=148)=\frac{w(h)}{\sum_k w(k)}.
+$$
+
+The factorials count the allocations of genotypes to individuals, with a common factor $1612!$ cancelled. Each heterozygote admits two orders. The factors $p^{3076}q^{148}$ cancel because every possible table contains the same allele counts. Adding the probabilities of tables no more probable than the one observed gives a two-sided exact value of 0.3825. Both calculations leave the data compatible with the model. Neither identifies the mating system from these three numbers alone.
+
+**An instructive exception.** A mixture of two equally large populations with frequencies 0.2 and 0.8 has mean frequency 0.5. Within either population the expected fraction of heterozygotes is 0.32. Pooling the counts does not change it. Calculating from the pooled frequency, however, gives 0.50. The apparent deficit of 0.18 is the Wahlund effect. We have changed the population in the calculation without changing the parents of a single offspring.
 
 ## Wright–Fisher drift
 
@@ -54,7 +115,7 @@ $$
 \begin{aligned} X_{t+1}\mid X_t=i &\sim \mathrm{Binomial}(2N,i/2N),\\ \mathrm E[p_{t+1}\mid p_t]&=p_t,\qquad \operatorname{Var}(p_{t+1}\mid p_t)=\frac{p_t(1-p_t)}{2N}. \end{aligned}
 $$
 
- For example, in case $N=50,p_t=0.30$, the next-generation frequency standard deviation is approximately $0.0458$. Switching from $0.30$ to $0.34$ is quite common for single-generation observations. Of course, if only a subset of individuals is selected per generation, then the observed values will also include sampling errors.
+ For example, when $N=50,p_t=0.30$, the next-generation frequency standard deviation is approximately $0.0458$. Switching from $0.30$ to $0.34$ is quite common for single-generation observations. Of course, if only a subset of individuals is selected per generation, then the observed values will also include sampling errors.
 
 ### Proposition 1.1 Eventual fixation of a neutral allele
 
@@ -73,6 +134,39 @@ $$
 ![Population genetics and coalescent theory · 4](../images/en-004.webp)
 
 **Figure 1.1** The expected heterozygosity is plotted using equation (1.6). The initial conditions remain unchanged, and no new mutations occur. The dotted line indicates that the population has fewer copies of certain genes; this makes it easier for two ancestral lineages to merge over time.
+
+
+## An experiment with fruit flies
+
+It is quite easy to accept the expectation $E(P_{t+1}\mid P_t)=P_t$ and still be surprised at the appearance of a single population after twenty generations. Peter Buri's experiment with eye colour in *Drosophila melanogaster* offers a particularly good opportunity to examine the distinction. In the series considered here there were 107 replicate populations. Eight females and eight males contributed to the founding group of each population. At a diploid autosomal locus the 16 flies carry 32 copies.
+
+We shall retain these numbers in a calculation but dispense with the sexes, pairings and families. Write $M=32$ for the number of copies and call the alleles $A$ and $B$. The following five figures are fresh simulations under stated assumptions. The counts on the graphs are therefore predictions of a model, not a transcription of the observations on Buri's flies.
+
+**One generation.** Begin with a large parental pool in which the frequency of $B$ is $p$. Draw 32 times independently. Each dot in Figure 1C represents a different starting frequency. In the trial at $p=0.20$ we obtained ten copies. Since $10/32=0.3125$, the point falls above the diagonal. At $p=0.10$ we obtained only one. Points cannot move continuously up or down the page. Their heights differ by multiples of $1/32$.
+
+![draw1 1](../images/plate-draw1.webp)
+
+Figure 1C. The diagonal gives the expected frequency after one draw of 32 copies. The plotted points are eleven separate experiments.
+
+**The second generation.** At the place marked 0.20 on the horizontal axis, the probability used for the next draw is now 0.3125. We obtained thirteen copies, or 0.40625. At the place marked 0.10, the single remaining copy disappeared. The horizontal position records where the experiment began, even when the chance of a copy being drawn has changed appreciably.
+
+![draw2 1](../images/plate-draw2.webp)
+
+Figure 1D. Solid points give the first draw and open circles the second. A vertical line joins successive generations of the same population. Coincident symbols indicate no net change.
+
+**Many populations.** We now start all 107 populations with exactly 16 copies of each allele. In the first three populations the counts of $B$ after one generation are 11, 13 and 16. A generation later they are 11, 11 and 9. By generation 19, twelve populations have lost $B$, fourteen have fixed it and eighty-one still contain both alleles. The mean frequency is 0.5254. No population of 32 copies could have precisely this last frequency.
+
+![drift 1](../images/plate-drift.webp)
+
+Figure 1E. The 107 thin lines are the histories of the replicate populations. The heavy line gives their mean. The initial generation is numbered zero, so that twenty observations specify nineteen transitions.
+
+At the start $2p(1-p)=0.5$. Our calculation predicts an average of $0.5(31/32)^{19}=0.2735$ at generation 19. Averaging $2p_i(1-p_i)$ over these 107 populations gives 0.2808. If we first average frequencies and then calculate heterozygosity, the result is about 0.4987. This is nearly twice as large. It is possible for the collection of populations to retain both alleles even if every single population has lost one of them.
+
+$$
+2\bar p(1-\bar p)-\frac{1}{B}\sum_{i=1}^{B}2p_i(1-p_i)=\frac{2}{B}\sum_{i=1}^{B}(p_i-\bar p)^2 .
+$$
+
+Here $B$ in the denominator denotes the number of populations. Expand the two products on the left and the linear terms cancel. The difference is twice the variance with divisor $B$. We have arrived by a different route at the phenomenon seen in the two populations with frequencies 0.2 and 0.8.
 
 ## Deterministic change and effective population size
 
@@ -108,6 +202,62 @@ $$
 
  Matching this loss to a constant model yields a harmonic average $N_e\approx t/\sum_gN_g^{-1}$. When the population is divided into intervals of $1000,1000,100,1000$, the harmonic average is approximately $307.7$, while the arithmetic average is $775$. Here, the matching is done for a specified four-generation time window; therefore, the population size for any longer periods cannot be determined based on this method.
 
+
+## Changing one condition at a time
+
+What happens if we make the population larger? A reasonable comparison starts all the populations at the same frequency, leaves the two alleles equally likely to contribute per copy and observes each population for the same length of time. We used 107 replicates at each size. At generation 40, only one population with ten copies still contained both alleles. With forty copies, 65 did.
+
+![size 1](../images/plate-size.webp)
+
+Figure 1F. Neutral drift with 10, 20, 30 and 40 copies. Eighteen trajectories are shown in each panel for legibility. The heavy curve uses all 107 populations.
+
+A common mistake is to say that fixation is more probable in the smaller population. The statement needs a date. If we start at one half and wait indefinitely, the neutral probability of fixation is one half at every size. The probability of having reached a boundary by the fortieth generation is quite another matter.
+
+For the next comparison we keep $M=32$ and give a copy of $B$ relative weight $1+s$ and a copy of $A$ weight 1. Of the total weight $p(1+s)+(1-p)$ the fraction due to $B$ is $p(1+s)/(1+sp)$. Thus, when $p=0.5$ and $s=0.1$, the probability in a single draw is $11/21$, about 0.524. The increase in probability is appreciably less than 0.1.
+
+![effect 1](../images/plate-effect.webp)
+
+Figure 1G. Four values of the weight parameter at the same population size. The time axis and the starting frequency are identical in the four panels. The heavy lines are means of 107 replicates.
+
+| Weight parameter $s$|Lost by generation 40|Still variable|Fixed by generation 40 |
+| ---|---|---|--- |
+| $-0.5$|107|0|0 |
+| $-0.1$|84|21|2 |
+| $+0.1$|5|16|86 |
+| $+0.5$|0|0|107 |
+
+With $s=0.1$ five populations lost $B$. With $s=-0.1$ two populations fixed it. Natural selection affects the distribution of histories. It cannot predict every individual history. Observing no losses in 107 trials at the largest positive value of $s$ does not prove that the probability of loss is zero.
+
+## Time until fixation or loss
+
+Suppose we record the time at which a neutral allele first reaches either frequency zero or frequency one. Let $T$ be this time. From the very same records we can form three averages. The first includes all the populations, the second includes only those in which the allele became fixed, and the third includes only those in which it was lost. A population still segregating at the end of an experiment cannot be entered with a time of zero.
+
+For an ideal diploid population with effective size $N_e$, no recurrent mutation or migration and initial frequency $0<p<1$, the neutral diffusion approximation, in generations, gives
+
+$$
+E(T\mid\mathrm{fix})\simeq-4N_e\frac{1-p}{p}\log(1-p),\quad E(T\mid\mathrm{loss})\simeq-4N_e\frac{p}{1-p}\log p.
+$$
+
+The logarithms are natural. Multiply the first expression by $p$, the neutral probability of fixation, and the second by $1-p$. The law of total expectation then gives the **mean time to absorption**.
+
+$$
+E(T)\simeq-4N_e\{(1-p)\log(1-p)+p\log p\}.
+$$
+
+At $p=1/2$ and $N_e=16$ this is $64\log 2$, about 44.36 generations. It is quite reasonable, therefore, for many lines in Figure 1E to be unfinished. For a rare allele most losses take place early. The few histories which end in fixation can be very long. Replacing the average over all histories by the average over these few survivors would give a misleading account of an ordinary new allele.
+
+**Where the logarithm comes from.** Let $u(p)$ denote the mean time remaining. In the interior we wait one generation and start again at $p+\Delta p$. Expanding $u$ to second order and using $E(\Delta p)=0$ gives $0\simeq1+\tfrac12 u''(p)p(1-p)/(2N_e)$. Thus $u''(p)=-4N_e[1/p+1/(1-p)]$. Integrating twice and setting $u(0)=u(1)=0$ yields the last expression. The expansion also explains why the result is an approximation to the discrete process.
+
+## A small generation in an otherwise large population
+
+Suppose that in three successive generations the diploid numbers are 100, 10 and 100. The arithmetic mean is 70. A pair of lineages has respective probabilities $1/200$, $1/20$ and $1/200$ of choosing the same parental copy, conditional each time on still being distinct. The middle generation contributes ten times as much as either of its neighbours to the sum of these hazards.
+
+$$
+\prod_{g=1}^{t}\left(1-\frac{1}{2N_g}\right)\simeq\exp\left(-\sum_{g=1}^{t}\frac{1}{2N_g}\right),\qquad N_e\simeq\frac{t}{\sum_g1/N_g}.
+$$
+
+Matching the first-order logarithms gives the harmonic mean, 25. The exact probability of remaining distinct for all three generations is $0.995^2\times0.95=0.94052$ to five decimal places. A constant population of 25 gives $0.98^3=0.94119$. The small difference tells us what has been lost in the approximation. A bottleneck in an existing population and the foundation of a new population by a few colonists can both reduce variation. Distinguishing them requires information about where the founders came from.
+
 ## Mutation–drift balance and the recovery of heterozygosity
 
 Equation (1.6) tracks heterozygosity lost through drift. Now let each offspring copy mutate somewhere in the marker with probability $u$, with each mutation producing a previously unseen allele. This infinite-alleles model concerns the identity of whole-marker allele labels. The infinite-sites model also tracks the number of differences within a marker.
@@ -135,6 +285,15 @@ $$
 #### Time to approach equilibrium
 
 The linear recursion also yields $F_t-F_\infty=[q(1-c)]^t(F_0-F_\infty)$. Two populations with very different starting frequencies can thus retain different heterozygosities after finitely many generations even if they now share $N,u$. Inverting $H_\infty/(1-H_\infty)=4Nu$ from one observation assumes equilibrium and requires the model’s allele definition and mutation history to apply.
+
+
+## One new allele or one new site
+
+A mutation at a previously variable position can create a sequence that has never occurred before. The sequence is a new allele, although the position is an old one. The infinite-alleles model gives each mutation a new allelic identity. The infinite-sites model makes the more particular assumption that the same position is never hit twice in the history under consideration. These two assumptions answer different counting questions.
+
+Let a stretch of length $L$ have independent per-site mutation probability $\mu$ in one generation, with at most one event per site. The expected number of events is $U=L\mu$. The probability of one or more events is $1-(1-\mu)^L$. If $L=100$ and $\mu=0.001$, the two quantities are 0.100 and 0.0952 respectively. Only when events are rare can we readily substitute one for the other.
+
+Under the standard neutral diploid model the parameter for the region is $\theta=4N_eU$. Watterson's estimate of it is $\widehat\theta_W=S/a_{n-1}$, where $S$ counts segregating sites in $n$ sampled copies and $a_{n-1}=\sum_{i=1}^{n-1}1/i$. With four copies and eleven segregating sites we obtain $11/(11/6)=6$ for the region. If there were 1,000 comparable sites, the estimate per site would be 0.006. The factor $4N_e$ enters through the expected total length of the genealogy, which we shall now derive.
 
 # 1.2 The Kingman coalescent
 
@@ -230,22 +389,11 @@ First, express the program’s objectives as verifiable predictions. Consider fo
 
 Instead of relying on the random library, we specify three $U$ as $e^{-1},e^{-1.5},e^{-0.5}$. The $W=-\log U/\lambda$ mechanism is used to generate exponential delays; each stage results in $33.333,100,100$ generations. The root age is $233.333$, and the total length of the tree is $633.333$. The first merge involves A and B, the second involves C and D, and the final merge involves AB and CD. The first stage contributes a single-leaf branch length of $4(33.333)$. In the second stage, there are two single-leaf branches and one double-leaf branch, contributing 200 to single-leaf branches and 100 to double-leaf branches. In the third stage, two lines each support two leaves, contributing a total of 200 units. Thus, $B_1=333.333,B_2=300,B_3=0$. This individual result doesn’t need to be exactly the same as the overall expectations. A software test involves having the program accept a predetermined set of random numbers and combine them together. The goal is to obtain the same tree structure and branch length, rather than repeatedly changing the seeds to find a single tree that closely resembles the theoretical average.
 
-    lineages = [{A}, {B}, {C}, {D}]
-    length_by_count = [0, 0, 0, 0, 0]
-    while len(lineages) > 1:
-        k = len(lineages)
-        rate = k * (k - 1) / (4 * Ne)
-        dt = draw_exponential(rate)
-        for leaves in lineages:
-            length_by_count[len(leaves)] += dt
-        i, j = uniformly_choose_two_lineages(k)
-        replace_the_two_sets_by_their_union(i, j)
-
 What is uniform here are the unordered pairs within the existing lineages. If we weight the results based on the number of extant leaves present in each lineage, then larger modern families are more likely to be selected during the ancestral process, thereby altering the distribution of tree structures. If we simulate the common ancestor of two lineages and only keep track of the total waiting time, it becomes impossible to determine which group of leaves each branch supports at any given time. Consequently, it is also impossible to reconstruct the site frequency spectrum from the time sequence alone.
 
 #### Two levels of Monte Carlo variance
 
-For a certain analog quantity, the standard errors of $Z$ and $R$ independent repetitions of the Monte Carlo simulation are calculated as the sample standard deviation divided by $\sqrt R$. It is important to repeat the process by selecting trees and mutating them again, in order to validate the overall variance predicted by the coalescence model. If we fix the tree structure and only repeat the mutation process, the resulting error will be related to the error incurred when the tree is fixed. If, conversely, each tree is assigned the value $\mu_LB$, then we obtain a smoother version of the mean estimate. Using conditional expectations instead of Poisson sampling allows us to maintain the target population’s mean value, while reducing simulation noise. This approach is suitable for checking expected values, but it cannot be used to simulate the entire variance of the true $S$. To determine the coverage rate of confidence intervals for observations $S$, it is necessary to retain the corresponding mutation sampling layer.
+For a certain analog quantity, the standard errors of $Z$ and $R$ independent repetitions of the Monte Carlo simulation are calculated as the sample standard deviation divided by $\sqrt R$. It is important to repeat the process by selecting trees and mutating them again, to validate the overall variance predicted by the coalescence model. If we fix the tree structure and only repeat the mutation process, the resulting error will be related to the error incurred when the tree is fixed. If, conversely, each tree is assigned the value $\mu_LB$, then we obtain a smoother version of the mean estimate. Using conditional expectations instead of Poisson sampling allows us to maintain the target population’s mean value, while reducing simulation noise. This approach is suitable for checking expected values, but it cannot be used to simulate the entire variance of the true $S$. To determine the coverage rate of confidence intervals for observations $S$, it is necessary to retain the corresponding mutation sampling layer.
 
 #### Variation in the tail of the root-age distribution
 
@@ -306,7 +454,7 @@ $$
 S=\sum_{i=1}^{n-1}\xi_i,\qquad \bar k=\sum_{i=1}^{n-1}\frac{2i(n-i)}{n(n-1)}\xi_i. \qquad (1.20)
 $$
 
- This indicates that $S$ treats all frequencies equally, while focusing more on intermediate frequencies. To construct a frequency spectrum, it’s necessary to know the ancestral states. Incorrect judgments by the ancestors can lead to the swapping of the $i$ nd and $n-i$ rd levels. When orientation is not possible, these levels can be combined into a folded frequency spectrum based on the count of the fewer allele. In the case of even $n$ s, the middle level is counted only once. The unfolded spectrum in the above example is $(1,1,1,0,1)$, and the folded spectrum is $(2,1,1)$. After folding, it is possible to restore $S$ and $\bar k$ accurately. However, it is impossible to determine whether a single copy represents an ancestor or a derivative.
+ This indicates that $S$ treats all frequencies equally, while focusing more on intermediate frequencies. To construct a frequency spectrum, it’s necessary to know the ancestral states. Incorrect judgments by the ancestors can lead to the swapping of the $i$ nd and $n-i$ rd levels. When orientation is not possible, these levels can be combined into a folded frequency spectrum based on the count of the fewer allele. In the case of even $n$ s, the middle level is counted only once. The unfolded spectrum in this example is $(1,1,1,0,1)$, and the folded spectrum is $(2,1,1)$. After folding, it is possible to restore $S$ and $\bar k$ accurately. However, it is impossible to determine whether a single copy represents an ancestor or a derivative.
 
 ## Denominators in the presence of missing data
 
@@ -332,7 +480,7 @@ $$
 \begin{aligned} \operatorname{Var}(B_n)&=\sum_{k=2}^n k^2 \left[\frac{4N_e}{k(k-1)}\right]^2=(4N_e)^2a_2,\\ \operatorname{Var}(S)&=\theta_L a_1+\theta_L^2a_2,\qquad \theta_L=4N_e\mu L . \end{aligned}
 $$
 
- Taking $n=4,\theta_L=2$ and $\mathrm E[S]=2(1+1/2+1/3)=3.67$ as values, the variance becomes $3.67+4(1+1/4+1/9)=9.11$. If we assume that the variance equals the mean according to Poisson distribution, this will lead to an underestimation of the fluctuations caused by repeated extraction of independent segments. The above formula requires that there is no recombination within each segment, and mutations follow the infinite-site approximation. In reality, different windows may be correlated or have different rates of mutation. Therefore, the variance calculated in the example cannot be directly used as a threshold for determining the significance of any particular window.
+ Taking $n=4,\theta_L=2$ and $\mathrm E[S]=2(1+1/2+1/3)=3.67$ as values, the variance becomes $3.67+4(1+1/4+1/9)=9.11$. If we assume that the variance equals the mean according to Poisson distribution, this will lead to an underestimation of the fluctuations caused by repeated extraction of independent segments. This expression requires that there is no recombination within each segment, and mutations follow the infinite-site approximation. In reality, different windows may be correlated or have different rates of mutation. Therefore, the variance calculated in the example cannot be directly used as a threshold for determining the significance of any particular window.
 
 #### A geometric distribution for two lineages
 
@@ -557,7 +705,7 @@ $$
 c_2=\frac{1000-c_1(1-e^{-a/c_1})}{e^{-a/c_1}}
 $$
 
- The mean value remains at 1000, as long as the value on the right side is positive. Setting $c_1=1000$, then $c_2=1000$ becomes a constant over time. If we use the observed mean values to fit $c_1,c_2$, the least squares residuals along this curve will be zero. The point selected through regularization reflects a smoothing penalty or prior knowledge; it cannot be interpreted simply as “data-driven history” based on observed values alone. It’s possible to add more independent observations at different time intervals, in order to determine which points on this curve can also explain the second set of data. Multiple summaries from the same tree cannot be considered as separate measurements. Instead, their combined variation should be taken into account when analyzing the data.
+ The mean value remains at 1000, as long as the value on the right side is positive. Setting $c_1=1000$, then $c_2=1000$ becomes a constant over time. If we use the observed mean values to fit $c_1,c_2$, the least squares residuals along this curve will be zero. The point selected through regularization reflects a smoothing penalty or prior knowledge; it cannot be interpreted simply as “data-driven history” based on observed values alone. It’s possible to add more independent observations at different time intervals, to determine which points on this curve can also explain the second set of data. Multiple summaries from the same tree cannot be considered as separate measurements. Instead, their combined variation should be taken into account when analyzing the data.
 
 ## Composite likelihood and the block jackknife
 
@@ -639,7 +787,7 @@ $$
 
 #### Two-locus tables and gametic phase
 
-In a teaching sample of beetle individuals with 100 haplotypes, $AB,Ab,aB,ab$ was counted as $36,14,14,36$. There are $p_A=p_B=0.5,\ D=0.11,\ r^2=0.1936$ individuals in this sample. If we swap the names of B and b, $D$ becomes negative, while $r^2$ remains unchanged. Therefore, for signed linkage statistics to be accurate, the alleles must be consistent. It is not possible to simply average the values of sites that are encoded in different directions. If only the non-phased genotype of the double heterozygote AaBb is retained, then an individual can be either $AB/ab$ or $Ab/aB$. The latter case involves a reverse direction of haplotype association. The correlation of non-phased genotypes and the $D$ defined by haplotype are not the same. When the phase is uncertain, the haplotype posterior can be used for weighting, or multiple possible phases can be recalculated in order to preserve the differences caused by phase differences.
+In a teaching sample of beetle individuals with 100 haplotypes, $AB,Ab,aB,ab$ was counted as $36,14,14,36$. There are $p_A=p_B=0.5,\ D=0.11,\ r^2=0.1936$ individuals in this sample. If we swap the names of B and b, $D$ becomes negative, while $r^2$ remains unchanged. Therefore, for signed linkage statistics to be accurate, the alleles must be consistent. It is not possible to simply average the values of sites that are encoded in different directions. If only the non-phased genotype of the double heterozygote AaBb is retained, then an individual can be either $AB/ab$ or $Ab/aB$. The latter case involves a reverse direction of haplotype association. The correlation of non-phased genotypes and the $D$ defined by haplotype are not the same. When the phase is uncertain, the haplotype posterior can be used for weighting, or multiple possible phases can be recalculated to preserve the differences caused by phase differences.
 
 #### Recursion for decay under recombination
 
@@ -792,7 +940,7 @@ $$
 
 #### Integrating over callable windows
 
-In a single independent experiment, only $[2,8)$ was measured. The three valid intervals are $2,3,1$. The mean value of AB in this window is $(2+3+6)/6=11/6$. If only those tree records that completely fall within the window are retained, then only $[4,7)$ remains in the end. It should be noted that the mean value was mistakenly written as 1. The general length of the window intersection is 
+In a single independent experiment, only $[2,8)$ was measured. The three valid intervals are $2,3,1$. The mean value of AB in this window is $(2+3+6)/6=11/6$. If only those tree records that completely fall within the window are retained, then only $[4,7)$ remains in the end. The mean value was mistakenly written as 1. The general length of the window intersection is 
 
 $$
 w_j(W)=\max\{0,\min(r_j,R)-\max(l_j,L_0)\},\qquad W=[L_0,R).
@@ -908,7 +1056,7 @@ The ancestor of site 4 is clearly C; three samples contain the character C. The 
 
 #### Parent pointers for successive mutations
 
-In more complex records, the same site or node may experience multiple mutations. If the time of the node is known, or if the moment of the mutation is unknown, comparing only the node’s time will not be sufficient to determine the order of events. It is necessary to follow the parent mutation pointers and the order that can be verified within the table. A reliable manual approach involves listing the nodes from root to leaf, then checking each node’s state by tracing the parent mutation chains from upstream to downstream. This allows us to determine whether the claimed parent mutation matches the currently known mutation status. If multiple children independently acquire the same derived base at the same ancestral state, they still have the same new character and cannot be combined into a single ancestral event. Instead, if an mutation occurs from A to G, then from G to A along the same path, and A is read again at the tip, then the mutation table must retain both historical records in order to calculate this event.
+In more complex records, the same site or node may experience multiple mutations. If the time of the node is known, or if the moment of the mutation is unknown, comparing only the node’s time will not be sufficient to determine the order of events. It is necessary to follow the parent mutation pointers and the order that can be verified within the table. A reliable manual approach involves listing the nodes from root to leaf, then checking each node’s state by tracing the parent mutation chains from upstream to downstream. This allows us to determine whether the claimed parent mutation matches the currently known mutation status. If multiple children independently acquire the same derived base at the same ancestral state, they still have the same new character and cannot be combined into a single ancestral event. Instead, if an mutation occurs from A to G, then from G to A along the same path, and A is read again at the tip, then the mutation table must retain both historical records to calculate this event.
 
 ### Simplifying an ancestral recombination graph
 
@@ -956,15 +1104,15 @@ If we consider node 5, which is the parent node of the first interval CD, and no
 
 Delete the edge from the 4th position to node 10. However, keep the descendants of node 10 intact. In this case, nodes C and D have their own local roots, while nodes A and B also have their own local roots. A flawed implementation might continue using the parent node from the previous interval, thereby “finding” the common ancestor. This should trigger a single-root check by the script. For real data with a forest of multiple roots, replace this check with explicit handling of separate roots and undefined pairs. Record the covered span. Assigning an arbitrarily large age to pairs with no shared ancestor would distort the result.
 
-#### Running the tree-sequence exercise
+#### Checking two ways of counting
 
-The `lab/tree_sequence_lab.py` component within the source code project can be executed directly using the Python 3 standard library. The program takes as input nodes, edges, sites, and mutations. At each breakpoint, the parent array is maintained, and statistics are calculated for each pair of nodes and edges. Additionally, assertions are used to verify the genotype, number of differences between pairs of nodes, total branch length, and the weighted age of AB. The original data is compressed into a structure with 16 edges, 6 explicit sites, and 8 mutations. It is expected that the average number of paired paths along the entire segment will be $8.6166667$. The total average branch length will be $14.65$. Site diversity per location will be $0.2$. The results obtained from the calculation do not include any random factors. Any discrepancies that cannot be explained by the table’s accuracy should be checked individually for each row within the corresponding intervals.
+The four tables contain 16 edges, six variable sites and eight mutations. Each time the local tree changes, we can calculate the six distances again, or add the contributions of the edges separating each pair. Weighting intervals by their spans, we obtain a mean pairwise path of $8.6166667$ generations, a mean total tree length of $14.65$ generations and a nucleotide diversity of $0.2$ per position. There is no random sampling in these calculations. A failure to agree therefore directs us back to the particular interval in which the two counts first differ.
 
 ## Bayesian sampling of ancestral recombination graphs with `SINGER`
 
 Heuristic tree-based sequence inference tools (such as `tsinfer` and `Relate`) can quickly generate point-estimated local trees from large-scale haplotype panels. However, these tools are unable to quantify the combined posterior uncertainty regarding recombination breakpoints, local topology, and coalescence times. Early precise Bayesian ARG samplers (such as `ARGweaver`), on the other hand, require a coarse-grained discretization of the time axis, making it difficult to apply them to datasets containing hundreds of genome sequences. \[Deng et al., 2025\] The proposed method `SINGER` (Sampling and Inferring of Genealogies with Recombination) achieves a two-order-of-magnitude improvement in the efficiency of full-genome ARG Bayesian MCMC sampling, through continuous-time double-layer hidden Markov threading and ordered-age scaling techniques.
 
-In the `SINGER` framework, suppose $n-1$ haplotypes have formed a partial ancestral recombination graph $\mathcal{G}_{n-1}$. For the incoming haplotype $n$, the two-dimensional hidden state $z_s = (e_s, t_s)$ at chromosome position $s=1,\dots,L$ specifies a branch $e_s$ of the local tree and a continuous attachment time $t_s$. By breaking down the “space-based branch selection” and the “continuous bonding time within branches” into two-step coupled linear complexity, and applying forward-backward propagation techniques, sub-graph pruning and re-threading can be utilized to efficiently explore the ARG topological space, while maintaining the precise coalescence-based recombination distribution. Moreover, since the same internal coalescence node $u$ often persists across multiple adjacent local tree regions (node persistence), its actual node age $t_u$ must strictly satisfy the directed acyclic order constraints throughout the entire graph. 
+In the `SINGER` framework, suppose $n-1$ haplotypes have formed a partial ancestral recombination graph $\mathcal{G}_{n-1}$. For the incoming haplotype $n$, the two-dimensional hidden state $z_s = (e_s, t_s)$ at chromosome position $s=1,\dots,L$ specifies a branch $e_s$ of the local tree and a continuous attachment time $t_s$. By breaking down the “space-based branch selection” and the “continuous bonding time within branches” into two-step coupled linear complexity, and applying forward-backward propagation techniques, sub-graph pruning and re-threading can be used to efficiently explore the ARG topological space, while maintaining the precise coalescence-based recombination distribution. Moreover, since the same internal coalescence node $u$ often persists across multiple adjacent local tree regions (node persistence), its actual node age $t_u$ must strictly satisfy the directed acyclic order constraints throughout the entire graph. 
 
 $$
 l_u = \max_{c \in \mathrm{Ch}_{\mathcal{G}}(u)} t_c \;<\; t_u \;<\; \min_{p \in \mathrm{Pa}_{\mathcal{G}}(u)} t_p = u_u,
@@ -1010,15 +1158,6 @@ A key asymptotic condition for Kingman’s $n$-coalescent is the sample size con
 2\. Moments of coalescence times and tree length. The waiting time for $k$ lineages to become $k-1$ is $T_k \sim \mathrm{Exp}\bigl(\binom{k}{2}/(2N_e)\bigr)$. In units of $2N_e$ generations, $\mathbb{E}[T_{\mathrm{MRCA}}]=2(1-1/n)$, and total tree length satisfies $\mathbb{E}[T_{\mathrm{total}}]=2a_1=2\sum_{i=1}^{n-1}i^{-1}$. The final deep interval $T_2$ accounts for over half the variance in tree height.
 
 3\. Site frequency spectrum and composite likelihood error: The expected unfolded spectrum for a standard population is $\mathbb{E}[\xi_i]=\theta/i$. Since the same linkage regions share the same underlying gene tree, the separation variance $\mathrm{Var}(S)=\theta a_1 + \theta^2 a_2$ is significantly greater than the Poisson mean. Therefore, the confidence interval for the genome-wide population parameters must be calibrated using the Block Jackknife method or parameterized recombination coalescence simulations, taking into account the linkage balance scale \[Fu, 1995; Gutenkunst et al., 2009\].
-
-# R · Allele frequency and heterozygosity
-
-```{r demo-ch01, echo=TRUE}
-n <- c(AA=12, Aa=18, aa=10)
-p <- unname((2*n["AA"] + n["Aa"]) / (2*sum(n)))
-c(p=p, H_obs=unname(n["Aa"]/sum(n)), H_exp=2*p*(1-p))
-# p = 0.525, H_obs = 0.45, H_exp = 0.49875
-```
 
 # Exercises and worked solutions
 
@@ -1095,3 +1234,10 @@ Across six samples the mean pairwise difference per site is $1.8/100=0.018$ over
 - The coalescent theory and the statistical foundations of polymorphism are described in the following papers: \[Kingman, 1982\] demonstrated the $n$-coalescence limit process. \[Watterson, 1975\] and \[Tajima, 1983; Tajima, 1989\] established the relationship between the number of separating sites, pairwise nucleotide diversity, and Tajima $D$ tests. \[Fu, 1995\] provided an accurate covariance matrix between various components of the spectrum.
 
 - Population structure, identifiability and recombination. See \[Wakeley, 1999\] and \[Holsinger and Weir, 2009\] for the effects of spatial structure on waiting times and $F_{\mathrm{ST}}$. The identifiability of demographic histories from the frequency spectrum is treated by \[Myers et al., 2008\] and \[Bhaskar and Song, 2014\]. The diffusion framework for multidimensional spectra ($\partial a \partial i$) is due to \[Gutenkunst et al., 2009\]. Coalescent simulation with recombination and the `msprime` and `tskit` tree sequence methods build on \[Hudson, 1983; Hudson and Kaplan, 1985\], \[Kelleher et al., 2016\] and \[Baumdicker et al., 2022\].
+
+## Sources for the examples on drift and inheritance
+
+Hardy G. H. (1908). Mendelian proportions in a mixed population. Science 28, 49–50. Ford E. B. (1971). Ecological Genetics, 3rd ed. Chapman and Hall. Wigginton J. E., Cutler D. J. and Abecasis G. R. (2005). A note on exact tests of Hardy–Weinberg equilibrium. American Journal of Human Genetics 76, 887–893.
+
+Buri P. (1956). Gene frequency in small populations of mutant Drosophila. Evolution 10, 367–402. Kimura M. and Ohta T. (1969). The average number of generations until fixation of a mutant gene in a finite population. Genetics 61, 763–771.
+

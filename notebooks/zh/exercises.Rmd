@@ -4,7 +4,6 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
@@ -42,7 +41,7 @@ output:
 
 （7）分析下述结论的适用条件。“四份样本经过 8 次突变后分成两群。A 与 B 在 1.24 百万年前分开，树为真的概率为 98.52%。”分别说明简约得分、时间校准及自举支持率的含义。
 
-**数据与计算**　源码包中的 `quartet.fasta` 是完整模拟比对。`check_examples.py` 读取实际文件并逐项核对。`quartet_lab.py` 从模式表独立计算，还会给出固定枝长下的对数似然与重抽样模拟。
+**数据与计算**　配套资料中的 `quartet.fasta` 是完整模拟比对。`check_examples.py` 读取实际文件并逐项核对。`quartet_lab.py` 从模式表独立计算，还会给出固定枝长下的对数似然与重抽样模拟。
 
 # 二、成对差异、简约得分与枝长估计
 

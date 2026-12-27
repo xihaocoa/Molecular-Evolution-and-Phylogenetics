@@ -4,11 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
-Given an alignment of $n$ taxa and $L$ homologous sites represented by $Y=(y_{ij})$, phylogenetic reconstruction infers a discrete topology $T$, continuous branch length vector $\boldsymbol{b}$ and substitution model parameters $\theta$ \[Felsenstein, 2004; Yang, 2014\]. The number of labeled unrooted binary trees grows as a double factorial $(2n-5)!!$. For $n=10$ there are already $2{,}027{,}025$ trees and for $n=50$ more than $10^{74}$. Exhaustive search quickly becomes infeasible \[Semple and Steel, 2003; Warnow, 2017\]. Four broad approaches to phylogenetic inference have emerged over the past half century. Distance methods compress the alignment to pairwise distances and construct a tree by greedy merging in polynomial time \[Saitou and Nei, 1987\]. The concept of maximum parsimony (MP) refers to the minimum number of evolutionary changes required to explain the observed character states \[Fitch, 1971; Sankoff, 1975\]. The maximum likelihood method involves using dynamic programming algorithms to accurately compute the sums over all unobserved internal ancestor states, thereby maximizing the probability of generating the observed data under the given model \[Felsenstein, 1981\]. Bayesian inference (BI) involves leveraging prior distributions and using Markov Chain Monte Carlo methods to sample the joint posterior distribution of tree topologies and continuous parameters \[Huelsenbeck and Ronquist, 2001; Yang, 2014\]. This chapter presents precise, computable examples and complete pruning calculations, revealing the optimization objectives, algorithm complexity, statistical consistency boundaries, and uncertainty measures associated with the four paradigms.
+A tree is the answer to a question about a history. What makes one answer preferable to another? Suppose that three columns of a four-sequence alignment read AAGG, CCTT and AGAG in the order $A,B,C,D$. In the first two columns the first pair agrees and the second pair agrees. In the last column it is the first and third sequences that agree. Already we have evidence for two arrangements.
 
 # 4.1 Distances and the number of trees
 
@@ -263,9 +262,16 @@ A tree with eight leaves contains four cherries. Under this null model, the righ
 
 3.  Testing the Eight-Leaf Yule simulator: It was run independently 1,000 times. We observed that the value $C=4$ appeared approximately 54 times. The standard deviation was around $\sqrt{1000(0.05397)(0.94603)}=7.15$. If 80 occurrences are observed, it is necessary to examine how the leaves are selected, whether the root node is suppressed, whether the runs are independent of each other, and determine the source of any differences.
 
-#### Running the quartet experiment
+#### Checking the quartet example
 
-The article \[Felsenstein, 1978a\] discusses the inconsistencies in the methods used under long branches. The branch parameters and probability tables used in this section were constructed independently. Running `python lab/quartet_experiments.py` allows for the reconstruction of the expected number of steps for three different topologies, as well as the likelihood loss due to fixed parameters, and the combination of two types of rates. Additionally, the cherry distribution is conditioned on the number of leaves.
+The article \[Felsenstein, 1978a\] discusses the inconsistencies in the methods used under long branches. The branch parameters and probability tables used in this section were constructed independently. Running the companion calculation allows for the reconstruction of the expected number of steps for three different topologies, as well as the likelihood loss due to fixed parameters, and the combination of two types of rates. Additionally, the cherry distribution is conditioned on the number of leaves.
+
+
+## Counting changes one column at a time
+
+With equal costs, a column displaying two pairs requires one change on the corresponding unrooted tree and two on either alternative. Our three columns therefore give costs $1+1+2=4$ for $AB\mid CD$, $2+2+1=5$ for $AC\mid BD$, and $2+2+2=6$ for $AD\mid BC$. If we had copied the last column three times in all, the preferred split would have changed.
+
+Three independent sites showing the same pattern and one column accidentally entered three times give the same arithmetic. They deserve different interpretations. Likelihood calculations also multiply the contribution of a repeated column when independence is assumed. An error in the alignment can therefore survive a change of method.
 
 # 4.3 Likelihood by pruning
 
@@ -489,7 +495,7 @@ After plotting the log-likelihood function and the trajectories of key parameter
 
 #### Integrating over topology for node ages
 
-Let $C$ denote monophyly of a prespecified set of tips. Suppose 800 of 1,000 equally weighted posterior trees contain this clade, and in 600 of them the node is older than 4 Ma. Then $\widehat P(C\mid Y)=0.8$ and $\widehat P(t>4\mid C,Y)=600/800=0.75$. The joint posterior probability of monophyly and an age strictly greater than 4 Ma is $0.6$. In the remaining 200 trees one can still date the common ancestor, but that ancestor has additional descendants. If we estimate the MRCA age of all these leaves on the trees, then these 200 trees must also be considered in the calculation. Unrooted branch lengths that do not utilize dates, rates, or any other calibration methods cannot produce ages in units of Ma using the Bayesian algorithm alone. The above calculations assume that a calibration model has been established beforehand.
+Let $C$ denote monophyly of a prespecified set of tips. Suppose 800 of 1,000 equally weighted posterior trees contain this clade, and in 600 of them the node is older than 4 Ma. Then $\widehat P(C\mid Y)=0.8$ and $\widehat P(t>4\mid C,Y)=600/800=0.75$. The joint posterior probability of monophyly and an age strictly greater than 4 Ma is $0.6$. In the remaining 200 trees one can still date the common ancestor, but that ancestor has additional descendants. If we estimate the MRCA age of all these leaves on the trees, then these 200 trees must also be considered in the calculation. Unrooted branch lengths that do not use dates, rates, or any other calibration methods cannot produce ages in units of Ma using the Bayesian algorithm alone. The above calculations assume that a calibration model has been established beforehand.
 
 Figure 4.7 illustrates, using the four-leaf two-state model, the entire process of Bayesian phylogenetic inference. This process involves calculating marginal integrals for the continuous branch length parameters, and then normalizing the topological posterior probability using the Bayesian formula.
 
@@ -691,7 +697,7 @@ $$
 N\sim{\mathrm{Binomial}}(L,q),\qquad K\mid N=n\sim{\mathrm{Binomial}}(n,\theta).
 $$
 
- $\theta$ Indicates the proportion of cases where a split is supported, occurring precisely in information-rich sites where there are exactly two pairs of elements. This does not represent the posterior probability of such a split being true. $b=0$ occurs at $\theta=1/3$. The positive internal branch increases the proportion of the first-type patterns, but the length information is also reflected in the changes observed in $q$. The test conditional on $N$ deliberately ignores the information related to the estimated internal branch length, in order to obtain a more interpretable discrete sampling model. If only $K,N$ is known, and no other generation parameters are available, then it is not possible to determine the calendar age of the internal branches directly from $\widehat\theta$.
+ $\theta$ Indicates the proportion of cases where a split is supported, occurring precisely in information-rich sites where there are exactly two pairs of elements. This does not represent the posterior probability of such a split being true. $b=0$ occurs at $\theta=1/3$. The positive internal branch increases the proportion of the first-type patterns, but the length information is also reflected in the changes observed in $q$. The test conditional on $N$ deliberately ignores the information related to the estimated internal branch length, to obtain a more interpretable discrete sampling model. If only $K,N$ is known, and no other generation parameters are available, then it is not possible to determine the calendar age of the internal branches directly from $\widehat\theta$.
 
 #### Expected counts of informative columns
 
@@ -751,7 +757,7 @@ $$
 
 ### Paired simulations and split selection
 
-For each set of simulation data records $I_{Wr},I_{Cr}$, two rejection signals are generated. The difference between the two methods is estimated to be $\bar D$, where $D_r=I_{Wr}-I_{Cr}$ is used as the parameter. Since they use the same dataset for alignment, it is common for both methods to reject or retain the same data points at the same time. The standard deviation of the difference using the Monte Carlo method is $s_D/\sqrt R$, where $s_D$ represents the sample standard deviation of $D_r$. If the simulation results from both methods are considered independent, it would be incorrect to assume that the same data can generate covariance between the two methods. It should be noted that the standard deviation calculated based on this pairing criterion refers to the numerical accuracy after repeated simulations by the researchers. This value differs from the biological confidence intervals associated with a particular tree. For example, when $L=600,b=0.002$ is considered, the difference in the rejection rates of the two programs is approximately $0.45337-0.10853=0.34484$. The standard deviation for the pairing is approximately $0.00274$. Therefore, the approximate Monte Carlo interval for this difference is $0.34484\pm1.96(0.00274)$. This interval is quite narrow, indicating that the numerical differences can be reproduced. However, it still cannot replace the analysis of type I errors mentioned earlier. The standard error for the rejection rate of a single procedure is often close to $\sqrt{\hat p(1-\hat p)/R}$. When $\hat p$ is extremely small or zero, the standard error becomes inaccurate. In such cases, it’s advisable to use a precise binomial interval for the number of rejections. For example, when there are no rejections at all during 30,000 trials, the one-sided upper bound for $95\%$ would be $1-0.05^{1/30000}\simeq0.00010$. It’s important to distinguish between “observed zero” and “probability of zero”.
+For each set of simulation data records $I_{Wr},I_{Cr}$, two rejection signals are generated. The difference between the two methods is estimated to be $\bar D$, where $D_r=I_{Wr}-I_{Cr}$ is used as the parameter. Since they use the same dataset for alignment, it is common for both methods to reject or retain the same data points at the same time. The standard deviation of the difference using the Monte Carlo method is $s_D/\sqrt R$, where $s_D$ represents the sample standard deviation of $D_r$. If the simulation results from both methods are considered independent, it would be incorrect to assume that the same data can generate covariance between the two methods. The standard deviation calculated based on this pairing criterion refers to the numerical accuracy after repeated simulations by the researchers. This value differs from the biological confidence intervals associated with a particular tree. For example, when $L=600,b=0.002$ is considered, the difference in the rejection rates of the two programs is approximately $0.45337-0.10853=0.34484$. The standard deviation for the pairing is approximately $0.00274$. Therefore, the approximate Monte Carlo interval for this difference is $0.34484\pm1.96(0.00274)$. This interval is quite narrow, indicating that the numerical differences can be reproduced. However, it still cannot replace the analysis of type I errors mentioned earlier. The standard error for the rejection rate of a single procedure is often close to $\sqrt{\hat p(1-\hat p)/R}$. When $\hat p$ is extremely small or zero, the standard error becomes inaccurate. In such cases, it’s advisable to use a precise binomial interval for the number of rejections. For example, when there are no rejections at all during 30,000 trials, the one-sided upper bound for $95\%$ would be $1-0.05^{1/30000}\simeq0.00010$. It’s important to distinguish between “observed zero” and “probability of zero”.
 
 #### Allocating a simulation budget
 
@@ -809,7 +815,7 @@ In the process of complete alignment, it’s important to first select the optim
 
 #### Test 6 Optimization and resampling variance
 
-If repeated optimizations on the same data result in $-5001.6,-5001.6,-5002.9$, and there are significant changes in the topology when re-sampling based on the same model, the former primarily measures search efficiency and numerical stability. The latter reflects the uncertainty caused by both data sampling and search processes. In such cases, it’s advisable to use multiple starting points for each re-sampled sample, in order to determine whether the results remain stable within those samples. Subsequently, the distributions of different re-sampled samples can be compared. This approach allows for the identification of certain cases of “low bootstrap” values, whether they result from inconsistent data or due to premature termination during the heuristic search process. If computational resources are limited, it is necessary to perform this nested checking on at least several representative examples, and to specify the extraction rules accordingly.
+If repeated optimizations on the same data result in $-5001.6,-5001.6,-5002.9$, and there are significant changes in the topology when re-sampling based on the same model, the former primarily measures search efficiency and numerical stability. The latter reflects the uncertainty caused by both data sampling and search processes. In such cases, it’s advisable to use multiple starting points for each re-sampled sample, to determine whether the results remain stable within those samples. Subsequently, the distributions of different re-sampled samples can be compared. This approach allows for the identification of certain cases of “low bootstrap” values, whether they result from inconsistent data or due to premature termination during the heuristic search process. If computational resources are limited, it is necessary to perform this nested checking on at least several representative examples, and to specify the extraction rules accordingly.
 
 ## A quartet calculation by hand
 
@@ -949,16 +955,6 @@ Definition, complexity, and threshold values for the main statistical indicators
 2\. Felsenstein pruning algorithm: For internal node $u$ (subnodes $v,w$, branch length $b_v,b_w$), the conditional likelihoods are computed recursively in the order of traversal, resulting in $L_u(i)=\bigl[\sum_j P_{ij}(b_v)L_v(j)\bigr]\bigl[\sum_k P_{ik}(b_w)L_w(k)\bigr]$. The total likelihood for the root node is $L=\sum_i \pi_i L_r(i)$. The exponential term $K^{n-1}$ is summed up, reducing the complexity to linear level $\mathcal{O}(nK^2)$ \[Felsenstein, 1981\].
 
 3\. Bayesian marginal likelihood and MCMC convergence: In non-nested Bayesian models, it is necessary to use thermodynamic integration (Path Sampling) or Stepping-Stone Sampling to calculate marginal likelihoods $p(Y\mid M)=\int p(Y\mid\psi,M)p(\psi\mid M)\,\mathrm{d}\psi$. It is strictly forbidden to use estimators with high variance that systematically overestimate the harmonic mean estimates of complex models \[Lartillot and Philippe, 2006; Xie et al., 2011\].
-
-# R · The four-point condition
-
-```{r demo-ch04, echo=TRUE}
-d <- c(AB=7, AC=3, AD=8, BC=8, BD=13, CD=7)
-s <- c("AB/CD"=sum(d[c("AB","CD")]), "AC/BD"=sum(d[c("AC","BD")]),
-       "AD/BC"=sum(d[c("AD","BC")]))
-print(s)
-names(which.min(s))
-```
 
 # Exercises and worked solutions
 

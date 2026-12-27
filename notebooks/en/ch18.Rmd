@@ -4,9 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
+
+The microscopist with a drop of water and the investigator with a catalogue of viral sequences have one difficulty in common. Neither knows how many different things have escaped observation. We began this book with the objects seen in one drop. We shall finish by asking what we should expect to find in another.
 
 # 18.1 Virome observation units
 
@@ -58,6 +59,17 @@ $$
 
 For presence and absence use the Jaccard distance $1-|A\cap B|/|A\cup B|$. For nonnegative abundance vectors use Bray–Curtis dissimilarity $\sum_i|x_i-y_i|/\sum_i(x_i+y_i)$. Vectors $(9,1,0)$ and $(1,9,0)$ contain the same two categories, so Jaccard distance is zero, whereas Bray–Curtis is $16/20=0.8$. If both vectors are all zero, both denominators vanish. Specify a convention in advance.
 
+
+## The next observation
+
+Two samples each contain ten records belonging to two types. The counts are $(5,5)$ and $(9,1)$. Equal richness conceals a considerable difference. If we take two records without replacement, the chance of seeing both types is
+
+$$
+\frac{5\times5}{\binom{10}{2}}=\frac{25}{45},\qquad \frac{9\times1}{\binom{10}{2}}=\frac{9}{45}.
+$$
+
+This is a prediction for a smaller sample drawn from what is already known. A third type, absent from both records, is given probability zero by this calculation. To predict a genuinely new observation in the field we need assumptions about the unseen part of the population. A rarefaction curve and a history of discovery answer related but distinct questions.
+
 # 18.3 Deep relationships
 
 ## Homology in deep phylogenetics
@@ -107,16 +119,6 @@ Let the compositions of the two samples be $(1,0)$ and $(0,1)$, respectively. Ea
 # Chapter summary
 
 From the observed number of sequences to ecological diversity, and even to the relationships between hosts and diseases, each step involved additional assumptions. It’s necessary to standardize the statistical objects, denominators, and classification units before making comparisons.
-
-# R · Richness and Shannon entropy
-
-```{r demo-ch18, echo=TRUE}
-H <- function(x) {
-  p <- x[x>0]/sum(x)
-  -sum(p*log(p))
-}
-c(even=H(rep(10,10)), skewed=H(c(91,rep(1,9))))
-```
 
 # Exercises and worked solutions
 

@@ -1,0 +1,21 @@
+---
+title: "05 · 分子钟与分歧时间推断 / Molecular clocks and divergence times"
+output: html_document
+---
+
+速率加倍时，估计年代怎样变化？
+
+What happens to the inferred age if the rate doubles?
+
+```{r example-ch05}
+# Time under a strict clock
+r <- c(0.001, 0.002, 0.004)
+d <- 0.04
+data.frame(rate=r, age=d/(2*r))
+```
+
+## 核对结果 · Check your answer
+
+两支都在积累变化。总距离固定为 0.04 时，三个年速率给出的年代依次是 20、10、5 年前。
+
+Both branches accumulate change. With a total distance of 0.04, rates of 0.001, 0.002 and 0.004 per year imply 20, 10 and 5 years.

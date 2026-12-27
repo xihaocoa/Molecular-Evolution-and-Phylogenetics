@@ -2,23 +2,23 @@
 \newcommand{\foundationtitle}[1]{%
 \chapter*{#1}\ifshortbook\addcontentsline{toc}{chapter}{#1}\else\ifnum\value{chapter}>0\addcontentsline{toc}{chapter}{#1}\fi\fi\markboth{#1}{}%
 \fontsize{11pt}{18.1pt}\selectfont
-\setlength{\parindent}{2em}\setlength{\parskip}{4pt plus .5pt minus .5pt}%
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus .5pt minus .5pt}%
 \setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}%
 \setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}%
 }
 \newcommand{\fsection}[2]{%
-\ifnum\value{fchapsection}>0\relax\clearpage\fi
+
 \stepcounter{fchapsection}\setcounter{fsub}{0}%
 \section*{#1、#2}%
 \ifshortbook\addcontentsline{toc}{section}{#1、#2}\fi}
 \newcounter{fchapsection}\newcounter{fsub}
-\newcommand{\fhead}[1]{\stepcounter{fsub}\par\addvspace{8pt}\noindent{\sffamily\bfseries\color{Teal}\fontsize{12.2}{17}\selectfont\arabic{fsub}.\enspace #1}\par\nopagebreak}
-\newcommand{\fexample}[2]{\par\addvspace{6pt}\noindent\textcolor{Copper}{\sffamily\bfseries 例\,#1\quad #2}\par\nopagebreak}
-\newcommand{\fcaption}[2]{\par\noindent\begingroup\small\centering\textcolor{Teal}{\sffamily\bfseries #1}\quad #2\par\endgroup}
+\newcommand{\fhead}[1]{\stepcounter{fsub}\par\addvspace{8pt}\noindent{\bfseries\color{Teal}\fontsize{12.2}{17}\selectfont\arabic{fsub}.\enspace #1}\par\nopagebreak}
+\newcommand{\fexample}[2]{\par\addvspace{6pt}\noindent\textcolor{Copper}{\bfseries 例\,#1\quad #2}\par\nopagebreak}
+\newcommand{\fcaption}[2]{\par\noindent\begingroup\small\centering\textcolor{Teal}{\bfseries #1}\quad #2\par\endgroup}
 \newcommand{\ftable}[2]{\par\addvspace{7pt}\fcaption{#1}{#2}\nobreak\smallskip}
 \newcommand{\fintro}[1]{\noindent #1\par}
 \newcommand{\fanswer}[1]{\par\noindent\textbf{解}\quad #1\par}
-\newcommand{\fnote}[2]{\par\addvspace{6pt}\noindent\textcolor{Teal}{\sffamily\bfseries #1}\quad #2\par}
+\newcommand{\fnote}[2]{\par\addvspace{6pt}\noindent\textcolor{Teal}{\bfseries #1}\quad #2\par}
 \title{病原体分子流行病学：\\基于演化生物学方法}
 \author{Xihao Cao \and Gemini}
 \date{2026-12-07}

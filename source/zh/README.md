@@ -1,28 +1,22 @@
 # 病原体分子流行病学：基于演化生物学方法（第一版）
 
-原稿署名为 Xihao Cao 与 Gemini。完整版和基础分册共享两部分基础内容与综合习题，采用同一套排版文件。基础部分的图、表及例题分别以 I、II 标记，正文的篇章与附录各自编号。
+两个排印入口共享书前四部分、综合习题、版式与参考文献。编译前须保留上一级的 plates 目录。
 
-## 全书结构与文件
-
-- main.tex 为完整版入口。目录之后依次为生物学基础、数学基础、上篇十章、下篇八章、综合习题与解答、附录 A 至 C 和参考文献。
-- primer.tex 为基础分册入口，含两部分基础内容、综合习题与解答及相应参考文献。
-- foundations/biology.tex 包含遗传物质与遗传信息的表达、同源关系与序列比对、分子变异与序列多态性、基因型与遗传多样性四节。
-- foundations/mathematics.tex 包含组合计数、微积分、条件概率、随机变量、概率分布、马尔可夫过程、统计推断与模型选择等十二节。
-- foundations/exercises.tex 包含八节综合习题与解答。对两个版本中共有内容的修改只需在相应文件中进行一次。
-- chapters/ 存放第 1 至 18 章及附录。preamble.tex 与 design.tex 定义字体、图表、版式与目录层级。完整版目录从上篇开始，基础内容放在正文前。分册目录另列各节标题。
-- figures_pub/ 存放排版用的 PDF 插图，部分插图使用 TikZ 直接写在对应的 TeX 文件中。references.bib 为两册共用的文献库，各册按实际引用生成参考文献表。
+- main.tex 对应中文全书。书前四部分依次为 foundations/history.tex、pathogens.tex、biology.tex、mathematics.tex。完整版目录从上篇开始。
+- primer.tex 为独立基础分册入口。综合习题与解答在 foundations/exercises.tex。
+- chapters 存放 18 章及三个附录，figures_pub 存放原有插图。新增图版在 [plates](../plates/README.md)，配套程序按章列在[程序索引](../../code/README.md)。
 
 ## 编译
 
 请先完整解压，保留目录结构。使用 XeLaTeX 和 BibTeX，推荐安装含中文、数学、TikZ、PGFPlots 和 natbib 等组件的完整 TeX Live。交付的 PDF 使用 Noto Serif CJK SC、Noto Sans CJK SC 和 Noto Sans Mono CJK SC 字体。缺少 Noto Serif CJK SC 时将尝试使用 ctex 和 Fandol，未在该字体组合下验证分页。
 
-在项目根目录运行以下命令即可依次编译两册。
+在 source/zh 目录运行以下命令即可依次编译两册。
 
 ```sh
 sh build.sh
 ```
 
-也可以在项目根目录只编译完整版。
+也可以在 source/zh 目录只编译完整版。
 
 ```sh
 xelatex -interaction=nonstopmode -halt-on-error main.tex
@@ -36,7 +30,7 @@ xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 ## 复核教学算例
 
-四份虚构苔藓标本的 40 列比对保存在 quartet.fasta 中。推荐 Python 3.10 或更新版本。以下两项只使用标准库，在项目根目录执行。
+四份虚构苔藓标本的 40 列比对保存在 quartet.fasta 中。推荐 Python 3.10 或更新版本。以下两项只使用标准库，在 source/zh 目录执行。
 
 ```sh
 python3 check_examples.py

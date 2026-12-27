@@ -1,0 +1,21 @@
+---
+title: "12 · 病原体系统发育动力学与演化分析方法 / Phylodynamics and surveillance"
+output: html_document
+---
+
+只换权重，能产生 30 个百分点的差别吗？
+
+Can a change of weights alone account for a 30 percentage point difference?
+
+```{r example-ch12}
+# Weights and target populations
+p <- c(0.1,0.7)
+c(population=weighted.mean(p,c(0.8,0.2)),
+  sample=weighted.mean(p,c(0.3,0.7)))
+```
+
+## 核对结果 · Check your answer
+
+可以。两层比例始终是 0.1 和 0.7。加权平均值分别为 0.22 和 0.52。
+
+Yes. The stratum frequencies stay at 0.1 and 0.7. The two weighted averages are 0.22 and 0.52.

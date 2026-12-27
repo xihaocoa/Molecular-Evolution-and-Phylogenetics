@@ -4,11 +4,12 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
-When comparing two nucleic acid or protein sequences with a length of $1000$ units, if differences in state are observed between $120$ sequences, the actual number of nucleotide substitutions that have occurred is usually strictly greater than $120$. This refers to multiple hits, parallelism, and reversal during the evolutionary process of the same site As described in $\mathrm{A}\to\mathrm{G}\to\mathrm{A}$), this phenomenon can mask the effects of the same $880$ columns observed over time, or it may only result in a single apparent difference between sequences \[Jukes and Cantor, 1969; Kimura, 1980; Yang, 2014\]. As the divergence time increases, the proportion of apparent differences approaches the upper limit of random composition saturation. This leads to a significant underestimation of the true depth of branching structures in uncorrected sequence data. In addition, this phenomenon can even cause systematic topological biases during tree reconstruction \[Felsenstein, 1978a\]. Therefore, molecular evolution and phylogenetic inference require the use of continuous-time Markov chains to construct explicit probability substitution models. Observable differences in terminal characters can be transformed into evolutionary distances and branching likelihood functions, where the latter is measured in terms of the expected number of substitutions per site \[Felsenstein, 1981; Tavaré, 1986\].
+When two watches show the same time, we cannot tell simply by looking at their faces whether either has made a complete revolution. A nucleotide has only four possible faces. A site at which we read A in both specimens may have retained A throughout. It may also have changed and returned to A. A count of visible differences omits the second history altogether.
+
+Suppose that 120 of 1,000 comparable positions differ. The fraction 0.12 is an observation on this alignment. To estimate the number of changes we need a rule for the unobserved history. We begin by asking why these thousand positions are comparable in the first place.
 
 # 2.1 Homology and units of change
 
@@ -168,11 +169,11 @@ At stationarity, the mean number of departures from the current state per site p
 
 ### Proposition 2.2 Felsenstein’s pulley principle
 
-Detailed balancing is required for $\pi_iP_{ij}(t)=\pi_jP_{ji}(t)$. For a given branch, the joint probability should be written from $i$ to $j$, or from $j$ to $i$. Both approaches are consistent. Across the entire tree, when moving the root node to adjacent nodes, the conditional probabilities of the remaining branches remain unchanged. The effects of flipping the edges are compensated for by the equations above. Therefore, using the stationary homogeneous invertible substitution of likelihoods, moving the root node in a non-radical topology does not change the likelihood. Outgroups, time models, or irreversible models with identifiable directions can introduce additional information. The point displayed on the left side of the page indicates its origin; it is necessary to determine its direction of evolution in order to understand its significance.
+Detailed balancing is required for $\pi_iP_{ij}(t)=\pi_jP_{ji}(t)$. For a given branch, the joint probability should be written from $i$ to $j$, or from $j$ to $i$. Both approaches are consistent. Across the entire tree, when moving the root node to adjacent nodes, the conditional probabilities of the remaining branches remain unchanged. The effects of flipping the edges are compensated for by the equations above. Therefore, using the stationary homogeneous invertible substitution of likelihoods, moving the root node in a non-radical topology does not change the likelihood. Outgroups, time models, or irreversible models with identifiable directions can introduce additional information. The point displayed on the left side of the page indicates its origin; it is necessary to determine its direction of evolution to understand its significance.
 
 ## Spectral decomposition and uniformization
 
-A branch marked as $0.3$ must be transformed into a transition matrix within the tree model in order to be considered for calculation. Below, we use a four-state nucleotide model and a manually calculable two-state model to explain the three computational paths from $Q$ to $P(t)$. These results should be consistent when applied to small tree examples. First, let’s fix the row vector convention: $q_{ij}$ represents the instantaneous rate from the starting point $i$ to the destination $j$. The transition probability is located in the $i$ th row and $j$ th column, and $Q\mathbf1=0$ represents the corresponding value. If the matrix exported from another software has columns with zero sums, it is necessary to verify this condition before performing any operations with it in your own program.
+A branch marked as $0.3$ must be transformed into a transition matrix within the tree model to be considered for calculation. Below, we use a four-state nucleotide model and a manually calculable two-state model to explain the three computational paths from $Q$ to $P(t)$. These results should be consistent when applied to small tree examples. First, let’s fix the row vector convention: $q_{ij}$ represents the instantaneous rate from the starting point $i$ to the destination $j$. The transition probability is located in the $i$ th row and $j$ th column, and $Q\mathbf1=0$ represents the corresponding value. If the matrix exported from another software has columns with zero sums, it is necessary to verify this condition before performing any operations with it in your own program.
 
 #### Products of short-time matrices
 
@@ -206,7 +207,7 @@ $$
 
 ### Example 2.3 Comparing spectral and uniformization calculations
 
-Take $Q=\bigl(\begin{smallmatrix}-2&2\\1&-1\end{smallmatrix}\bigr)$, with a steady probability of $(1/3,2/3)$. Using the original time as a unit, the average departure rate on the branch is $4/3$. At $t=(\log2)/3$, the non-stationary mode decays to half. This can be achieved through symmetry considerations or using the above formula. 
+Take $Q=\bigl(\begin{smallmatrix}-2&2\\1&-1\end{smallmatrix}\bigr)$, with a steady probability of $(1/3,2/3)$. Using the original time as a unit, the average departure rate on the branch is $4/3$. At $t=(\log2)/3$, the non-stationary mode decays to half. This can be achieved through symmetry considerations or using this expression. 
 
 $$
 P(t)=\begin{pmatrix}2/3&1/3\\1/6&5/6\end{pmatrix},\qquad P(2t)=\begin{pmatrix}1/2&1/2\\1/4&3/4\end{pmatrix}.
@@ -408,6 +409,17 @@ There is a column where the last element of the D is N. The values of A, B, and 
 
 Both models can explain the overall difference rates among the four specimens at the tips. One model predicts that the proportion of GC in newly added intermediate-aged specimens is approximately $0.45$, while the other model predicts a value of approximately $0.65$. If this specimen can be obtained from legitimate public sources, but has not been used for fitting models before, then it can be considered as an additional check on the model predictions. If the accessible region of the sample only covers a portion of the area where special GC activities are prevalent, then it’s necessary to recalculate the predictions of both models using the same mask. Direct comparison between overall genome predictions and local data isn’t appropriate. If both models yield poor predictions, it indicates that some mechanisms were overlooked during the comparison process. Therefore, it’s not sufficient to claim that one of the models is sufficient simply because it performs slightly better than the other. The value of experimental supplementary information depends on whether it leads to differences in predictions between the candidate models, and whether the actual measurement errors can distinguish between these differences.
 
+
+## A check on the unit of distance
+
+In the simplest model each nucleotide has three equally likely alternatives. If $d$ is the expected number of substitutions per site along the path, the chance of a difference is $p=3(1-e^{-4d/3})/4$. Substitution of our count gives
+
+$$
+\widehat d=-\frac34\log(1-4\times0.12/3)=0.13077 .
+$$
+
+The estimated length of the path over a thousand sites corresponds to about 131 substitutions. Subtracting 120 does not identify eleven sites that changed twice. One site may have changed several times, and a return to the starting state hides at least two changes. The calculation recovers a mean over possible histories, leaving their locations uncertain.
+
 # 2.4 Rate mixtures and partitions
 
 Due to the constraints imposed by the three-dimensional structure of proteins and the selective pressures associated with functional domain selection, the evolutionary rates of different sequences can vary by several orders of magnitude. Moreover, the rates of the same sequence can also undergo lineage-specific changes over time \[Yang, 1994; Tuffley and Steel, 1998\]. This section rigorously derives the models for cross-site gamma rate mixing ($+\Gamma$) and invariant sites ($+\mathrm{I}$). These models involve marginal likelihoods, where it is necessary to first calculate the weighted average of probabilities for each rate category at the site level, before taking the logarithm. Additionally, it covers the use of covariant functions (covarion) and heterotachy models. The section also discusses empirical amino acid substitution matrices (such as LG and WAG), as well as strategies for modeling multi-genetic partition ratios/non-connected branch lengths (\[Le and Gascuel, 2008; Chernomor et al., 2016\]).
@@ -482,7 +494,7 @@ $$
 
 #### Discretization by means or medians
 
-The above formula involves continuous rate integration, and tree likelihood is typically approximated using several discrete categories. When equal probability intervals are used, each category corresponds to a segment of the interval, and the conditional mean can be taken within that interval. Another approach involves taking the median of the interval and re-ranking it to achieve an average value of one. It should be noted that even with the same number of categories, the two discrete approximations may not be equal for short sequences or in extremely low scenarios $\alpha$. Only when the comparison results include not only the name of the optimal model, but also information on the number of discrete categories used, the average branch length, and the parameters’ normalization conventions, can others use the second program for cross-verification. By increasing the number of categories and observing whether the main conclusions remain stable, it’s possible to distinguish between errors due to numerical discretization and errors caused by sampling.
+This expression involves continuous rate integration, and tree likelihood is typically approximated using several discrete categories. When equal probability intervals are used, each category corresponds to a segment of the interval, and the conditional mean can be taken within that interval. Another approach involves taking the median of the interval and re-ranking it to achieve an average value of one. It should be noted that even with the same number of categories, the two discrete approximations may not be equal for short sequences or in extremely low scenarios $\alpha$. Only when the comparison results include not only the name of the optimal model, but also information on the number of discrete categories used, the average branch length, and the parameters’ normalization conventions, can others use the second program for cross-verification. By increasing the number of categories and observing whether the main conclusions remain stable, it’s possible to distinguish between errors due to numerical discretization and errors caused by sampling.
 
 #### The expanded covarion generator
 
@@ -733,14 +745,6 @@ When the input matrix only contains polymorphic sites (such as SNP chips or VCF 
 2\. Time reversibility and the pulley principle: The delicate balance condition $\pi_i q_{ij}=\pi_j q_{ji}$ is equivalent to $\Pi^{1/2}Q\Pi^{-1/2}$ being a real symmetric matrix (ensuring that all eigenvalues are real and stable in value). At the same time, the joint probability between two points satisfies $\pi_i P_{ij}(t_1+t_2) = \sum_k \pi_k P_{ki}(t_1)P_{kj}(t_2)$. Therefore, for reversible stationary likelihoods without molecular clock constraints, the position of the root node remains unchanged.
 
 3\. Site-specific isometricity and marginalization order: The mismatch probability $p(r d)$ is a strictly concave function of the rate $r$. According to Jensen’s inequality, $\mathbb{E}_r[p(rd)] < p(\mathbb{E}[r]d)$ holds true. Ignoring the heterogeneity in rates between sites (especially in cases where there is significant isometricity between sites $\alpha$) will inevitably lead to a significant underestimation of long-distance evolutionary patterns. Additionally, multi-class mixtures require that the rates within each site be weighted by their respective probabilities, and then the logarithms of these weighted rates must be taken across sites \[Yang, 1994; Yang, 2014\].
-
-# R · Observed and corrected distances
-
-```{r demo-ch02, echo=TRUE}
-p <- c(0.05, 0.15, 0.35, 0.6)
-stopifnot(all(p >= 0 & p < 0.75))
-data.frame(p, JC69 = -0.75 * log1p(-4*p/3))
-```
 
 # Exercises and worked solutions
 

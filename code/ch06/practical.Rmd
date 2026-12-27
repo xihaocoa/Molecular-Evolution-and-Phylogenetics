@@ -1,0 +1,20 @@
+---
+title: "06 · 密码子模型与选择检验 / Codon models and selection"
+output: html_document
+---
+
+做六次试验，成功次数大于五的概率是多少？
+
+What is the upper tail above five in six trials?
+
+```{r example-ch06}
+# One-sided conditional probability
+pbinom(5, size=6, prob=2/3, lower.tail=FALSE)
+# 0.0877915
+```
+
+## 核对结果 · Check your answer
+
+只有六次全成功一种可能。概率是三分之二的六次方，约为 0.08779。
+
+Only six successes remain. The probability is the sixth power of two thirds, about 0.08779.

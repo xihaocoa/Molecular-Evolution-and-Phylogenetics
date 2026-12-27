@@ -1,0 +1,10 @@
+lineages = [{A}, {B}, {C}, {D}]
+length_by_count = [0, 0, 0, 0, 0]
+while len(lineages) > 1:
+    k = len(lineages)
+    rate = k * (k - 1) / (4 * Ne)
+    dt = draw_exponential(rate)
+    for leaves in lineages:
+        length_by_count[len(leaves)] += dt
+    i, j = uniformly_choose_two_lineages(k)
+    replace_the_two_sets_by_their_union(i, j)

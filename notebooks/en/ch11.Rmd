@@ -4,9 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
+
+An infection may last a few days while its ancestors can be traced back over centuries. Between the two lies the history of a population within a host. A generation of gene copies, an interval between infections and a year of surveillance all describe time. The number printed beside a rate has little meaning until we have settled which of these clocks was used.
 
 # 11.1 Genomes, copies and time units
 
@@ -92,6 +93,17 @@ There are four combinations of two binary markers, arranged in the order $00,01,
 
 The entire distribution is divided into groups based on a certain count $k$. The horizontal axis represents the categories, while the vertical axis shows the proportion of each category. If $\rho(k,t)=\phi(k-vt)$, the shape of the distribution remains approximately unchanged as it moves. The speed at which the center of the distribution moves is determined by $v$. This is a specific approximation. Random fluctuations in a few instances may affect the shape of the distribution’s edges. Therefore, using only the mean and variance generally cannot fully capture all aspects of the dynamics \[Rouzine et al., 2003\]. In a limited population, if the least critical individuals are randomly lost and cannot be restored through recombination or genetic exchange, then the classic scenario of Muller ratchet occurs.
 
+
+## The contribution of one host
+
+Suppose two hosts contribute 90 and 10 records. A neutral marker occurs in 18 of the first host's records and 8 of the second's. Drawing one record at random from the file gives a probability of $26/100$. Choosing a host at random and then a record within that host gives a different answer.
+
+$$
+\frac12\left(\frac{18}{90}+\frac{8}{10}\right)=0.50 .
+$$
+
+If we ask instead whether the marker was observed at least once in each host, the result is two out of two. A change in the unit of sampling has given us 0.26, 0.50 and 1 from a single table. None can be converted into a proportion of infections in the wider community without information on how the two hosts came to be examined.
+
 # 11.3 Genealogies within and between hosts
 
 ## Variance under stratified and cluster sampling
@@ -171,13 +183,6 @@ $$
 # Chapter summary
 
 The processes of input replication, population frequency variation, and tree-level substitution belong to different levels of complexity. Diffusion approximations describe mean displacement and random fluctuations respectively. Before discussing overall trends, it is necessary to consider the time span, repetition units, and sample composition.
-
-# R · Sampling variance
-
-```{r demo-ch11, echo=TRUE}
-f <- seq(0,1,by=0.1)
-data.frame(f, variance=f*(1-f)/100)
-```
 
 # Exercises and worked solutions
 

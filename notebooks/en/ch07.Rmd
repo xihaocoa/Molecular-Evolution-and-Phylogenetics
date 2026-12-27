@@ -4,11 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
 
-In evolutionary genetics and macroevolution analysis, the core challenge in statistical inference lies in the fact that sample observations are not independent and identically distributed (i.i.d.). Instead, they share a common evolutionary history within a underlying gene tree or species tree \[Felsenstein, 1985b; Wakeley, 2009; Harmon, 2019\]. The same biological research framework often involves three levels of analysis: at the population level, deviations from the site frequency spectrum can be used to detect recent population fluctuations or selective pressures (e.g., as described by Tajima $D$, \[Tajima, 1989\]). Between subgroups and closely related species, relative genetic differentiation can be quantified through the decomposition of pairwise differences ($F_{\mathrm{ST}}$). Additionally, the asymmetry in allele sharing among four groups (ABBA–BABA $D$ and $f$ statistics) can be used to distinguish between incomplete lineage sorting and gene introctions across lineages \[Hudson et al., 1992; Durand et al., 2011; Patterson et al., 2012\]. At the cross-species, macro-scale level, the phylogenetic tree can be transformed into a multivariate Gaussian distribution or a variance-covariance matrix representing a continuous Markov process. This allows for the use of methods such as Independent Comparison (PIC) or Phylogenetic Generalized Least Squares (PGLS) to identify correlations among common ancestors, thereby enabling the analysis of co-evolution of traits \[Felsenstein, 1985b; Martins and Hansen, 1997; Pagel, 1999a\]. Since the letters $D$, $K$, and $\lambda$ represent distinct statistics in different subfields, this chapter establishes a unified framework for identification and reasoning, based on concepts such as units of measurement, mechanisms for generating covariances, and null hypotheses.
+Returning to our two ponds, let us suppose that ten fish were taken from each. We might compare twenty lengths with twenty measurements of water temperature. If all ten fish from a pond were assigned the same temperature, however, we would have made only two observations of the environment. The number of rows in a table can be a poor guide to the number of independent comparisons.
 
 # 7.1 Population differentiation and allele sharing
 
@@ -205,7 +204,7 @@ $$
 
  If the weights associated with block length and information content are not evenly distributed, it is necessary to use appropriate weighted block estimation methods. Blocks that are too short fail to maintain dependencies between blocks. On the other hand, overly long blocks result in too little independent repetition. It’s possible to adjust the stability of the block length criteria, as well as to determine the appropriate unit size for blocks.
 
-The counts for the four equal-weight blocks in the above example are $(26,14),(24,16),(22,18),(18,22)$, respectively. Each time 40 informative sites are removed, the difference between the counts of the remaining two categories becomes $8,12,16,24$. After dividing by 120, the average of the four results is $0.125$, with a block standard deviation of approximately $0.0854$. Only four blocks were used in the calculation. It can be claimed that the tail probability will indeed exceed the level of sample support. DSuite allows for the calculation of relevant statistics based on data from multiple groups. Before analysis, it is necessary to determine the group labels, reference trees, handling methods for missing data, and block definitions (Malinsky et al., 2021).
+The counts for the four equal-weight blocks in this example are $(26,14),(24,16),(22,18),(18,22)$, respectively. Each time 40 informative sites are removed, the difference between the counts of the remaining two categories becomes $8,12,16,24$. After dividing by 120, the average of the four results is $0.125$, with a block standard deviation of approximately $0.0854$. Only four blocks were used in the calculation. It can be claimed that the tail probability will indeed exceed the level of sample support. DSuite allows for the calculation of relevant statistics based on data from multiple groups. Before analysis, it is necessary to determine the group labels, reference trees, handling methods for missing data, and block definitions (Malinsky et al., 2021).
 
 ## Weighted block jackknife variance and diagnostics
 
@@ -363,6 +362,17 @@ $$
 #### Imputing phenotypes from phylogenetic covariance
 
 It is assumed that the mean value is zero, the leaf variance is 4, the measured leaf has a variance of 2, and the leaf to be tested shares a covariance of 3 with the measured leaf. The conditional mean is $3(2)/4=1.5$, and the variance is $4-9/4=1.75$. If the measured leaf has a variance of 1 due to independent measurements, then using $V_{oo}=5$, the predicted mean of the potential leaf state is $1.2$, and the variance is $2.2$. If the target measurement involves an error in the future, and such a measurement also has a variance of 1, then the predicted variance increases to $3.2$. The same “predicted value” should indicate whether it refers to potential traits or the values that will be observed in the future.
+
+
+## Why a difference can be measured more precisely than a level
+
+The same argument applies to two species with a long common history. Suppose a trait acquires independent increments of variance one per unit branch length. Two tips each lie five units from a fixed root, the first four units being shared. Their variances are five and their covariance is four. For their difference we obtain
+
+$$
+\operatorname{Var}(X_A-X_B)=5+5-2(4)=2.
+$$
+
+By subtracting, we have cancelled the whole of the shared path. The mean, on the other hand, has variance $(5+5+8)/4=4.5$. Treating the tips as independent would have given 2.5 for the mean and 10 for the difference. Ignoring kinship can produce errors in opposite directions in the same example.
 
 # 7.3 Independent contrasts and generalized regression
 
@@ -666,7 +676,7 @@ A tree with species at the tips and an explainable branch length is required to 
 
 #### OLS and PGLS estimates and standard errors
 
-The first step involves establishing a verifiable correspondence between the original row names and the external classification databases. It’s also necessary to determine how to handle cases where there are one-to-many relationships or uncertain labels. In the second step, re-estimate the original ordinary regression for species that intersect with trees and traits, and record the extent of the differences caused by sample variations. In the third step, compare the results obtained from fitting $\mathrm{Var}(\epsilon)=\sigma^2C$ with those from the ordinary regression, and compare the slopes and intervals of both methods. If there are only some branches whose lengths or topology are disputed, it’s important to re-estimate the model on a reasonable tree set, rather than choosing trees based on desired slopes. Step four: Check how the errors change when keeping one species, one genus, or an entire group in consideration, based on the actual application objectives. In this way, the amount of change after adding related species can be distinguished from the number of original species that were discarded in order to maintain tree structure.
+The first step involves establishing a verifiable correspondence between the original row names and the external classification databases. It’s also necessary to determine how to handle cases where there are one-to-many relationships or uncertain labels. In the second step, re-estimate the original ordinary regression for species that intersect with trees and traits, and record the extent of the differences caused by sample variations. In the third step, compare the results obtained from fitting $\mathrm{Var}(\epsilon)=\sigma^2C$ with those from the ordinary regression, and compare the slopes and intervals of both methods. If there are only some branches whose lengths or topology are disputed, it’s important to re-estimate the model on a reasonable tree set, rather than choosing trees based on desired slopes. Step four: Check how the errors change when keeping one species, one genus, or an entire group in consideration, based on the actual application objectives. In this way, the amount of change after adding related species can be distinguished from the number of original species that were discarded to maintain tree structure.
 
 #### Dimensions of rate and intercept parameters
 
@@ -678,26 +688,9 @@ For the Human record, $x=\log_{10}62=1.79239$ and $y=\log_{10}1320=3.12057$. Sub
 
 One way to verify the implementation by the reader is to avoid comparing the entire printed table at once. Instead, it’s necessary to check the number of algebraic invariants. The least squares residuals, which include intercept terms, should be close to zero. Additionally, the weighted sum of the residuals with respect to the centered weights should also be close to zero. The trace of the hat matrix equals the number of independent parameters. In this case, the sum of the 62 levers equals 2. By multiplying all brain weights by 2, both $\hat y$ and $y$ are added to $\log_{10}2$. The training residuals, levers, and Cook distance should remain unchanged. The mean squared prediction error, measured in grams, is multiplied by 4. If there is any anomaly in the data, it is necessary to first address issues related to row name alignment, unit conversion, and data transformation. Only then can statistical analysis be utilized for further analysis.
 
-The following R code fragments should be used along with MASS, which is recommended by R. The entire process involves careful optimization, and two sets of scripts are provided for direct execution of the source code packages.
-
-    d <- transform(MASS::mammals, x=log10(body), y=log10(brain))
-    fit <- lm(y ~ x, data=d)
-    stopifnot(nrow(d)==62, abs(sum(hatvalues(fit))-2)<1e-8)
-    e <- residuals(fit)
-    c(loo_mse = mean((e/(1-hatvalues(fit)))^2),
-      smear = mean(10^e), sse = sum(e^2))
+In leaving out one species we also omit its contribution to the fitted slope and intercept. The prediction is then made from the remaining species.
 
 ##
-
-# R · Two estimators from a folded spectrum
-
-```{r demo-ch07, echo=TRUE}
-n <- 8
-xi <- c(2,1,0,1)
-i <- seq_along(xi)
-c(theta_pi=sum(xi*i*(n-i)/choose(n,2)),
-  theta_W=sum(xi)/sum(1/seq_len(n-1)))
-```
 
 # Exercises in allometric diagnostics
 
@@ -735,7 +728,7 @@ $$
 X_{t+s}\mid X_t=x\ \sim\ N\left(\theta+(x-\theta)e^{-\alpha s}, \frac{\sigma^2}{2\alpha}(1-e^{-2\alpha s})\right).
 $$
 
- According to $\alpha\to0$, the mean value approaches $x$, while the variance approaches $\sigma^2s$. This restores the Brownian motion. If we consider time in millennia instead of years, then both $\alpha$ and $\sigma^2$ values need to be multiplied by 1,000. The value of the half-life $\log2/\alpha$ should be divided by 1,000. In reporting $\alpha$, it is necessary to specify the tree’s height and time units in order to compare the statistical information effectively.
+ According to $\alpha\to0$, the mean value approaches $x$, while the variance approaches $\sigma^2s$. This restores the Brownian motion. If we consider time in millennia instead of years, then both $\alpha$ and $\sigma^2$ values need to be multiplied by 1,000. The value of the half-life $\log2/\alpha$ should be divided by 1,000. In reporting $\alpha$, it is necessary to specify the tree’s height and time units to compare the statistical information effectively.
 
 ### OU covariance with fixed and stationary roots
 
@@ -823,7 +816,7 @@ $$
 \hat\beta=(X^\top C^{-1}X)^{-1} X^\top C^{-1}y,\qquad \mathrm{Var}(\hat\beta\mid X)=\sigma^2(X^\top C^{-1}X)^{-1}.
 $$
 
- This set of conditions requires that the mean of errors be zero. If the independent variables and residuals share the same unmeasured factors along the same branch, then even if we use phylogenetic covariance models, endogeneity still cannot be eliminated. If the tree structure, branch lengths, or covariance parameters are estimated from the same data, then the above formula depends on the variances estimated from these parameters. Therefore, additional steps are needed to propagate any additional uncertainties.
+ This set of conditions requires that the mean of errors be zero. If the independent variables and residuals share the same unmeasured factors along the same branch, then even if we use phylogenetic covariance models, endogeneity still cannot be eliminated. If the tree structure, branch lengths, or covariance parameters are estimated from the same data, then this expression depends on the variances estimated from these parameters. Therefore, additional steps are needed to propagate any additional uncertainties.
 
 In this case, due to the four-leaf symmetry, $\bar x_C=(\mathbf1^\top C^{-1}x)/(\mathbf1^\top C^{-1}\mathbf1)=3.5$ holds true; similarly, $\bar y_C=6$ also applies. The resulting intercept is $13/29=0.44828$, and the slope is $46/29$. These values are identical to those obtained when using the independent method. The sum of squared residuals, measured using $C^{-1}$, is $64/29$. The degree of freedom is $4-2=2$. Using the degrees of freedom of the residuals to estimate $\sigma^2$, we get $\hat\sigma^2_{\mathrm{df}}=32/29$. The conditional standard deviation of the slope is $\sqrt{160}/29=0.4362$. If we use the normal model for ML estimation of rates, the denominator becomes $n=4$, and the resulting value is $16/29$. When making estimates, if ML is used in some cases and the standard error of the unbiased residual variance is directly borrowed from other sources, it is necessary to clearly indicate the scope of both calculations. When there are only four samples, these values can only be used to verify the formula. They cannot be reliably used in many process models.
 
@@ -925,7 +918,7 @@ $$
 2\{2\log(0.1/0.2)+3\log(0.6/0.2)\}=3.819.
 $$
 
- In each model, the terms related to the index values remain equal, and thus cancel out each other. In real-world studies, we usually only observe the final state. Therefore, it’s necessary to incorporate $P(l)=e^{Ql}$ into the tree pruning likelihood function, and to sum over all possible intermediate nodes and paths. We cannot simply choose one “favorite” ancestor reconstruction, treating several changes as certain events, and then using the above formula as a precise test of the data. If $01$ rarely appears in the tree, then the likelihood of $a_1$ might be very flat. The assumption of maximum estimation being equal to reliable biological prohibitions is not always true.
+ In each model, the terms related to the index values remain equal, and thus cancel out each other. In real-world studies, we usually only observe the final state. Therefore, it’s necessary to incorporate $P(l)=e^{Ql}$ into the tree pruning likelihood function, and to sum over all possible intermediate nodes and paths. We cannot simply choose one “favorite” ancestor reconstruction, treating several changes as certain events, and then using this expression as a precise test of the data. If $01$ rarely appears in the tree, then the likelihood of $a_1$ might be very flat. The assumption of maximum estimation being equal to reliable biological prohibitions is not always true.
 
 #### Spurious significance from a single deep change
 
@@ -1127,45 +1120,9 @@ When all null hypotheses are true, the probability of at least one false positiv
 
 The two responses in the null distribution are correlated. In this example $\operatorname{Cov}_0(S_1,S_2)=\sum_b d_{b1}d_{b2}=21$, the correlation coefficient is $21/30=0.70$. If we assign different symbols to leaves and roots independently, this correlation that arises from the shared distribution will be disrupted. As a result, the 16 experimental results would become 256 combinations of artificial responses. The algorithm must move the entire set of experimental units so that the actual dependencies can be preserved whenever the statistical measures reach their maximum values.
 
-### Exact tree-based permutation tests in Python
+### An exact permutation test on a tree
 
-The following program uses only the Python standard library. The values in the table are directly stored in variables, and integer comparisons are used for evaluating numerical differences. The first section generates all possible label assignments. The second section re-evaluates the comparisons between unilateral and bilateral scenarios. Finally, it lists out the errors in the global design, making it easier to compare the results. The expected outputs are `[1, 2] [2, 3]`, `[2, 4] [4, 6]`, and `27 70`, respectively. In the first two lines, the denominator of each integer is 16.
-
-    from itertools import combinations, product
-
-    diffs = ((4, 2), (3, 4), (2, -1), (1, 3))
-    obs = tuple(sum(pair[j] for pair in diffs)
-                for j in range(2))
-
-    def totals(signs):
-        return tuple(
-            sum(s * pair[j] for s, pair in zip(signs, diffs))
-            for j in range(2)
-        )
-
-    rows = [totals(s) for s in product((1, -1), repeat=4)]
-    assert obs == (10, 8) and len(rows) == 16
-
-    def tail_counts(rows, obs, two_sided=False):
-        f = abs if two_sided else (lambda x: x)
-        vals = [(f(a), f(b)) for a, b in rows]
-        thresholds = [f(x) for x in obs]
-        raw, adjusted = [], []
-        for j, t in enumerate(thresholds):
-            raw.append(sum(v[j] >= t for v in vals))
-            adjusted.append(sum(max(v) >= t for v in vals))
-        return raw, adjusted
-
-    for two_sided in (False, True):
-        print(*tail_counts(rows, obs, two_sided))
-
-    leaves = (14, 10, 23, 20, 32, 30, 41, 40)
-    global_scores = [
-        2 * sum(leaves[i] for i in subset) - sum(leaves)
-        for subset in combinations(range(8), 4)
-    ]
-    print(sum(t >= obs[0] for t in global_scores),
-          len(global_scores))
+We can enumerate all allowed changes of sign. Each permissible combination contributes once to the comparison.
 
 ### The $+1$ estimator of a randomization tail probability
 

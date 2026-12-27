@@ -4,9 +4,10 @@ output:
   html_document:
     toc: true
     toc_float: true
-    code_folding: show
     self_contained: true
 ---
+
+An instrument gives a number, and it is tempting to regard the number as the character itself. Suppose our instrument gives readings of 10 and 20 for two specimens. A second instrument reports their logarithms. Both instruments put the specimens in the same order. Will they also agree about the size of an effect or the presence of an interaction?
 
 # 15.1 Sequence, structure and phenotype
 
@@ -35,6 +36,17 @@ $$
 ### Example 15.1. Four means and a saturated model
 
 By using the four-parameter model, it is possible to accurately pass through four points. The degree of freedom for the residuals is $4-4=0$. In this case, the goodness of fit is equal to 1, and it doesn’t have any independent validation value. To quantify noise, repeated measurements or error models provided by external sources are required. If the four readings share the same reference, then the covariance resulting from common disturbances must also be taken into account.
+
+
+## Four readings on two scales
+
+Take the four corners of a two-factor table to be 10, 20, 30 and 60. At the first level of the second factor the change is $20-10=10$. At the second level it is $60-30=30$. The difference of these differences is 20. On a ratio scale both comparisons give two. On the logarithmic scale the interaction is
+
+$$
+\{\log 60-\log 30\}-\{\log 20-\log 10\}=\log 2-\log 2=0 .
+$$
+
+No observation has been removed. The first comparison asks whether a fixed number of units is added. The second asks whether a fixed proportion is added. A biological account of an interaction should specify the measurement scale on which it was observed and the uncertainty of all four measurements.
 
 # 15.2 Measurement scale and apparent interaction
 
@@ -131,14 +143,6 @@ Family A has 90 records, and the average difference in losses between Model A an
 # Chapter summary
 
 Before engaging in any reporting activities, it is essential to clarify the scales and references involved. Reading data, representing models, establishing structural relationships, and understanding the natural history all belong to different levels of evidence.
-
-# R · Interaction and scale
-
-```{r demo-ch15, echo=TRUE}
-y <- c(2,4,6,12)
-contrast <- function(x) sum(x*c(1,-1,-1,1))
-c(raw=contrast(y), log_scale=contrast(log(y)))
-```
 
 # Exercises and worked solutions
 

@@ -1,0 +1,22 @@
+---
+title: "01 · 群体遗传与溯祖理论 / Population genetics and coalescent theory"
+output: html_document
+---
+
+不用随机交配假设，能数出等位基因频率吗？
+
+Can you count alleles without assuming random mating?
+
+```{r example-ch01}
+# Allele frequency and heterozygosity
+n <- c(AA=12, Aa=18, aa=10)
+p <- unname((2*n["AA"] + n["Aa"]) / (2*sum(n)))
+c(p=p, H_obs=unname(n["Aa"]/sum(n)), H_exp=2*p*(1-p))
+# p = 0.525, H_obs = 0.45, H_exp = 0.49875
+```
+
+## 核对结果 · Check your answer
+
+每个杂合子贡献一个 A。80 个拷贝中有 42 个 A。数完以后，才用随机交配假设预测杂合度 0.49875。实际观察值为 0.45。
+
+Each heterozygote contributes one A. The 80 copies include 42 A copies. Random mating enters the prediction of heterozygosity, 0.49875, after counting. The observed fraction is 0.45.

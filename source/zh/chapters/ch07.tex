@@ -1,6 +1,8 @@
 \chapter{群体分化与比较方法}
 \label{ch:advancedstats}
-在演化遗传学与宏观演化分析中，统计推断的核心挑战在于样本观测并非独立同分布（i.i.d.），而是通过底层基因树或物种树共享演化历史 \citep{felsenstein1985phylogenies,wakeley2009coalescent,harmon2019phylogenetic}。同一生物学研究体系往往跨越三个统计层级：在群体内部，通过位点频谱偏离检验近期人口波动或选择（如 Tajima $D$ \citealp{tajima1989statistical}）。在亚群与近缘种之间，通过成对差异分解量化相对遗传分化（$F_{\mathrm{ST}}$）并通过四群体衍生等位基因不对称共享（ABBA--BABA $D$ 与 $f$-统计量）区分不完全谱系分选与跨支系基因渗入 \citep{hudson1992estimation,durand2011testing,patterson2012ancient}。在跨物种宏观尺度上，则将系统发育树转化为多元高斯分布或连续马尔可夫过程的方差-协方差矩阵，通过独立对比（PIC）或系统发育广义最小二乘（PGLS）剥离共同祖先相关性以检验性状协同演化 \citep{felsenstein1985phylogenies,martins1997phylogenies,pagel1999inferring}。由于字母 $D$、$K$、$\lambda$ 在不同子领域分别指代截然不同的统计量，本章从观测单位、协方差生成机制与零假设出发建立统一的鉴别与推导体系。
+
+\nocite{felsenstein1985phylogenies,wakeley2009coalescent,harmon2019phylogenetic,hudson1992estimation,durand2011testing,patterson2012ancient,felsenstein1985phylogenies,martins1997phylogenies,pagel1999inferring}
+回到先前的两个池塘，假定每处各取十尾鱼。表中可以写下二十个体长和二十个水温。不过，如果一个池塘的十尾鱼都填入同一水温，真正独立的环境观察便只有两次。由表格的行数很难看出实际有多少次相互独立的比较。
 
 \section{群体分化统计量、漂变矩与基因渗入}
 当关注尺度由单一孟德尔群体扩展至多个分化群体或近缘物种时，首先必须厘清相对分化系数（$F_{\mathrm{ST}}$）与绝对序列发散度（$d_{XY}$）对种内遗传多样性的不同依赖机制 \citep{cruickshank2014reanalysis}，并建立检验跨支系杂交渗入的统计框架。本节统一梳理进化统计量的观测层级与树长协方差基础，推导 Reich--Patterson 群体等位基因频率漂变矩（$f_2,f_3,f_4$ 树可加性与负 $f_3$ 混合充分条件）与四群体 ABBA--BABA（Patterson $D$）基因渗入检验 \citep{durand2011testing,patterson2012ancient}，并给出全基因组非等长区块加权刀切法（Weighted Block Jackknife）方差估计的完整证明 \citep{busing1999delete}。
@@ -374,6 +376,15 @@ E(y_*\mid y_o)=X_*\beta+V_{*o}V_{oo}^{-1}(y_o-X_o\beta),\quad
 
 \paragraph{基于亲缘协方差的表型插补}
 设均值已知为零、叶方差 4，一份训练叶观测为 2，待测叶与它共享协方差 3。条件均值为 $3(2)/4=1.5$，方差为 $4-9/4=1.75$。若训练叶有独立测量方差 1，则用 $V_{oo}=5$，预测潜在叶状态的均值为 $1.2$，方差为 $2.2$。若目标改成未来一次带误差的新测量，且该次测量也有方差 1，预测方差再增到 $3.2$。同一个“预测值”要同时说明预测的是潜在性状还是下一次观测。
+
+
+\subsection*{为何差值有时反而估得更准}
+
+对两个共享漫长历史的物种也可以作类似考虑。假设某性状在独立枝上产生独立增量，每单位枝长增加一个单位的方差。两个叶端距固定的根各有五个单位，其中最初四个单位是共有的。两者方差各为五，协方差为四。取差得到
+
+\essayeq{\operatorname{Var}(X_A-X_B)=5+5-2(4)=2.}
+
+相减使共有路径上的增量全部抵消。反过来，均值的方差为 $(5+5+8)/4=4.5$。若误把两个叶端视为独立，均值的方差会算成 2.5，差值的方差则会算成 10。同一个例子中，忽略亲缘关系可以造成方向相反的错误。
 
 \section{独立对比与系统发育广义最小二乘}
 将跨物种观测表直接代入普通最小二乘回归（OLS）会因低估有效自由度而导致第一类错误率失控，甚至在支系间存在祖先基线跃迁时反转回归斜率符号 \citep{felsenstein1985phylogenies,grafen1989phylogenetic}。本节推导 Felsenstein 系统发育独立对比（PIC）递推算法与系统发育广义最小二乘（PGLS）矩阵加权估计量，通过代数证明确立二者在布朗运动协方差下的严格等价性 \citep{garland2000using}，阐明为何必须对回归残差（而非单个原始边缘变量）利用限制极大似然（REML）联合估计 $\lambda$，并以 62 种现生哺乳动物体重-脑重异速生长实证数据集完整演示对数变换、杠杆值/Cook 距离诊断与 Duan 涂抹反变换校正 \citep{allison1976sleep,duan1983smearing}。
@@ -800,15 +811,8 @@ Little brown bat &0.010&0.25&0.2773&$-0.04505$\\\bottomrule
 
 验证读者实现的一种办法是不先比较整张打印表，而是检查几条代数不变量。含截距的最小二乘残差和应接近零，残差关于中心化体重的加权和也应接近零。帽子矩阵的迹等于独立参数个数，本例 62 个杠杆之和等于 2。将所有脑重同时乘二，$\hat y$ 与 $y$ 都加 $\log_{10}2$，训练残差、杠杆和 Cook 距离不应改变。以克为单位的均方预测误差却乘以 4。若其中一项异常，应该先追踪行名对齐、单位和数据变换，再借助统计解释。
 
-以下 R 片段只需随 R 推荐安装的 MASS。完整逐折重拟与两组留出可直接运行源码包脚本。
-\begin{verbatim}
-d <- transform(MASS::mammals, x=log10(body), y=log10(brain))
-fit <- lm(y ~ x, data=d)
-stopifnot(nrow(d)==62, abs(sum(hatvalues(fit))-2)<1e-8)
-e <- residuals(fit)
-c(loo_mse = mean((e/(1-hatvalues(fit)))^2),
-  smear = mean(10^e), sse = sum(e^2))
-\end{verbatim}
+留出一个物种时，这个物种对斜率和截距估计的贡献也须一同拿掉。再用余下的物种预测被留出的数值。
+
 \subsubsection{异速生长回归诊断练习与解析}
 \begin{enumerate}
 \item 假设两个物种的体重比分别为 $1:4$ 且都在已测范围内。根据全表基线，它们的拟合几何脑重比是多少？若换成以千克计脑重，倍数是否改变？
@@ -1182,45 +1186,9 @@ $+---$ & $-2$ & $-4$ & $-+++$ & 2 & 4\\\bottomrule
 
 零分布中的两个响应有相关性。在本例 $\operatorname{Cov}_0(S_1,S_2)=\sum_b d_{b1}d_{b2}=21$，相关系数为 $21/30=0.70$。若给叶、根各自独立取一组符号，会破坏这项共同分配带来的相关性，也会把 16 种实验结果变成 256 种人为的响应级组合。算法必须移动完整实验单位，才能在每次统计量取最大值时保留实际依赖。
 
-\subsubsection{树上精确置换检验 Python 实现}
-以下程序只使用 Python 标准库。表格里的数直接出现在变量中，数值比较使用整数。第一段生成全部允许的标签分配，第二段复算单侧与双侧比较，最后独立枚举错误的全局设计，便于对照。预期输出依次为 \texttt{[1, 2] [2, 3]}、\texttt{[2, 4] [4, 6]} 和 \texttt{27 70}。前两行每个整数的分母均为 16。
-\begin{verbatim}
-from itertools import combinations, product
+\subsubsection{树上的精确置换检验}
+把允许的符号变换逐个列举，每一种允许的组合只对比较贡献一次。
 
-diffs = ((4, 2), (3, 4), (2, -1), (1, 3))
-obs = tuple(sum(pair[j] for pair in diffs)
-            for j in range(2))
-
-def totals(signs):
-    return tuple(
-        sum(s * pair[j] for s, pair in zip(signs, diffs))
-        for j in range(2)
-    )
-
-rows = [totals(s) for s in product((1, -1), repeat=4)]
-assert obs == (10, 8) and len(rows) == 16
-
-def tail_counts(rows, obs, two_sided=False):
-    f = abs if two_sided else (lambda x: x)
-    vals = [(f(a), f(b)) for a, b in rows]
-    thresholds = [f(x) for x in obs]
-    raw, adjusted = [], []
-    for j, t in enumerate(thresholds):
-        raw.append(sum(v[j] >= t for v in vals))
-        adjusted.append(sum(max(v) >= t for v in vals))
-    return raw, adjusted
-
-for two_sided in (False, True):
-    print(*tail_counts(rows, obs, two_sided))
-
-leaves = (14, 10, 23, 20, 32, 30, 41, 40)
-global_scores = [
-    2 * sum(leaves[i] for i in subset) - sum(leaves)
-    for subset in combinations(range(8), 4)
-]
-print(sum(t >= obs[0] for t in global_scores),
-      len(global_scores))
-\end{verbatim}
 
 \subsubsection{随机置换尾概率的 $+1$ 精确估计公式}
 有 $m$ 对植物时，分配空间有 $2^m$ 个元素。若 $m=40$，穷举万亿种分配常已超出必要代价。可抽取 $B$ 次独立、均匀的随机分配，在相同的计算规则下得到 $T_1,\ldots,T_B$。设有 $b$ 次达到或超过观测统计量 $T_{\rm obs}$。把观测结果自身作为一个可交换成员计入，常用的随机化检验 $p$ 值为

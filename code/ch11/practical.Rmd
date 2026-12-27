@@ -1,0 +1,20 @@
+---
+title: "11 · 病原体分子进化总论 / Scales of pathogen evolution"
+output: html_document
+---
+
+样本量为 100 时，二项样本比例的方差在哪儿最大？
+
+Where is binomial sampling variance largest for a sample of 100?
+
+```{r example-ch11}
+# Sampling variance
+f <- seq(0,1,by=0.1)
+data.frame(f, variance=f*(1-f)/100)
+```
+
+## 核对结果 · Check your answer
+
+在频率为二分之一时达到最大值 0.0025，相应标准误为 0.05。
+
+The maximum 0.0025 occurs at frequency one half. The corresponding standard error is 0.05.

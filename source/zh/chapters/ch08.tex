@@ -1,6 +1,8 @@
 \chapter{树空间度量与物种树}
 \label{ch:comparingtrees}
-在系统发育基因组学（phylogenomics）研究中，不同基因座、不同替换模型或贝叶斯 MCMC 采样的数千棵系统发育树往往呈现出广泛的拓扑与枝长异质性 \citep{maddison1997gene,degnan2009gene,minh2020concordance}。定量比较两棵或两组系统发育树时，必须首先界定比较的数学层面：第一层面关注纯离散拓扑差异——即两棵树共享或冲突了多少内部边分裂（如 Robinson--Foulds 距离 \citealp{robinson1981comparison}）或四分类单元诱导子树（四元组距离 \citealp{estabrook1985comparison}）。第二层面关注连续分支长度与树空间几何——即在融合离散象限与正实枝长的 Billera--Holmes--Vogtmann（BHV）非正曲率测地空间中度量树间最短演化形变路径 \citep{billera2001geometry,owen2011fast}。第三层面则回到原始序列数据与物种演化过程——检验候选拓扑之间的对数似然差异是否超出位点抽样随机波动（如近似无偏 AU 检验 \citealp{shimodaira2002approximately}），并区分高达 $100\%$ 拼接自举支持度背后被掩盖的真实基因树冲突（通过基因一致因子 gCF 与位点一致因子 sCF \citealp{minh2020concordance,mo2023updated}）。本章以统一的五叶基准树集贯穿推导上述几何距离、空间均值与冲突分解体系。
+
+\nocite{maddison1997gene,degnan2009gene,minh2020concordance,billera2001geometry,owen2011fast}
+四个信封中各有一幅树图。头两幅只在一个分叉的朝向上有区别，第三幅把枝长全部加倍，第四幅把一个叶端接到了别处。究竟收到了几棵不同的树，取决于我们打算让比较方法识别哪些变化。
 
 \section{叶集对齐、分裂距离与四元组度量}
 定量比较不同建树算法、不同基因座或不同参数设定下所得系统发育树之间的异同，必须建立在共同对齐分类单元叶集与满足度量公理的树距离函数之上 \citep{steel1993distributions,felsenstein2004inferring}。本节规范比较前的叶集交集诱导子树剪裁流程，严格定义基于二分割集合对称差的经典 Robinson--Foulds（RF）距离 \citep{robinson1981comparison}，剖析单个游走叶（rogue taxon）令经典 RF 距离瞬间达到全局上限饱和的几何缺陷，进而引入基于二分图最小权匹配的广义匹配分裂距离、信息论广义 RF 度量 \citep{smith2020information} 以及对局部拓扑扰动高度稳健的四元组不一致距离（Quartet Distance） \citep{brodal2013efficient}。
@@ -185,6 +187,13 @@ $E$ & $AB\mid CD$ & $AC\mid BD$\\\bottomrule
 若一棵树在某个四元组上有四分叉，它没有给出三种分组之一。可以先分别累计两棵均可解析且一致、均可解析但矛盾、仅一方解析、均未解析等类别，再规定分母。若有 100 组，其中双方解析 20 组且冲突 2 组，还存在 80 组未获双方解析，报“冲突率 $2/20=10\%$，双方可解析覆盖率 $20/100$”比只报 $2\%$ 更便于解读。
 
 当 $n=1000$，穷举约有 $4.14\times10^{10}$ 组。若只需要近似距离，可在一对固定的全二叉树上独立、均匀、有放回抽取 $m$ 个四元组。记冲突指示为 $I_j$，$\hat q=m^{-1}\sum I_j$ 的条件 Monte Carlo 标准误为 $\sqrt{\hat q(1-\hat q)/m}$。当 $\hat q=0.4,m=10\,000$，约为 $0.0049$。该误差衡量算法近似固定两棵树的精度。重复抽四元组不会让参考树本身变得更确定。若希望对序列采样误差作推断，需要在树重建层面重复分析。
+
+
+\subsection*{两幅图中的一条短枝}
+
+设一棵四叶树有一条长 0.001 的内枝支持 $AB\mid CD$，另一棵树有同样长的一条内枝支持 $AC\mid BD$。两个非平凡分裂集合的对称差大小为二。把两棵树的 0.001 都改为 0.1，分裂距离仍为二。若保持外枝不变，经未分辨星形树的路径长度却由 0.002 变成了 0.2。
+
+一个量说明两棵树在唯一分辨出的内部分裂上完全不一致，另一个量说明只要改变很少的长度，就能让冲突消失。当短内枝的证据很弱时，这两个量都有用处。
 
 \section{带枝长几何距离与 BHV 测地树空间}
 纯拓扑距离完全丢弃了分支长度所承载的演化速率或分歧年代差异。为了在同一数学框架内联合刻画拓扑转换与枝长伸缩，本节系统推导全分裂欧氏嵌入下的 Kuhner--Felsenstein 枝分距离（branch score distance） \citep{kuhner1994simulation}、加权 RF 距离，深入阐释 \citet{billera2001geometry} 构建的非正曲率 CAT(0) 正交象限拼接树空间（BHV 空间）测地距离（geodesic distance）及其重心“粘性”（stickiness at the star tree）定理 \citep{owen2011fast}，并介绍兼顾有根深层分叉深度与真实枝长的 Kendall--Colijn 度量族 \citep{kendall2016mapping}。

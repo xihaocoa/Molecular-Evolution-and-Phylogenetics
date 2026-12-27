@@ -1,0 +1,21 @@
+---
+title: "03 · 系统发育树与祖先重建 / Trees and ancestral states"
+output: html_document
+---
+
+哪一段路径被重复算了两次？
+
+Which part of a path has been counted twice?
+
+```{r example-ch03}
+# Distance between two tips
+depth <- c(B=6, D=6, x=1)
+sum(depth[c("B","D")]) - 2*unname(depth["x"])
+# 10
+```
+
+## 核对结果 · Check your answer
+
+两条根到叶的路径都包括根至 x 的一个单位。从 12 中减去两个单位得到 10。
+
+Both depths include the one unit from the root to x. Subtracting two units from 12 gives 10.

@@ -1,0 +1,22 @@
+---
+title: "09 · 生灭过程与系统发育多样性 / Birth, death and phylogenetic diversity"
+output: html_document
+---
+
+日历时长相同，对总树长的贡献相同吗？
+
+Do equal calendar intervals contribute equally to total tree length?
+
+```{r example-ch09}
+# Lineage counts and tree length
+g <- c(2,1,1)
+u <- cumsum((2:4)*g)
+T_len <- tail(u,1)
+c(total=T_len, gamma=(mean(head(u,-1))-T_len/2)*sqrt(24)/T_len)
+```
+
+## 核对结果 · Check your answer
+
+两个时长为一的区间分别贡献 3 和 4 个单位，因为谱系数不同。总树长为 11。
+
+The two one-unit intervals contribute 3 and 4 units because the lineage counts differ. The total is 11.

@@ -1,5 +1,8 @@
 \chapter{Molecular phenotypes and measurement}
 \runhead{Molecular phenotypes and measurement}
+
+An instrument gives a number, and it is tempting to regard the number as the character itself. Suppose our instrument gives readings of 10 and 20 for two specimens. A second instrument reports their logarithms. Both instruments put the specimens in the same order. Will they also agree about the size of an effect or the presence of an interaction?
+
 \section{Sequence, structure and phenotype}
 
 The same amino acid sequence can exhibit different phenotypes under different conditions. Structural measurements, in vitro readings, results at the cellular level, and the proportions observed in populations all involve different units and sources of error. In population genetics, fitness refers to a particular organism’s relative contribution to the offspring within a given environment. Sometimes, a measurable phenotype is used as a proxy for fitness. When interpreting these measurements, it’s important to determine which proxy was used, in what context the measurements were taken, and whether there is independent evidence linking this proxy to the desired outcome.
@@ -20,6 +23,15 @@ Fitted using the binary factor $A,B\in\{0,1\}$ to $y=\beta_0+\beta_A A+\beta_B B
 
 By using the four-parameter model, it is possible to accurately pass through four points. The degree of freedom for the residuals is $4-4=0$. In this case, the goodness of fit is equal to 1, and it doesn’t have any independent validation value. To quantify noise, repeated measurements or error models provided by external sources are required. If the four readings share the same reference, then the covariance resulting from common disturbances must also be taken into account.
 
+
+\subsection*{Four readings on two scales}
+
+Take the four corners of a two-factor table to be 10, 20, 30 and 60. At the first level of the second factor the change is $20-10=10$. At the second level it is $60-30=30$. The difference of these differences is 20. On a ratio scale both comparisons give two. On the logarithmic scale the interaction is
+
+\essayeq{\{\log 60-\log 30\}-\{\log 20-\log 10\}=\log 2-\log 2=0 .}
+
+No observation has been removed. The first comparison asks whether a fixed number of units is added. The second asks whether a fixed proportion is added. A biological account of an interaction should specify the measurement scale on which it was observed and the uncertainty of all four measurements.
+
 \section{Measurement scale and apparent interaction}
 
 \subsection*{From two state weights to a sigmoid}
@@ -28,7 +40,7 @@ Let the two-state equilibrium in the folded state F and the unfolded state U ser
 \eqline{P_F=\frac{e^{-G_F/(RT)}}{e^{-G_F/(RT)}+e^{-G_U/(RT)}}= \frac1{1+e^{\Delta G/(RT)}} .}
  If using single-molecule energy, then the denominator should be replaced with $k_BT$. Molar energy and single-molecule constants cannot be paired directly. $\Delta G=0$ is assigned to $P_F=1/2$. If the literature defines it as $G_U-G_F$, then the positive or negative sign before the exponent should be adjusted accordingly.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig100.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig100.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 15.1} A dimensionless diagram showing equilibrium in two states. The horizontal axis represents $z=\Delta G/(RT)$. The same lateral movement can lead to different longitudinal changes depending on the context.\end{minipage}\par\medskip
 
@@ -97,7 +109,7 @@ If we are interested in the relationship between a real continuous variable $X$ 
 
 Let the model prediction be $\hat y_i$, the actual measurement be $y_i$, and let $e_i=\hat y_i-y_i$ represent the difference between the predicted value and the actual value. Express the error as the sum of the deviation from the relative average value and the overall shift. Square expand the expression. The cross-term disappears due to $\sum_i(e_i-\bar e)=0$ 
 \eqline{\frac1n\sum_i e_i^2=\bar e^2+\frac1n\sum_i(e_i-\bar e)^2.}
- If the error is $(-2,-2,2,2)$, the average signed error is zero, but the mean squared error is still 4. If the error is $(2,2,2,2)$, the mean squared error remains 4. However, the problem stems entirely from overall offsets. Whether these two types of errors occur again under different sample contexts is an important question to consider when evaluating the ability of extrapolation.
+ If the error is $(-2,-2,2,2)$, the average signed error is zero, but the mean squared error is still 4. If the error is $(2,\allowbreak 2,\allowbreak 2,\allowbreak 2)$, the mean squared error remains 4. However, the problem stems entirely from overall offsets. Whether these two types of errors occur again under different sample contexts is an important question to consider when evaluating the ability of extrapolation.
 
 \subsection*{Paired comparisons of correlated models}
 

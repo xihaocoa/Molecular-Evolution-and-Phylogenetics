@@ -1,0 +1,21 @@
+---
+title: "16 · 病毒演化案例与历史证据的解释 / Historical evidence and molecular clocks"
+output: html_document
+---
+
+哪项观测偏离拟合值最远？
+
+Which observation has the greatest absolute departure from its fitted value?
+
+```{r example-ch16}
+# Clock residuals
+expected <- c(0.01,0.02,0.03)
+observed <- c(0.008,0.025,0.031)
+data.frame(expected, observed, residual=observed-expected)
+```
+
+## 核对结果 · Check your answer
+
+第二项残差为 0.005。残差为正表示观察值高于拟合值。
+
+The second residual is 0.005. A positive residual means the observation lies above the fitted value.

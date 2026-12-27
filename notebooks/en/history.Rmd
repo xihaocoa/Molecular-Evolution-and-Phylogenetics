@@ -1,0 +1,97 @@
+---
+title: "A History of Microbiology and Evolutionary Genetics"
+output:
+  html_document:
+    toc: true
+    self_contained: true
+---
+
+There were two quite different ways of asking what was happening in London in 1854. One could examine a drop of water. One could also ask which company supplied the water to a particular house. The first enquiry might tell us what was in the drop. The second might tell us why deaths from cholera were more frequent in some houses than in others. The difficulty, and much of the interest of molecular epidemiology, lies in bringing these two sorts of observation together.
+
+# 1. The objects in a drop of water
+
+In 1665 Robert Hooke published *Micrographia*. The familiar drawing of cork gave biology the word cell. Look also at his drawing of a mould. The delicate stalks and the rounded structures at their ends make a rather different point. A patch which appears to the naked eye to have very little structure consists of many recognisable parts. A single description of the patch tells us very little about the individuals that compose it.
+
+In a letter of 9 October 1676, published the following year, Antoni van Leeuwenhoek described the little animals he had seen in several kinds of water. He compared their sizes and movements. A reader in London who had never looked through his lens could nevertheless ask whether the same objects would be found in another drop. That small change in the question, from an observation to its recurrence in an independently chosen specimen, is worth remembering.
+
+![pioneers 1](../images/plate-figure1.webp) ![pioneers 2](../images/plate-figure2.webp)
+
+Plate H.1. Antoni van Leeuwenhoek and Louis Pasteur. More than a century separates the descriptions of microscopic life from the nineteenth-century work on the activities of microorganisms.
+
+Louis Pasteur related particular forms of microbial life to particular chemical changes during fermentation. Robert Koch's work on anthrax and tuberculosis gave a more precise meaning to the association of an organism with a disease. These were distinct problems. An organism may be present in a specimen, may account for a change in that specimen, and may have a part in producing disease in the host. Evidence for one of the three propositions does not settle the other two.
+
+Consider an organism that occurs in the throats of healthy people. Its presence in a patient with a sore throat raises a question about the frequency of carriage in comparable people without symptoms. If we examined only the patients, even an excellent microscope would leave this question unanswered. We shall meet precisely this difficulty again when the instrument is a sequencer.
+
+# 2. John Snow and the London water supply
+
+The story of the Broad Street pump is widely known. A less dramatic enquiry made by John Snow in south London illustrates the arithmetic of epidemiology particularly well. The pipes of two companies ran through some of the same streets. The Lambeth Company had moved its intake upstream. A family might therefore live within a few doors of another family and receive water of quite a different origin.
+
+The following figures refer to the first seven weeks of the 1854 epidemic in Snow's comparison. The counts are reproduced from Table IX of the second edition of *On the Mode of Communication of Cholera* (1855). We have recalculated the last column from the counts and retained one decimal place.
+
+| Water supply|Houses|Deaths|Deaths per 10,000 houses |
+| ---|---|---|--- |
+| Southwark and Vauxhall|40,046|1,263|315.4 |
+| Lambeth|26,107|98|37.5 |
+
+The quotient $1263/98$ is nearly thirteen. It compares the two totals, including the effect of one company supplying many more houses. To compare the number of deaths per house we have to divide twice.
+
+$$
+R=\frac{1263/40046}{98/26107}=8.40.
+$$
+
+Suppose that a house occupied by six people and one occupied by two people each contributed one death. They contribute equally to our numerator and equally to our denominator. Their risks per resident are quite different. It would therefore be incorrect to tell an individual that this table alone establishes an eightfold difference in his or her probability of dying. A household may even contribute more than one death.
+
+Snow could use the intermingling of the houses to argue against some alternative explanations, such as a difference between two distant neighbourhoods. The allocation of water supplies was not a random allocation by an investigator. Occupancy and the identification of the supplier still mattered. The reader will recognise in this example two recurrent questions. Which observations can reasonably be compared, and what exactly has been counted?
+
+# 3. Natural selection and the inheritance of characters
+
+The geologists James Hutton and Charles Lyell had drawn attention to the extent of time represented by ordinary geological processes. A river need remove very little material in any one year to alter a valley considerably. For a naturalist, the corresponding difficulty was to explain how the differences among individuals in a single generation might persist and accumulate over many generations.
+
+Lamarck gave a systematic account of the transformation of species. Darwin and Wallace subsequently arrived, independently, at the principle of natural selection. Their papers were read together at the Linnean Society of London on 1 July 1858. Darwin's *On the Origin of Species* appeared the following year. The important observation for our purposes is that individuals leave unequal numbers of descendants. To predict a change in the next generation we must also know how much of the difference is inherited.
+
+**A cross between two peas.** Let both plants be heterozygous, $Aa$. Each contributes either $A$ or $a$ with equal probability. A quarter of the offspring are expected to be $AA$, a half $Aa$, and a quarter $aa$. If the first two genotypes have the same appearance, the observer sees a ratio of three to one. If all three appearances can be distinguished, the same act of segregation gives a ratio of one to two to one.
+
+Mendel presented his results in Brünn in 1865. His paper appeared in print in 1866. Segregation describes the passage of copies to gametes. Dominance describes how the two copies are expressed in the heterozygote. Independent assortment concerns a second locus and requires the appropriate independence between loci. Two nearby loci on the same chromosome provide a familiar exception. We shall use this distinction in Chapter 1 when we infer genotype frequencies from the wing patterns of a moth.
+
+# 4. From the individual to the population
+
+In the early years of genetics, the discrete classes observed by Mendel appeared difficult to reconcile with the continuous variation in such characters as height. Let us give a plant two independent loci, each contributing a small amount to height for every copy of one particular allele. The number of contributing copies can be 0, 1, 2, 3 or 4. With ten such loci there are already 21 possible counts, even before we allow for the effects of soil or light.
+
+In 1918 R. A. Fisher showed how Mendelian inheritance could account for correlations between relatives in quantitative characters. J. B. S. Haldane investigated the rates at which selection could change gene frequencies. Sewall Wright considered, among other things, what happened when the number of breeding individuals was small. Their different ways of asking a question about a population are still apparent in the terms of a modern population model.
+
+Consider two ponds, each with half its gene copies of type $A$. If the next generation consists of four independent draws in one pond, the probability that all four copies are alike is $2(1/2)^4=1/8$. With forty copies the corresponding probability is $2^{-39}$. Neither pond favours either allele. Nevertheless, it makes a considerable difference which pond one studies. This chance change in frequency is called **genetic drift**.
+
+Dobzhansky's *Genetics and the Origin of Species* (1937) brought observations of variation in natural populations into close contact with these models. The work of Mayr on species, Simpson on the fossil record and Stebbins on plants extended the discussion. Julian Huxley gave the synthesis its familiar name in 1942. A useful feature of this history is the variety of time scales involved. A botanist can count offspring after a cross. A palaeontologist has to infer the missing generations.
+
+# 5. The history written in a molecule
+
+When homologous proteins could be compared residue by residue, the difference between two organisms acquired a new unit. A comparison of haemoglobins might give twelve differences in a hundred comparable positions. The observation is a fraction, $12/100$. To turn the fraction into a date requires two further arguments. Some positions may have changed more than once, and changes have accumulated in both descendants since they separated.
+
+Zuckerkandl and Pauling discussed the use of molecules as records of evolutionary history. In the simplest clock, with a rate $r$ in each of two lineages and time $t$ since their common ancestor, the expected path length is $2rt$. If the observed fraction is a rough approximation to this length, halving it gives $rt$, still a product. Without independent information on rate or time, a short fast history and a long slow one are indistinguishable by this calculation.
+
+Kimura's neutral theory supplied a second, initially surprising argument. In an ideal population of $M$ copies there are on average $M\mu$ new neutral mutations per generation at a locus. A particular new copy has probability $1/M$ of ultimate fixation. Their product is $\mu$. A larger population supplies more new copies but gives each one a smaller chance of becoming ancestral to the whole population. The argument concerns the long-run rate of neutral substitution. It does not imply that every difference is neutral.
+
+# 6. A specimen with a date and an address
+
+Suppose that the label on an old specimen says London, 1854. The date on the label belongs to the specimen. The date of infection of the person concerned, the date of the common ancestor of two sequences and the date on which a water supply changed are four different entries in a history. In Chapter 16 we shall make a similar distinction for influenza and for archived HIV specimens.
+
+A hundred and forty years after the Broad Street outbreak, Peter Small and his colleagues reported a study of tuberculosis in San Francisco. They had two ways of bringing names in the register together. One was to find a connection between the people by asking about their contacts. The other was to compare the patterns of DNA fragments obtained from their bacterial isolates. The two lists could be drawn up independently. It was the disagreement between them that made the comparison so interesting.
+
+The study covered 473 patients in 1991 and 1992. The investigators described 44 clusters of matching fingerprints. Twenty clusters had just two members. One had thirty. How much information would we have lost by recording simply that forty-four clusters had been found? One pair of patients permits one comparison. Thirty patients permit $30\times29/2=435$. A single large cluster would therefore contribute more pairs than the twenty small clusters taken together.
+
+The 435 pairs are comparisons that we have just counted. The investigators did not observe 435 encounters. The same person occurs in twenty-nine of the pairs, and the same fingerprint occurs in all of them. A table of distances among sequences has exactly this property. When we come to calculate a standard error from such a table we shall have occasion to remember the thirty patients.
+
+We can now return to the two houses in the same street. Two indistinguishable sequences might be obtained from people who shared a water supply. One might equally have sampled two members of a common lineage circulating much more widely. The old water company's register and the sequence alignment tell us different things. Keeping both records, and knowing which question to put to each, is a good reason for studying the biology and the mathematics together.
+
+## Historical sources
+
+Hooke R. (1665). Micrographia. Observation XX, Of blue mould. London, Martyn and Allestry. Van Leeuwenhoek A. (1677). Observations concerning little animals in water. Philosophical Transactions 12, 821–831.
+
+Snow J. (1855). On the Mode of Communication of Cholera. 2nd ed., Table IX. London, John Churchill. Darwin C. and Wallace A. R. (1858). On the Tendency of Species to Form Varieties. Journal of the Proceedings of the Linnean Society, Zoology 3, 45–62.
+
+Mendel G. (1866). Versuche über Pflanzen-Hybriden. Verhandlungen des naturforschenden Vereines in Brünn 4, 3–47. Fisher R. A. (1918). The correlation between relatives on the supposition of Mendelian inheritance. Transactions of the Royal Society of Edinburgh 52, 399–433.
+
+Zuckerkandl E. and Pauling L. (1965). Evolutionary divergence and convergence in proteins. In Evolving Genes and Proteins, 97–166. Kimura M. (1968). Evolutionary rate at the molecular level. Nature 217, 624–626.
+
+Small P. M. et al. (1994). The epidemiology of tuberculosis in San Francisco. A population-based study using conventional and molecular methods. New England Journal of Medicine 330, 1703–1709. doi:10.1056/NEJM199406163302402.
+

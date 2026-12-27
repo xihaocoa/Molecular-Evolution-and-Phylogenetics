@@ -1,18 +1,28 @@
 \chapter{Viral genomes and evolutionary time}
 \runhead{Viral genomes and evolutionary time}
+
+Consider a printer who makes a slip when copying the first of two pages. If the printer subsequently copies the altered page another ten times, we can collect eleven examples of the same error. Yet the original mistake was made only once. Counting variant copies in a population entails the same distinction between an event and the descendants in which we observe its consequences.
+
 \section{Genetic material and replication history}
 
 \subsection*{Genome types and information flow}
 
-Viruses can utilize DNA or RNA as their genetic material. Another classification dimension involves whether the virus has single-stranded or double-stranded RNA. For single-stranded RNA, terms like “positive” and “negative” describe the sequence orientation of the RNA, but this cannot be used to directly determine the rate of evolution. Baltimore classification focuses on how different genomes produce messenger RNA, while phylogenetic classification attempts to describe relationships between common ancestors. These two approaches rely on different criteria for classification. RNA-dependent RNA polymerases (RdRps) use RNA templates to synthesize RNA. Reverse transcriptases (RTs), on the other hand, can use RNA templates to synthesize DNA. Replication errors, correction mechanisms, the environment in which the virus operates, and the offspring that can be sampled all contribute to the observed rates. Some RNA viruses possess correction mechanisms. Even when replication accuracy is the same, differences in generation time can lead to variations in rates over time [Sanjuán et al., 2010].
+Viruses can use DNA or RNA as their genetic material. Another classification dimension involves whether the virus has single-stranded or double-stranded RNA. For single-stranded RNA, terms like “positive” and “negative” describe the sequence orientation of the RNA, but this cannot be used to directly determine the rate of evolution. Baltimore classification focuses on how different genomes produce messenger RNA, while phylogenetic classification attempts to describe relationships between common ancestors. These two approaches rely on different criteria for classification. RNA-dependent RNA polymerases (RdRps) use RNA templates to synthesize RNA. Reverse transcriptases (RTs), on the other hand, can use RNA templates to synthesize DNA. Replication errors, correction mechanisms, the environment in which the virus operates, and the offspring that can be sampled all contribute to the observed rates. Some RNA viruses possess correction mechanisms. Even when replication accuracy is the same, differences in generation time can lead to variations in rates over time [Sanjuán et al., 2010].
 
 \subsection*{Stamping-machine and geometric replication}
 
-Consider two idealized scenarios. In the imprint model, many endpoints are considered to have originated from the same source. In the geometric model, intermediate products are allowed to continue producing offspring. The main difference between the two scenarios lies in how many times a certain early change is counted. The actual situation in reality lies somewhere between these two extremes.
+Consider two idealized scenarios. In the stamping-machine model, many endpoints are considered to have originated from the same source. In the geometric model, intermediate products are allowed to continue producing offspring. The main difference between the two scenarios lies in how many times a certain early change is counted. The actual situation in reality lies somewhere between these two extremes.
 
 \subsubsection*{Example 13.1. Many descendants from a few events}
 
 There are 8 copies of the manuscript. If the first copy was miscopied, resulting in 4 copies with errors at the end, the other 4 copies are error-free. It seems that the same error appears in all 4 copies, but this error must have occurred only once. If all 8 copies were copied directly from the original manuscript, then this phenomenon would require multiple repetitions of the same process. This difference is exactly consistent with the covariance that arises from the shared paths described in Chapter 7.
+
+
+\subsection*{A collection of copies and its genealogy}
+
+Of eight final copies, four carry the same difference. One possible history places a single change on the branch ancestral to four copies. Another places four separate changes on four terminal branches. The frequency is one half in both histories. If the four copies also share several otherwise unusual characters, the evidence concerning common descent has altered, although the frequency at the first position has stayed exactly the same.
+
+This is one reason for keeping a distribution of sequence types as well as a list of single-site frequencies. In an old specimen an inherited change and an alteration introduced after collection can also look alike at a single position. The dates and the material from which the record was obtained become part of the argument.
 
 \section{From frequency recursions to quasispecies equations}
 
@@ -33,7 +43,7 @@ Investigating simplified single-peaked fitness landscapes (Swetina-Schuster mode
 \eqline{L<\frac{\ln\sigma_0}{-\ln(1-\mu)}\quad\Longleftrightarrow\quad -L\ln(1-\mu)<\ln\sigma_0. \qquad (13.3)}
  Only when $\mu$ is very small, does the left side approach $L\mu$. If the expression used to calculate the frequency yields a negative value, then the boundary equilibrium $x_0^*=0$ should be adopted. These conclusions are based on the unimodal model without any feedback mechanisms. However, when considering feedback mechanisms, as well as the contributions from finite populations or multiple categories, it cannot be considered as a universal limit for genome length.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig098.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig098.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 13.1} There are two idealized models. The performance of peaks compared to their adjacent states is a statistical measure. Replicating past events allows for the sharing of early changes among subsequent observations. The curves in the figure are used for qualitative comparison purposes.\end{minipage}\par\medskip
 

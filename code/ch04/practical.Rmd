@@ -1,0 +1,23 @@
+---
+title: "04 · 系统发育树重建算法 / Phylogenetic inference"
+output: html_document
+---
+
+六个距离支持哪个四叶分裂？
+
+Which quartet split explains all six distances?
+
+```{r example-ch04}
+# The four-point condition
+d <- c(AB=7, AC=3, AD=8, BC=8, BD=13, CD=7)
+s <- c("AB/CD"=sum(d[c("AB","CD")]), "AC/BD"=sum(d[c("AC","BD")]),
+       "AD/BC"=sum(d[c("AD","BC")]))
+print(s)
+names(which.min(s))
+```
+
+## 核对结果 · Check your answer
+
+三个和依次为 14、16、16，较小的和对应 AB 与 CD 分开。相差的 2 是内部枝长的两倍。
+
+The pair sums are 14, 16 and 16. The smaller sum identifies AB versus CD. The difference of 2 is twice the internal edge length.

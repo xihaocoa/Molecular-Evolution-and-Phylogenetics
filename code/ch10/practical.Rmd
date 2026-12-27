@@ -1,0 +1,20 @@
+---
+title: "10 · 机器学习系统发育推断 / Machine learning for phylogenetics"
+output: html_document
+---
+
+哪组预测的平均对数损失较小？
+
+Which forecast gives the smaller mean log loss?
+
+```{r example-ch10}
+# Log loss for probability forecasts
+p <- rbind(A=c(0.99,0.005), B=c(0.60,0.20))
+-rowMeans(log(p))
+```
+
+## 核对结果 · Check your answer
+
+B 的损失约为 1.0601，A 约为 2.6542。A 给第二个实际结果的概率仅为 0.005，抵消了第一项的优势。
+
+B has loss 1.0601 against 2.6542 for A. A probability of 0.005 assigned to the second observed outcome more than offsets the first success.

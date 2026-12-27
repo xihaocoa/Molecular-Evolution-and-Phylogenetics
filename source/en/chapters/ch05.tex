@@ -1,6 +1,7 @@
 \chapter{Molecular clocks and divergence times}
 \runhead{Molecular clocks and divergence times}
-In molecular phylogenetic inference, the reversible substitution model directly measures the branch lengths, measured in the number of expected substitutions per site $b_e$. However, in fields such as macroevolution biology, historical biogeography, and epidemiology of infectious diseases, it is often necessary to use time trees calibrated against absolute calendar time units — such as millions of years $\mathrm{Ma}$ or years/days [Zuckerkandl and Pauling, 1965; Yang, 2014; dos Reis et al., 2016]. Since the expected substitution amount on any branch is equal to the integral of the evolution rate $r_e(s)$ over the time interval $\Delta_e = t_v - t_u$ $b_e = \int_{t_u}^{t_v} r_e(s)\,\mathrm{d}s = \bar{r}_e \Delta_e$, when there is no external time reference point, the age of all nodes in the tree is multiplied by a certain constant $c>0$. At the same time, all evolution rates are reduced by the same factor $1/c$. In this way, the sequence likelihood remains unchanged. What’s more profound is that when heterogeneity in evolutionary rates between lineages is allowed to exist (a phenomenon known as “relaxation of the molecular clock”), even if the length of the genome sequence becomes infinite ($L\to\infty$), and the substitution length at each branch is precisely determined to have zero variance ($b_e$), the uncertainty surrounding the rate deviations still results in a non-zero asymptotic lower bound for the divergence time interval [Yang and Rannala, 2006; Zhu et al., 2015]. This chapter focuses on this core aspect of statistical identifiability. It establishes a systematic framework for the analysis of molecular clocks, time-based signal diagnostics, and calibration-based dating methods.
+
+There are several dates one might put against a specimen in a museum. The animal was collected on one date, the specimen was entered in a catalogue on another, and its sequence may have been published a century later. A clock fitted to the sequences will use whichever number we supply. It has no means of discovering that we have supplied a publication date.
 
 \section{Strict clocks and rate–time nonidentifiability}
 
@@ -18,7 +19,7 @@ Let $Q$ be the matrix representing nucleotide substitutions, normalized to $-\su
 \eqline{P_e=\exp\!\left(Q\int_{t_u}^{t_v}r_e(s)\,\mathrm ds\right)=\exp(Qb_e).}
  On a fixed topology the sequence likelihood identifies $b_e$ on each edge. For uncalibrated contemporaneous tips set all tip dates to zero. Under $a'_u=c\,a_u$ and $r'_e=r_e/c$, any $c>0$ preserves $P_e$. Even exact knowledge of every $P_e$ cannot separate years from annual rates. If $Q$ also changes between periods, the matrices generally fail to commute. Multiply them in temporal order and identify the parameters that share a time scale.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig037.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig037.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.1} Original illustration. The durations at points A, B, and C are 1, 2, and 4 million years, respectively. The rates are $4,2,1$ units per unit of time, with values of $b=0.004$ being given for all three cases. Horizontal or vertical external information is necessary to determine the correct position on the curve.\end{minipage}\par\medskip
 
@@ -72,7 +73,7 @@ It is assumed that the branch lengths from the roots to the leaves can be estima
 
 Figure 5.2 shows log likelihood contours in $(t,r)$ space. Contemporaneous sequences identify only the product $b=r\Delta t$, giving a hyperbolic likelihood ridge. Without external temporal calibration, adding sites cannot separate the absolute rate from the elapsed time.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig042.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig042.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.2} Rate–time confounding and calibration. (a) Under a strict clock, three contemporaneous samples form an ultrametric tree with root paths of $b=0.03$ substitutions per site. (b) Given 30 changes across 1,000 sites, every pair of rate $r$ and duration $\Delta t$ satisfying $r\cdot\Delta t=0.03$ attains the same maximum likelihood along the teal ridge. An independent calibration, such as the root age $\Delta t=3\,\mathrm{Myr}$ marked by the copper dashed line, identifies one absolute rate of $\widehat{r}=0.010$ substitutions per site per $\mathrm{Myr}$.\end{minipage}\par\medskip
 
@@ -86,6 +87,15 @@ Consider the ideal limit of infinitely many sites and an exactly observed branch
 
 Suppose simulations at three lengths $L=500,2000,8000$ yield root age interval widths of $11.0,8.0,7.4$ million years. With the assumed parameters, calibration and model, some uncertainty falls as alignment length increases, followed by diminishing returns. Choosing only the narrowest replicate exaggerates precision. A wrongly centered calibration may make the three intervals increasingly stable around a biased value. It is also necessary to indicate the median width of each segment, as well as the true value coverage and the estimated deviation. The coverage is derived from multiple independent datasets generated independently. Therefore, multiple nodes on a tree do not necessarily represent multiple independent repetitions.
 
+
+\subsection*{The two paths need not be equally long}
+
+Suppose that specimens date from 1980 and 2020, the rate is 0.001 substitutions per site per year and their distance is 0.08. Write $a$ for the calendar year of the common ancestor. The two paths together account for 80 lineage-years.
+
+\essayeq{0.08=0.001\{(1980-a)+(2020-a)\},\qquad a=1960.}
+
+The older specimen lies twenty years from the ancestor, the more recent one sixty. Treating them as contemporaneous in 2020 would have given 1980. We would have assigned the whole discrepancy in dates to the age of their ancestor. A useful check is that the inferred ancestor cannot be younger than the older specimen.
+
 \section{Serial sampling and temporal signal}
 
 For rapidly evolving RNA/DNA viruses, clinical longitudinal cohort samples, or ancient DNA sequences from the late Pleistocene period, the difference in sampling time between different sampling sites, which can range from months to tens of thousands of years, provides a reliable longitudinal time reference for determining the rate of evolution [Rambaut, 2000; Rambaut et al., 2016]. In this section, we derive the equations for root-to-tip regression, which describe the genetic distances between nodes and leaves in a hierarchical tree structure. We also analyze the phenomenon of shared ancestral paths, as well as the coupling between sampling dates and genetic cluster formations, thereby creating pseudo-temporal signals. Additionally, we establish guidelines for clustered DRT tests, Bayesian Time Signal Assessment (BETS), and the integration of uncertainties associated with leaf-level sampling intervals [Duchêne et al., 2015; Duchêne et al., 2020].
@@ -98,11 +108,11 @@ Let $x_i$ denote the calendar date of sample $i$ and $D_i$ its root-to-tip dista
 
 \subsubsection*{Example 5.3. Estimating the slope, rate and root age from four dated specimens}
 
-Suppose the calendar years are $2000,2002,2004,2006$ and the corresponding root-to-tip distances are $0.009,0.014,0.016,0.021$. With $z_i=x_i-2000$, we have $\bar z=3$ and $\bar D=0.015$. Least squares gives 
+Suppose the calendar years are $2000,\allowbreak 2002,\allowbreak 2004,\allowbreak 2006$ and the corresponding root-to-tip distances are $0.009,\allowbreak 0.014,\allowbreak 0.016,\allowbreak 0.021$. With $z_i=x_i-2000$, we have $\bar z=3$ and $\bar D=0.015$. Least squares gives 
 \eqline{\widehat r=\frac{\sum_i(z_i-3)(D_i-0.015)}{\sum_i(z_i-3)^2} =\frac{0.038}{20}=0.0019 .}
  Taking 2000 as the time origin gives intercept $0.015-3(0.0019)=0.0093$. The fitted line crosses $D=0$ in the year $2000-0.0093/0.0019=1995.11$. This extrapolated root date is particularly sensitive to root placement and to a single extreme sampling date.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig038.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig038.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.3} Root-to-tip regression for four illustrative samples. The horizontal axis measures years since 2000 and the vertical axis expected substitutions per thousand sites. Short vertical lines mark the residuals.\end{minipage}\par\medskip
 
@@ -148,7 +158,7 @@ After removing the group averages from the data, only the time square sums for g
 
 When the serial sampling time is highly correlated with the phylogenetic tree structure, naive root-to-tip linear regression methods are prone to generating false time signals. Figure 5.4 illustrates the differences in the null distributions between random tree-based date substitutions and clustered DRT methods. This indicates that in scenarios where age and lineage information are mixed together, clustered substitution tests must be used to verify the true molecular evolution patterns within each group.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig043.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig043.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.4} The analysis involves examining the temporal patterns of specimens from different periods, as well as conducting hierarchical clustering and date replacement tests. (a) There are two groups of plant specimens with distinct evolutionary baselines: those collected from 1900–1925 in Group A, and those collected from 1975–2000 in Group B. Within each group, there is no significant trend in cumulative time accumulation. However, when comparing the sampling dates across groups with the branch length of each group’s lineage, a significant positive correlation can be observed between the two variables, as indicated by the blue lines. (b) The traditional full-tree random date replacement method breaks the connection between lineages and years, resulting in a high number of false positives $P<0.01$. (c) The clustered DRT method, which restricts date rearrangements within each genetic cluster, preserves the mixed structure between lineages and sampling dates. The zero-distribution centers coincide with the observed slopes ($P\approx 0.50$), allowing for the accurate identification of false time signals.\end{minipage}\par\medskip
 
@@ -248,9 +258,9 @@ Both branches have $b$ equal to $0.018$. Local clock rates of $0.003$ and $0.006
 
 Figure 5.5 illustrates how the same real calendar-based time tree generates distinctly different molecular substitution trees under two different mechanisms: the strict molecular clock approach and the branching-rate-based approach (relaxed molecular clock). This explains why non-supermetric substitution trees still correspond to a unique underlying supermetric current time tree.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig044.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig044.pdf}\par\smallskip\raggedright\small\color{ink}
 
-\textbf{Figure 5.5} Mapping a common time tree to substitution lengths under strict and relaxed clocks. (a) The three contemporaneous maple samples have root age $4\,\mathrm{Ma}$. The common ancestor of $A,B$ has age $1\,\mathrm{Ma}$ and the four durations are $3,1,1,4\,\mathrm{Myr}$. (b) At a constant rate of $r=0.010$ substitutions per site per $\mathrm{Myr}$ the tree is ultrametric, with all three root paths equal to $0.040$. (c) When all four branches have their respective rates $(0.010,0.020,0.005,0.015)$, the substitution tree generated by $b_e=r_e\Delta t_e$ breaks the super-degree alignment (the root-to-tip paths become $0.050,0.035,0.060$ in sequence). The relaxation molecular clock is essentially a method of recovering (a) from (c) based on the hierarchical structure of branch rates.\end{minipage}\par\medskip
+\textbf{Figure 5.5} Mapping a common time tree to substitution lengths under strict and relaxed clocks. (a) The three contemporaneous maple samples have root age $4\,\mathrm{Ma}$. The common ancestor of $A,B$ has age $1\,\mathrm{Ma}$ and the four durations are $3,\allowbreak 1,\allowbreak 1,\allowbreak 4\,\mathrm{Myr}$. (b) At a constant rate of $r=0.010$ substitutions per site per $\mathrm{Myr}$ the tree is ultrametric, with all three root paths equal to $0.040$. (c) When all four branches have their respective rates $(0.010,\allowbreak 0.020,\allowbreak 0.005,\allowbreak 0.015)$, the substitution tree generated by $b_e=r_e\Delta t_e$ breaks the super-degree alignment (the root-to-tip paths become $0.050,0.035,0.060$ in sequence). The relaxation molecular clock is essentially a method of recovering (a) from (c) based on the hierarchical structure of branch rates.\end{minipage}\par\medskip
 
 \subsection*{Rate assignment in three relaxed clocks}
 
@@ -262,7 +272,7 @@ If branch-average rates satisfy $\log r_e\sim N(m,\sigma^2)$, the median is $e^m
 
 \paragraph*{Averages over branches and over elapsed time}
 
-The durations of the four branches are each $1,1,4,4$ million years, and their average speeds are $0.004,0.004,0.001,0.001$. The arithmetic average speed of the branches is $0.0025$, while the average weighted by duration is $(0.004+0.004+0.004+0.004)/10=0.0016$. If the same branch is split into two branches at a intermediate sampling node in the topology, the non-weighted average will be artificially altered. However, the total change weighted by time remains unaffected. Whether the average speed reported by the software is suitable for converting to units of total tree length depends on which type of average is being used. Many analyses also provide information on the relative rates of different partitions. It is necessary to separate the partitions and branches into separate dimensions before making any comparisons.
+The durations of the four branches are each $1,\allowbreak 1,\allowbreak 4,\allowbreak 4$ million years, and their average speeds are $0.004,\allowbreak 0.004,\allowbreak 0.001,\allowbreak 0.001$. The arithmetic average speed of the branches is $0.0025$, while the average weighted by duration is $(0.004+0.004+0.004+0.004)/10=0.0016$. If the same branch is split into two branches at a intermediate sampling node in the topology, the non-weighted average will be artificially altered. However, the total change weighted by time remains unaffected. Whether the average speed reported by the software is suitable for converting to units of total tree length depends on which type of average is being used. Many analyses also provide information on the relative rates of different partitions. It is necessary to separate the partitions and branches into separate dimensions before making any comparisons.
 
 \subsubsection*{Autocorrelated clocks and conditional prediction}
 
@@ -290,7 +300,7 @@ Assume that a certain parent branch is estimated to be relatively stable. A newl
 
 \subsection*{Sensitivity of deep extrapolations to clock choice}
 
-The following exercise demonstrates how time signals, root selection, and prediction can be integrated into a single design. A museum possesses historical specimens of two types of perennial plants. The goal is to estimate the age of their common ancestor, given a defined set of leaves. The data includes information on the collection area, year of collection, batch number, and sequence. Of course, this does not represent any actual research results. This table serves merely as a tool for practicing how to transform complex problems into verifiable calculations. First, write the target as “the MRCA age of this clade”. Also, note the number of trees on which this clade exists as a monophyletic group. If we are interested in determining the divergence time of individual species, we need to consider whether individual gene trees can truly represent species relationships. Different models must use the same estimator in order to be comparable.
+The following exercise demonstrates how time signals, root selection, and prediction can be integrated into a single design. A museum possesses historical specimens of two types of perennial plants. The goal is to estimate the age of their common ancestor, given a defined set of leaves. The data includes information on the collection area, year of collection, batch number, and sequence. Of course, this does not represent any actual research results. This table serves merely as a tool for practicing how to transform complex problems into verifiable calculations. First, write the target as “the MRCA age of this clade”. Also, note the number of trees on which this clade exists as a monophyletic group. If we are interested in determining the divergence time of individual species, we need to consider whether individual gene trees can truly represent species relationships. Different models must use the same estimator to be comparable.
 
 \subsubsection*{How the time span affects rate precision}
 
@@ -306,13 +316,13 @@ Local rate deviations are often inherited by multiple descendants within a parti
 
 \paragraph*{Computing age differences within posterior draws}
 
-Four illustrative posterior draws for $(T_1,T_2)$ are $(48,45),(58,55),(61,57),(70,67)$. The marginal ranges overlap considerably, yet the first node is older in every pair, with differences $3,3,4,3$. Shuffling the marginal draws before pairing can create artificial reversals. Four draws illustrate dependence but cannot support a reliable $95\%$ interval. If two nodes do not form the same target group in certain trees due to topological uncertainties, it is necessary to retain their state identifiers first, and then determine their ages based on defined criteria.
+Four illustrative posterior draws for $(T_1,T_2)$ are $(48,45),(58,55),(61,57),(70,67)$. The marginal ranges overlap considerably, yet the first node is older in every pair, with differences $3,\allowbreak 3,\allowbreak 4,\allowbreak 3$. Shuffling the marginal draws before pairing can create artificial reversals. Four draws illustrate dependence but cannot support a reliable $95\%$ interval. If two nodes do not form the same target group in certain trees due to topological uncertainties, it is necessary to retain their state identifiers first, and then determine their ages based on defined criteria.
 
 \subsubsection*{Held-out predictions and root sensitivity}
 
 The figure below indicates the colors used to represent the same set of root distances within the two sampling windows. The two groups have opposite slopes; therefore, no common linear trend can be observed within each group. However, the line that runs through the entire data set appears quite steep. The horizontal axis represents the relative sampling date, while the vertical axis indicates the distance between each site. The data in the table and the points on the graph can be cross-verified. It is intentional to leave gaps between the two groups in this figure. If these gaps are covered with continuous color bands, it may lead to the illusion that transitions were also observed during intermediate periods.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig039.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig039.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.6} Six observations regarding the grouping date and the distance from the root. The dashed lines represent the regression across the entire sample, while the solid dots and hollow squares indicate the two different lineages. The time covariances within each group cancel out each other.\end{minipage}\par\medskip
 
@@ -338,7 +348,7 @@ Archaeological samples can carry information about the age at which they were co
 
 If a fossil that indicates reliability falls within the range of a particular cluster, its minimum age can serve as a boundary for determining the origin of that cluster. However, if such fossils can only support groups that separated from their most recent living relatives, then they indicate a much older divergence. The absence of early fossils means that the oldest known fossils are often younger than the actual time of divergence. Therefore, assuming the two times are equal would lead to the incorrect conclusion that the fossil’s discovery time represents the node time of divergence. A solid upper boundary requires evidence regarding stratigraphic context and the completeness of the collection. When selecting multiple calibration points for sharing evidence, it is necessary to indicate the relevance of the evidence. This helps to prevent the same geological events from being counted as separate constraints.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig040.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig040.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.7} Assume known fossil placements. Fossil $F_1$ lies on the stem of A and B and places a lower bound on the age of $u$. Fossil $F_2$ terminates an extinct side branch within the crown and gives a lower bound for $v$. The arrow points from past to present.\end{minipage}\par\medskip
 
@@ -354,7 +364,7 @@ Give the ordered ages $U,V$ separate uniform priors $[0,1]$. Ancestor $U$ must b
 
 Figure 5.8 illustrates, using conifers as an example, how the phylogenetic assignment of fossils can be transformed into a log-normal prior density representing the offset between divergence nodes. This density is then multiplied with the molecular sequence likelihood to generate the final Bayesian posterior distribution of node ages.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig045.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig045.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.8} Hard fossil minimum, offset lognormal calibration prior and posterior node ages. (a) The tree contains dawn redwood, coast redwood and bald cypress as outgroup. A specimen of stratigraphic age $50\,\mathrm{Ma}$, fossil $\mathrm{F}$, is assigned by morphology to the dawn redwood stem. This places a hard minimum $t\ge 50\,\mathrm{Ma}$ on the divergence of dawn and coast redwoods. (b) The log-normal calibration prior density, constructed with $50\,\mathrm{Ma}$ as the hard offset point, is combined with the likelihood information related to sequences with older divergence points (dashed lines). The Bayesian posterior density (blue solid lines) and the confidence region indicated by $95\%$ form a smooth compromise between the upper bound of the prior distribution and the peak values of the molecular likelihood.\end{minipage}\par\medskip
 
@@ -388,7 +398,7 @@ Four existing taxonomic groups were chosen as anchors: Paleognathae $P$, Neornit
 \eqline{u={\mathrm{MRCA}}(P,N,G,A),\qquad v={\mathrm{MRCA}}(N,G,A),\qquad w={\mathrm{MRCA}}(G,A).}
  $u$ Represents birds belonging to the Aves class. $v$ Represents neognathous birds. $w$ Represents galloanserae. The date is indicated by the year of occurrence; hence $T_u\ge T_v\ge T_w$. Each group is represented by a symbol in the diagram. In actual analysis, it’s important to use specific species names and identifiers for each sample. If the issue relates to the age of the order Anseriformes, it is necessary to select living representatives within this order that represent the deepest branching point. In the diagram, the individual node labeled $A$ cannot be identified as belonging to that node.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig041.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig041.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.9} Three possible fossil placements. Fossil $F_1$ is on the stem of Galloanserae, $F_2$ on the galliform stem and $F_3$ on the anseriform stem. Fossil $F_1$ can constrain the minimum age of $v$. Either $F_2$ or $F_3$ can constrain the minimum age of $w$. Branch lengths are illustrative.\end{minipage}\par\medskip
 
@@ -486,7 +496,7 @@ For manual calculation purposes, the age of a node is simplified to four possibl
 \end{longtable}
 \endgroup
 
-The normalizing constant is $0.630$. The prior mass of $T\ge90$ is $0.40$, changing to $0.340/0.630=0.540$ after including sequence data. Keep the relative likelihood but replace the effective prior by $(0.05,0.20,0.35,0.40)$. The new constant is $0.0075+0.13+0.35+0.16=0.6475$ and the posterior mass of $T\ge90$ is $0.510/0.6475=0.788$. Both medians are 90 Ma, yet the probability of an age of at least 90 Ma changes by about 0.25. Reporting the median alone hides this sensitivity. True analysis should also involve comparisons of continuous distributions, the shape of intervals, and the consistency of repetitions between chains.
+The normalizing constant is $0.630$. The prior mass of $T\ge90$ is $0.40$, changing to $0.340/0.630=0.540$ after including sequence data. Keep the relative likelihood but replace the effective prior by $(0.05,\allowbreak 0.20,\allowbreak 0.35,\allowbreak 0.40)$. The new constant is $0.0075+0.13+0.35+0.16=0.6475$ and the posterior mass of $T\ge90$ is $0.510/0.6475=0.788$. Both medians are 90 Ma, yet the probability of an age of at least 90 Ma changes by about 0.25. Reporting the median alone hides this sensitivity. True analysis should also involve comparisons of continuous distributions, the shape of intervals, and the consistency of repetitions between chains.
 
 \paragraph*{Leave-one-out consistency checks}
 
@@ -502,7 +512,7 @@ Let $K$ equal the number of posterior trees with equal weights. $I_k$ indicates 
 
 \paragraph*{A table of ages by posterior tree}
 
-Suppose there are seven lineages that are supported. Their ages are as follows: $69,71,73,74,76,78,80$ Ma. There are three lineages that are not supported. The MRCA of $S$ is $83,92,96$ Ma. The median of the two middle values after sorting is taken as the median of even-sized samples. Thus, the probability estimate for each lineage is $0.70$. The conditional median is $74$ Ma, while the unconditional MRCA median is $(76+78)/2=77$ Ma. It is also possible to calculate the joint posterior probability that this clade exists and that it has a age of at least 75 Ma. The resulting value is $3/10=0.30$. The probability of reaching 75 Ma under certain conditions is $3/7=0.429$. The probability of having at least 75 Ma regardless of any conditions is $6/10=0.60$. The denominators and events for these three numbers are different.
+Suppose there are seven lineages that are supported. Their ages are as follows: $69,\allowbreak 71,\allowbreak 73,\allowbreak 74,\allowbreak 76,\allowbreak 78,\allowbreak 80$ Ma. There are three lineages that are not supported. The MRCA of $S$ is $83,92,96$ Ma. The median of the two middle values after sorting is taken as the median of even-sized samples. Thus, the probability estimate for each lineage is $0.70$. The conditional median is $74$ Ma, while the unconditional MRCA median is $(76+78)/2=77$ Ma. It is also possible to calculate the joint posterior probability that this clade exists and that it has a age of at least 75 Ma. The resulting value is $3/10=0.30$. The probability of reaching 75 Ma under certain conditions is $3/7=0.429$. The probability of having at least 75 Ma regardless of any conditions is $6/10=0.60$. The denominators and events for these three numbers are different.
 
 One possible report is “For the prespecified living representatives, the posterior probability of monophyly is 0.70. Among trees supporting monophyly, the median clade age is 74 Ma. Across all trees, the median age of the MRCA of these representatives is 77 Ma.” A study report should also give 95\% intervals from an adequate posterior sample, define the intervals and report sensitivity analyses. The ten trees here are intended for hand calculation. Their extreme values almost completely determine the two tail quantiles.
 
@@ -582,7 +592,7 @@ The length of one branch is 2 million years. It is expected that there is one su
 
 \paragraph*{4. Dependence among calibrations based on one specimen}
 
-Both papers derive the minimum age of 50 million years for the root node based on the same specimen. Should this be considered as two independent pieces of evidence? Solution: The specimen and the age measurements have only one source of information. It is necessary to trace the fossil’s origin, its systematic location, and the age measurements, in order to distinguish between independent re-dating procedures and duplicate references. The square value of the hard lower bound remains constant. However, if both values represent soft probability densities, multiplying them typically leads to an overestimation of the constraints imposed on the problem.
+Both papers derive the minimum age of 50 million years for the root node based on the same specimen. Should this be considered as two independent pieces of evidence? Solution: The specimen and the age measurements have only one source of information. It is necessary to trace the fossil’s origin, its systematic location, and the age measurements, to distinguish between independent re-dating procedures and duplicate references. The square value of the hard lower bound remains constant. However, if both values represent soft probability densities, multiplying them typically leads to an overestimation of the constraints imposed on the problem.
 
 \paragraph*{5. Limits of randomization with a single lineage spanning time periods}
 
@@ -594,7 +604,7 @@ Both nodes have $95\%$ interval each. Can we subtract the endpoints of these two
 
 Figure 5.10 illustrates, through a precise manual calculation of the posterior time trees for 12 trees, why the Maximum Evolutionary Clade Confidence (MCC) tree does not equal the Maximum Averaged Topology (MAP tree). It also demonstrates systematic discrepancies between the target clade conditional heights and the CA heights, based on two different posterior age summaries criteria.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig046.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig046.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 5.10} Selection of a maximum clade credibility (MCC) tree and comparison of conditional and common ancestor age summaries. (a) A sample of 12 equally weighted posterior time trees contains three topologies $T_1,T_2,T_3$ with respective counts $5,4,3$. Although $T_1$ is the most frequent complete topology, $T_2$ contains both common clades $AB$ (posterior frequency $9/12=0.750$) and $ABC$ (posterior frequency $7/12=0.583$). It has the largest product of clade probabilities $0.4375$ and is therefore selected as the MCC tree. (b) At MCC node $AB$, the nine posterior trees in which $AB$ is monophyletic give a conditional mean age of $2.40\,\mathrm{Ma}$. Tracking the common ancestor of $A,B$ across all twelve trees (CA heights) includes three deeper divergences, raising the mean to $3.40\,\mathrm{Ma}$.\end{minipage}\par\medskip
 
@@ -619,7 +629,7 @@ Strict clock & Common constant \cellmath{r_e \equiv r} & \cellcode{BEAST 2} , \c
 Uncorrelated lognormal or exponential (UCLN / UCED) & Independent draws \cellmath{r_e \stackrel{\text{i.i.d.}}{\sim}\mathrm{LogNormal}(\mu,\sigma^2)} & \cellcode{BEAST 1/2} , \cellcode{MCMCTree} , \cellcode{MrBayes} & Abrupt differences among neighboring lineages. Wide uncertainty for long uncalibrated branches [Drummond et al., 2006] \\[2pt]
 Autocorrelated clock (GBM / CIR) & Rates diffuse from parental values & \cellcode{MCMCTree} , \cellcode{PhyloBayes} & Gradual inheritance of traits such as generation time and metabolic rate [Thorne et al., 1998; Lepage et al., 2007] \\[2pt]
 Random local clock & Indicators mark inherited shifts on a few branches & \cellcode{BEAST 1/2} , \cellcode{PAML baseml} & Clade-specific acceleration or deceleration [Drummond and Suchard, 2010] \\[2pt]
-Least squares (LSD / LSD2) & Fixed tree \cellmath{\hat{b}_e} and weighted residuals under order constraints \cellmath{t_u \le t_v} & \cellcode{LSD2} , \cellcode{IQ-TREE –date} , \cellcode{TreeTime} & Near-linear scaling to large datasets. Conditional on topology [To et al., 2016; Sagulenko et al., 2018] \\[2pt]
+Least squares (LSD / LSD2) & Fixed tree \cellmath{\hat{b}_e} and weighted residuals under order constraints \cellmath{t_u \le t_v} & \cellcode{LSD2} , \cellcode{IQ-TREE} , \cellcode{TreeTime} & Near-linear scaling to large datasets. Conditional on topology [To et al., 2016; Sagulenko et al., 2018] \\[2pt]
 Penalized likelihood & Poisson log likelihood with a penalty for abrupt changes \cellmath{\lambda\sum(r_e-r_{p(e)})^2} & \cellcode{treePL} , \cellcode{ape::chronos} & Smooths rates over large trees. Select strength \cellmath{\lambda} by cross-validation [Sanderson, 2002] \\[2pt]
 Node dating and fossilized birth–death dating (FBD) & Node priors or molecular and morphological data with fossils as tips or sampled ancestors & \cellcode{MCMCTree} , \cellcode{BEAST 2 (SA)} , \cellcode{MrBayes} & FBD models fossil ages and sampling explicitly, reducing reliance on arbitrary upper bounds [Ronquist et al., 2012; Heath et al., 2014; Gavryushkina et al., 2017] \\[2pt]
 \end{longtable}
@@ -627,7 +637,7 @@ Node dating and fossilized birth–death dating (FBD) & Node priors or molecular
 
 \subsubsection*{Checking the joint prior without sequence data before Bayesian dating}
 
-During the multi-node fossil calibration process, the user inputs the edge calibration distributions (such as log-normal or exponential distributions) into the software interface for several internal nodes. These distributions are then multiplied by the global tree dynamics/coalescence process priors, as well as the strict inequalities governing topology between ancestors and descendants $t_{\mathrm{parent}} > t_{\mathrm{child}}$. As a result, the effective prior that actually affects the nodes often deviates significantly from the original distribution settings [Heled and Drummond, 2012; dos Reis et al., 2016]. The standard textbook analysis process requires that, before performing sequence alignment, it is necessary to generate samples with a constant likelihood (using Sample From Prior in \texttt{BEAST}, or \texttt{usedata = 0} in \texttt{MCMCTree}) to verify the validity of the prior distribution at each calibration node. The results should be plotted in a graph, where the effective prior and posterior densities are compared against each other.
+During the multi-node fossil calibration process, the user inputs the edge calibration distributions (such as log-normal or exponential distributions) into the software interface for several internal nodes. These distributions are then multiplied by the global tree dynamics/coalescence process priors, as well as the strict inequalities governing topology between ancestors and descendants $t_{\mathrm{parent}} > t_{\mathrm{child}}$. As a result, the effective prior that actually affects the nodes often deviates significantly from the original distribution settings [Heled and Drummond, 2012; dos Reis et al., 2016]. The standard textbook analysis process requires that, before performing sequence alignment, it is necessary to generate samples with a constant likelihood (using Sample From Prior in \texttt{BEAST}, or prior sampling in \texttt{MCMCTree}) to verify the validity of the prior distribution at each calibration node. The results should be plotted in a graph, where the effective prior and posterior densities are compared against each other.
 
 \section*{Chapter summary}
 

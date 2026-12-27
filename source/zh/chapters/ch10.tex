@@ -1,6 +1,8 @@
 \chapter{机器学习系统发育推断}
 \label{chap:aiphylo}
-近年来，深度学习（deep learning）、自动微分（automatic differentiation）与变分贝叶斯推断（variational inference）正深刻改变大规模系统发育学的计算范式 \citep{ji2020gradients,prillo2023cherryml,zhang2024variational,nesterenko2025phyloformer}。与针对单份观测比对独立执行组合拓扑搜索和数值优化的经典极大似然法（maximum likelihood）不同，监督式机器学习（machine learning）通过在演化模拟器生成的海量“比对-真树”配对样本上最小化经验风险，摊销（amortize）测试阶段的推断开销。而可微概率编程与变分系统发育方法则仍以精确连续时间马尔可夫序列似然为目标，利用线性时间解析梯度与参数化树分布族加速高维后验逼近 \citep{swanepoel2026treeflow}。然而，机器学习引入系统发育学也带来了严峻的统计验证挑战：训练模拟器隐含的拓扑与枝长先验在真实生物序列分布偏移（distribution shift）下是否失效？神经网络输出的 softmax 分支分值究竟重现了教师算法的重抽样频率，还是经过良好校准的真实支系概率？为避免英文缩写混淆，本章统一采用中文全称严格区分“极大似然”与“机器学习”，从对称性代数、误差扰动界、梯度消息传递与校准分解四个维度建立严谨的评估准则。
+
+\nocite{ji2020gradients,prillo2023cherryml,zhang2024variational,nesterenko2025phyloformer,swanepoel2026treeflow}
+假定让一位学生看同一棵树的一百种画法。每次重新排列名称，再把几个分叉转一转。看过九十幅以后，学生很容易认出剩余的十幅。这样的考试很难说明学生能否根据一份陌生的资料重建一棵树。评价学习算法时，我们也会遇到同样的困难。
 
 \section{摊销系统发育推断与比对置换对称性}
 经典极大似然与贝叶斯 MCMC 建树对每一份新观测比对均需从头执行耗时的离散拓扑搜索与剪枝积分，而现代深度学习范式通过在大量模拟演化数据上预训练神经网络，将推断成本转化为单次前向传播的摊销推断（amortized inference） \citep{cranmer2020frontier,nesterenko2025phyloformer}。多序列比对矩阵天然具有分类单元行置换等变性（row-permutation equivariance）与独立位点列可交换性（column exchangeability），同时离散二叉树空间亦可借助双射向量化实现无约束搜索与卷积编码。本节对比摊销风险最小化与单实例似然最大化目标，推导有根二叉树整数双射表示 \texttt{Phylo2Vec} \citep{penn2025phylo2vec} 与紧凑双射梯化向量 \texttt{CBLV}/\texttt{PhyloDeep} \citep{voznica2022deep}，并确立保持行列对称群不变/等变的轴向注意力架构原理及其分块显存复杂度。
@@ -162,8 +164,8 @@ Nesterenko 等（2025）的 Phyloformer 使用比对上下文估计成对演化�
 \subsubsection{内枝长度决定的拓扑翻转临界余量}
 设真实无根四叶树分裂为 $AB\mid CD$，四条末端枝长分别为 $a,b,c,d$，内枝长为 $e>0$。三个四点和为
 \[
-S_1=d_{AB}+d_{CD}=h,\qquad
-S_2=d_{AC}+d_{BD}=h+2e,\qquad
+S_1=d_{AB}+d_{CD}=h,\quad
+S_2=d_{AC}+d_{BD}=h+2e,\quad
 S_3=d_{AD}+d_{BC}=h+2e,\quad h=a+b+c+d .
 \]
 最小和与次小和之间的差为 $2e$，这是决定拓扑的余量。若预测的每个距离满足 $|\widehat d_{ij}-d_{ij}|\le \epsilon$，每个和的误差至多为 $2\epsilon$，两个和的差可变动 $4\epsilon$。在 $4\epsilon<2e$ 时，最小和仍然对应 $AB\mid CD$。这是充分条件。满足该不等式可以获得保证，违反则可能仍能恢复。它与一次测试中的成功概率有不同的定义。推广到多叶树时，邻接法的经典安全半径定理对全部距离误差和最短枝长提出全局界，不能把四叶的内枝条件简单替换为整棵树的平均枝长。
@@ -304,6 +306,13 @@ L=\sum_{ij} A_i P_{ij}(b_e)B_j,\qquad
   q_{\bm{\phi}}(\tau) = \prod_{k=4}^{n} q_{\bm{\phi}}(e_k \mid \tau_{k-1}).
 \end{equation}
 由于每一步分类器对当前部分树的全部 $2k-5$ 条边赋予严格正概率，\texttt{ARTree} 在全部 $(2n-5)!!$ 棵无根二叉树全空间上具备无截断全支撑性质，无须任何预先启发式建树即可与对数正态/重参数化枝长变分分布联合最大化证据下界（ELBO），代表了生成式图深度学习与精确似然系统发育推断深度融合的前沿方向 \citep{xie2023artree}。
+
+
+\subsection*{从训练材料里拿走了什么}
+
+考虑十棵独立的树，每棵树各生成十份比对。若每份比对以 0.8 的概率独立进入训练集，给定某份比对已进入测试集，其余九份同树比对都没有进入训练集的概率仅为 $0.2^9$，大约二百万分之一。表面上训练和测试观察已经分开，实际上几乎每段测试历史都在训练时见过。
+
+再试一次，把两棵树及其全部比对一起留下来作测试。测试集有二十份比对，数量与先前大致相同。这一次，测到的是面对陌生历史时的表现。若实际目的恰好是在一棵熟悉的树上处理新比对，第一次考试也可能合适。解释分数以前，先得确定我们究竟想考哪一件事。
 
 \section{防泄漏基准、分布偏移与概率校准}
 深度学习系统发育与进化基因组模型在走向实证部署时面临三大方法学陷阱：训练集与测试集共享近缘演化谱系造成的系统发育数据泄漏 \citep{roberts2017cross,kapoor2023leakage}、合成模拟先验（如恒定速率无空位模拟）与真实经验基因组错配引发的训练-测试分布偏移（distribution shift），以及 softmax 输出分数的严重过自信失准 \citep{guo2017calibration}。本节建立按支系整块隔离的防泄漏交叉验证准则、先验优势比贝叶斯偏移校正公式、Murphy--Brier 平方误差三分解（不确定性、分辨率与可靠性）、温度缩放概率校准以及带拒识折叠为软多分叉的风险-覆盖率决策规则。

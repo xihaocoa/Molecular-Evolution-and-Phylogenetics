@@ -1,0 +1,22 @@
+---
+title: "08 · 树空间度量与物种树 / Tree distances and species trees"
+output: html_document
+---
+
+各棵树独有多少个分裂？
+
+How many splits are unique to each tree?
+
+```{r example-ch08}
+# Splits and RF distance
+n <- 12
+shared <- 6
+rf <- 2*(n-3-shared)
+c(RF=rf, nRF=rf/(2*(n-3)))
+```
+
+## 核对结果 · Check your answer
+
+有 12 个叶端的无根二叉树有九个非平凡分裂。每棵各有三个独有分裂，RF 为 6，归一化为三分之一。
+
+A fully resolved unrooted tree with 12 tips has nine nontrivial splits. Each has three unique splits, giving RF 6 and normalized RF one third.

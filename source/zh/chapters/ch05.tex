@@ -1,6 +1,8 @@
 \chapter{分子钟与分歧时间推断}
 \label{chap:clock}
-分子系统发育推断中的可逆替换模型直接识别的是以每位点期望替换数为量纲的分支长度 $b_e$。然而宏观演化生物学、历史生物地理学与传染病流行病学往往需要以绝对日历时间（百万年 $\mathrm{Ma}$ 或年/天）标定的时间树（chronogram）\citep{zuckerkandl1965molecules,yang2014molecular,dosreis2016bayesian}。由于任意分支上的期望替换量均为演化速率 $r_e(s)$ 对时间区间 $\Delta_e = t_v - t_u$ 的积分 $b_e = \int_{t_u}^{t_v} r_e(s)\,\mathrm{d}s = \bar{r}_e \Delta_e$，在缺乏外部时间锚点时，将全树所有节点年龄放大常数倍 $c>0$ 并同时将所有演化速率缩小 $1/c$ 倍，序列似然值严格保持不变。更深刻的是，当允许谱系间存在演化速率异质性（松弛分子钟）时，即便基因组序列长度趋于无穷（$L\to\infty$），使每条分支的替换长度 $b_e$ 被精确测定为零方差，速率偏离与化石校准本身的不确定性仍会使分歧时间后验区间保留非零的渐近下界（infinite-sites limit）\citep{yang2006bayesian,zhu2015bayesian}。本章围绕这一统计可识别性核心，系统建立严格与松弛分子钟模型、时间信号诊断及校准定年推断框架。
+
+\nocite{zuckerkandl1965molecules,yang2014molecular,dosreis2016bayesian,yang2006bayesian,zhu2015bayesian}
+博物馆的一份标本可以对应好几个日期。动物在某一天采集，过了一段时间才登记入册，序列甚至可能在一个世纪之后才发表。拟合分子钟时，我们交给模型哪个数字，它就用哪个数字。模型无从知道我们误填了发表日期。
 
 \section{速率-时间不可识别性与严格分子钟}
 标准极大似然建树输出的分支长度 $b_e$ 以每位点期望替换数为单位，它是演化速率 $r_e$ 与分支持续物理时间 $\Delta t_e$ 的积分乘积 \citep{zuckerkandl1965molecules,yang2014molecular}。本节从似然曲面的乘积对称性出发，严格证明同期序列数据中的速率-时间不可识别定理与无限位点信息极限（infinite-sites theory） \citep{rannala2007inferring,dosreis2013unbearable}，推导全树恒定速率严格分子钟下的超度量约束、三物种相对速率检验以及严格钟与自由枝长模型间的嵌套似然比检验。
@@ -116,6 +118,15 @@ p(t\mid b_0)\ \propto\ p_r(b_0/t)\,p_t(t)\,\frac1t .
 若 $p_t$ 在 $[5,50]$ 内恒定、$p_r$ 在足以覆盖的有限区间内恒定，则条件密度与 $1/t$ 成比例，两个等宽日历区间不再有相同概率。若 $p_r$ 在有效范围内与 $1/r$ 成比例，上式中的 $1/t$ 会被抵消，$\log r$ 尺度上的平坦选择将保留 $p_t$ 的形状。在多节点树上，各枝共享节点时间与归一化尺度，计算更复杂，原理相同。Zhu、dos Reis 与 Yang 对多基因松弛钟下的这种不确定性作了正式分析，并区分增加每基因位点数和增加独立基因数的效果 \citep{zhu2015bayesian}。
 \paragraph{位点扩增与渐近区间下界}
 假设以 $L=500,2000,8000$ 三档模拟序列，根年龄区间宽度为 $11.0,8.0,7.4$ 百万年。能说的是在给定生成参数、校准和推断模型下，短比对的一部分误差随长度增加而下降，随后出现边际收益变小。若只选择区间最窄的一次重复，结论会夸大精度。若校准中心固定在错误年龄，三个区间还可能越来越稳定地偏离真值。应同时画出每档的中位宽度、真值覆盖率与点估计偏差。覆盖率来自多份独立生成的数据集，一棵树上的多个节点并不自动提供多个独立重复。
+
+
+\subsection*{长短不同的两段路径}
+
+假定两份标本分别采于 1980 年和 2020 年，替换速率为每位点每年 0.001，两者距离为 0.08。记共同祖先的公历年份为 $a$。两条路径合起来共有 80 个谱系年。
+
+\essayeq{0.08=0.001\{(1980-a)+(2020-a)\},\qquad a=1960.}
+
+较早的标本距祖先二十年，较晚的标本距祖先六十年。若把两份标本都当成 2020 年采集，答案就变成 1980 年。遗漏采样年代差会使祖先年代产生系统偏差。核对答案时还应留意，祖先不可能晚于较早的那份标本。
 
 \section{异时采样序列与时间信号检验}
 对于快速演化的 RNA/DNA 病毒、临床纵向队列样本或晚更新世古 DNA 序列，不同叶端标本跨越数月至数万年的采样时间差本身即提供了直接标定演化速率的纵向时间锚点（叶端定年，tip-dating） \citep{rambaut2000estimating,rambaut2016exploring}。本节推导异时树的根到叶遗传距离线性回归（root-to-tip regression）方程，深刻剖析共同祖先路径共享及采样年份与遗传支系聚簇耦合所诱发的伪时间信号，并建立分层聚簇日期置换检验（clustered DRT）、贝叶斯时间信号评估（BETS）与叶端采样年代区间不确定性积分规范 \citep{duchene2015evaluating,duchene2020bayesian}。
@@ -637,7 +648,7 @@ T_u^\ast=T_v^\ast+\delta.
 自相关松弛钟（GBM / CIR） & 子枝对数速率围绕父枝速率作扩散随机游走 & \texttt{MCMCTree}, \texttt{PhyloBayes} & 契合世代时间、代谢率与修补酶系沿大类群渐进遗传的宏演化过程 \citep{thorne1998estimating,lepage2007general} \\
 随机局部钟（Random Local Clock） & 树上指示变量控制少数分支发生速率阶跃并由后代继承 & \texttt{BEAST 1/2}, \texttt{PAML baseml} & 适合检测特定演化支系（如某一生境适应支）的整体速率加速或减速 \citep{drummond2010bayesian} \\
 \midrule
-最小二乘快速定年（LSD / LSD2） & 固定输入替换树 $\hat{b}_e$，在保序约束 $t_u \le t_v$ 下极小化加权平方残差 & \texttt{LSD2}, \texttt{IQ-TREE --date}, \texttt{TreeTime} & 线性至近线性时间复杂度，可处理数万条异时病原体基因组。点估计稳健但忽略拓扑不确定性 \citep{to2016fast,sagulenko2018treetime} \\
+最小二乘快速定年（LSD / LSD2） & 固定输入替换树 $\hat{b}_e$，在保序约束 $t_u \le t_v$ 下极小化加权平方残差 & \texttt{LSD2}, \texttt{IQ-TREE}, \texttt{TreeTime} & 线性至近线性时间复杂度，可处理数万条异时病原体基因组。点估计稳健但忽略拓扑不确定性 \citep{to2016fast,sagulenko2018treetime} \\
 惩罚似然平滑定年（Penalized Likelihood） & 泊松分支替换对数似然减去父子枝速率差粗糙度惩罚 $\lambda\sum(r_e-r_{p(e)})^2$ & \texttt{treePL}, \texttt{ape::chronos} & 适合数千物种系统发育基因组学大树的快速自相关平滑定年，平滑系数 $\lambda$ 由交叉验证选定 \citep{sanderson2002estimating} \\
 节点校准 vs. 化石化生灭总证据定年（FBD） & 节点先验密度（Node Dating） vs. 形态+分子矩阵将化石作为带日期叶端/采样祖先（Tip-Dating） & \texttt{MCMCTree}, \texttt{BEAST 2 (SA)}, \texttt{MrBayes} & FBD 直接利用全部化石标本年龄与生灭采样过程建模，避免人为设定软上界与截断诱导先验失真 \citep{ronquist2012total,heath2014fossilized,gavryushkina2017bayesian} \\
 \bottomrule
@@ -645,7 +656,7 @@ T_u^\ast=T_v^\ast+\delta.
 \end{table}
 
 \methodbox{运行贝叶斯分歧定年前的强制性“无序列空跑先验核查”（Sample from Prior Only）}{
-在多节点化石校准定年中，用户在软件界面为若干内部节点独立输入的边缘校准密度（如对数正态或偏移指数分布）与全局树生灭/溯祖过程先验及拓扑祖先-后代严格不等式约束 $t_{\mathrm{parent}} > t_{\mathrm{child}}$ 相乘并截断后，实际作用于节点的\textbf{联合诱导有效先验（effective prior）}往往显著偏移甚至远老于原始设定分布 \citep{heled2012calibrated,dosreis2016bayesian}。标准教材分析流程要求：在置入序列比对前，必须先令似然恒为常数（\texttt{BEAST} 中的 \textit{Sample From Prior} 或 \texttt{MCMCTree} 中的 \texttt{usedata = 0}）抽样检验各校准节点的实际有效先验分布，并在结果图中将有效先验与后验密度叠绘对比。
+在多节点化石校准定年中，用户在软件界面为若干内部节点独立输入的边缘校准密度（如对数正态或偏移指数分布）与全局树生灭/溯祖过程先验及拓扑祖先-后代严格不等式约束 $t_{\mathrm{parent}} > t_{\mathrm{child}}$ 相乘并截断后，实际作用于节点的\textbf{联合诱导有效先验（effective prior）}往往显著偏移甚至远老于原始设定分布 \citep{heled2012calibrated,dosreis2016bayesian}。标准教材分析流程要求：在置入序列比对前，必须先令似然恒为常数（\texttt{BEAST} 中的 \textit{Sample From Prior} 或 \texttt{MCMCTree} 中的 先验抽样）抽样检验各校准节点的实际有效先验分布，并在结果图中将有效先验与后验密度叠绘对比。
 }
 
 \chaptersummary{

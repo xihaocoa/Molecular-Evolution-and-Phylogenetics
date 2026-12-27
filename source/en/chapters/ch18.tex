@@ -1,5 +1,8 @@
 \chapter{Viromes and diversity}
 \runhead{Viromes and diversity}
+
+The microscopist with a drop of water and the investigator with a catalogue of viral sequences have one difficulty in common. Neither knows how many different things have escaped observation. We began this book with the objects seen in one drop. We shall finish by asking what we should expect to find in another.
+
 \section{Virome observation units}
 
 The term “virome” refers to the genetic components associated with viruses within a given environment or biological system. Metagenomics studies the genetic material present in mixed samples, while macrotranscriptomics focuses on the observable RNA composition. These two approaches cover some overlapping areas; however, the presence of specific sequences, their expression signals, and the ability to maintain infection independently are matters that fall under different levels of analysis.
@@ -37,7 +40,7 @@ Richness counts categories with nonzero frequencies. For relative frequencies $p
 \bottomrule\endfoot
 \cellmath{(0.5,0.5)} & 2 & 0.6931 & 2.000 & 2.000 \\[2pt]
 \cellmath{(0.9,0.1)} & 2 & 0.3251 & 1.384 & 1.220 \\[2pt]
-\cellmath{(0.25,0.25,0.25,0.25)} & 4 & 1.3863 & 4.000 & 4.000 \\[2pt]
+\cellmath{(0.25,\allowbreak 0.25,\allowbreak 0.25,\allowbreak 0.25)} & 4 & 1.3863 & 4.000 & 4.000 \\[2pt]
 \end{longtable}
 \endgroup
 
@@ -53,13 +56,22 @@ The total number of observations is $N$. Category $i$ occurred $n_i$ times. In t
 
 For presence and absence use the Jaccard distance $1-|A\cap B|/|A\cup B|$. For nonnegative abundance vectors use Bray–Curtis dissimilarity $\sum_i|x_i-y_i|/\sum_i(x_i+y_i)$. Vectors $(9,1,0)$ and $(1,9,0)$ contain the same two categories, so Jaccard distance is zero, whereas Bray–Curtis is $16/20=0.8$. If both vectors are all zero, both denominators vanish. Specify a convention in advance.
 
+
+\subsection*{The next observation}
+
+Two samples each contain ten records belonging to two types. The counts are $(5,5)$ and $(9,1)$. Equal richness conceals a considerable difference. If we take two records without replacement, the chance of seeing both types is
+
+\essayeq{\frac{5\times5}{\binom{10}{2}}=\frac{25}{45},\qquad \frac{9\times1}{\binom{10}{2}}=\frac{9}{45}.}
+
+This is a prediction for a smaller sample drawn from what is already known. A third type, absent from both records, is given probability zero by this calculation. To predict a genuinely new observation in the field we need assumptions about the unseen part of the population. A rarefaction curve and a history of discovery answer related but distinct questions.
+
 \section{Deep relationships}
 
 \subsection*{Homology in deep phylogenetics}
 
 Cell biology research can benefit from the use of widely conserved ribosomal genes. Viruses, however, do not possess any universal markers that can be used to compare all viral groups in the same way. Many studies on RNA viruses focus on the homologous regions of RdRp. However, the lineage of a particular marker only represents that marker directly. At more distant branches, homologous sequences may be uncertain, with substitutions and compositional biases potentially contributing to changes in topology. Increasing the sample size can help fill in some gaps, but it may also introduce more difficult-to-identify homologous relationships. [Shi et al., 2016; Shi et al., 2018] The knowledge of RNA virus diversity has been significantly expanded through the study of animal-related materials. The local similarities between host trees and virus trees may indicate common ancestry, or they could result from more frequent historical interactions between closely related hosts, or from similar sampling distributions. Independent temporal evidence can help to test these explanations.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig105.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.94\linewidth,height=.317\textheight,keepaspectratio]{figures/fig105.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 18.1} The representation level of viral group data. The identified candidate groups, their phylogenetic relationships, and their biological host affiliations need to be explained separately. The classifications and scales shown in the figure correspond to the descriptions used in the studies conducted at that time.\end{minipage}\par\medskip
 
@@ -85,9 +97,9 @@ In a finite set of categories, assume that the probability of selecting each cat
 
 \subsubsection*{Example 18.2. Two discovery curves at equal richness}
 
-Population A has four equally frequent categories. Population B has probabilities $(0.97,0.01,0.01,0.01)$. In ten draws the expected numbers observed are $4(1-0.75^{10})\simeq3.77$ in A and only $1-0.03^{10}+3(1-0.99^{10})\simeq1.29$ in B. True richness is identical. Reporting observed richness at ten draws alone can mistake uneven frequencies for a difference in richness.
+Population A has four equally frequent categories. Population B has probabilities $(0.97,\allowbreak 0.01,\allowbreak 0.01,\allowbreak 0.01)$. In ten draws the expected numbers observed are $4(1-0.75^{10})\simeq3.77$ in A and only $1-0.03^{10}+3(1-0.99^{10})\simeq1.29$ in B. True richness is identical. Reporting observed richness at ten draws alone can mistake uneven frequencies for a difference in richness.
 
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig104.pdf}\par\smallskip\raggedright\sffamily\small\color{ink}
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=0.72\linewidth,height=.317\textheight,keepaspectratio]{figures/fig104.pdf}\par\smallskip\raggedright\small\color{ink}
 
 \textbf{Figure 18.2} The precise expectation for independent sampling with replacement is as follows. Both curves tend towards 4, but their performance varies when the number of draws is the same.\end{minipage}\par\medskip
 

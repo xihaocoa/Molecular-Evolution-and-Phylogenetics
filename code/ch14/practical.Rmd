@@ -1,0 +1,21 @@
+---
+title: "14 · 病毒基因重配与同源重组的系统发育证据 / Recombination and reassortment"
+output: html_document
+---
+
+最可能的树相同，为什么两次抽取仍可能不同？
+
+Why does sharing the most likely tree leave room for disagreement?
+
+```{r example-ch14}
+# Agreement between independent tree draws
+p <- c(0.8,0.1,0.1)
+q <- c(0.6,0.3,0.1)
+c(agree=sum(p*q), disagree=1-sum(p*q))
+```
+
+## 核对结果 · Check your answer
+
+同类概率分别相乘再求和，两次独立抽取相同的概率为 0.52。只比较众数会丢失这部分不确定性。
+
+Independent draws agree with probability 0.52, the sum of the three category-wise products. Comparing only the two modes loses this uncertainty.

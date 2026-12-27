@@ -1,0 +1,20 @@
+---
+title: "17 · 细菌分子进化、标记分辨率与结核分枝杆菌历史 / Bacterial genome histories"
+output: html_document
+---
+
+最后一次增量趋近零，总和还能继续增长吗？
+
+Can the last increment approach zero while the total keeps rising?
+
+```{r example-ch17}
+# Increments and accumulation
+n <- c(10,100,1000,10000)
+data.frame(n, last=1/n, total=sapply(n,function(k) sum(1/seq_len(k))))
+```
+
+## 核对结果 · Check your answer
+
+增量为正整数的倒数。上限已经很大时，再把上限增至十倍，约增加 10 的自然对数。
+
+The increments are reciprocals of the positive integers. Increasing the upper bound tenfold adds approximately the natural logarithm of ten for large bounds.

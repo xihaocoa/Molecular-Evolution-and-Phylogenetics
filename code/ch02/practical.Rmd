@@ -1,0 +1,21 @@
+---
+title: "02 · 分子序列替换模型 / Molecular substitution models"
+output: html_document
+---
+
+观察距离从 0.15 增至 0.60，校正距离也只增加到四倍吗？
+
+If the observed distance rises from 0.15 to 0.60, does the corrected distance quadruple?
+
+```{r example-ch02}
+# Observed and corrected distances
+p <- c(0.05, 0.15, 0.35, 0.6)
+stopifnot(all(p >= 0 & p < 0.75))
+data.frame(p, JC69 = -0.75 * log1p(-4*p/3))
+```
+
+## 核对结果 · Check your answer
+
+两个估计约为 0.1674 和 1.2071。观察比例接近 0.75 时，校正曲线愈来愈陡。
+
+The estimates are about 0.1674 and 1.2071. The correction becomes increasingly steep as the observed fraction approaches 0.75.

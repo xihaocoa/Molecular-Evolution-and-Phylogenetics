@@ -1,0 +1,6 @@
+library(ape)
+tr <- read.tree(text="((A:1,B:1):3,(C:1,D:1):3);")
+stopifnot(Ntip(tr) == 4, is.ultrametric(tr))
+path <- cophenetic.phylo(tr)
+print(path[c("A","B"), c("B","C")])
+print(sort(unname(branching.times(tr))))
